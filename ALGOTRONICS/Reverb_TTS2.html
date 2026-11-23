@@ -1448,14 +1448,14 @@ struct Uniforms {
 struct VSIn {
   @location(0) pos : vec3<f32>,
   @location(1) norm : vec3<f32>,
-  @location(2) meta : vec2<f32>, // spiralPhase, curvMetric
+  @location(2) shellMeta : vec2<f32>, // spiralPhase, curvMetric
 };
 
 struct VSOut {
   @builtin(position) clipPos : vec4<f32>,
   @location(0) worldPos : vec3<f32>,
   @location(1) worldNorm : vec3<f32>,
-  @location(2) meta : vec2<f32>,
+  @location(2) shellMeta : vec2<f32>,
 };
 
 @vertex
@@ -1463,15 +1463,15 @@ fn vsMain(input : VSIn) -> VSOut {
   var out : VSOut;
   let waveDir = select(-1.0, 1.0, u.params1.y > 0.5);
   let k = 6.0 + u.params0.y * 14.0;
-  let w1 = sin(input.meta.x * k + waveDir * u.params0.x * 3.2);
-  let w2 = sin(input.meta.x * k + waveDir * u.params0.x * 3.2 + u.params0.z);
+  let w1 = sin(input.shellMeta.x * k + waveDir * u.params0.x * 3.2);
+  let w2 = sin(input.shellMeta.x * k + waveDir * u.params0.x * 3.2 + u.params0.z);
   let pTotal = (w1 + w2) * 0.5;
   let disp = pTotal * 0.018 * (0.4 + 0.6 * u.params1.w);
   let displaced = input.pos + input.norm * disp;
   out.clipPos = u.mvp * vec4<f32>(displaced, 1.0);
   out.worldPos = displaced;
   out.worldNorm = normalize(input.norm);
-  out.meta = input.meta;
+  out.shellMeta = input.shellMeta;
   return out;
 }
 
@@ -1486,8 +1486,8 @@ fn fsMain(in : VSOut) -> @location(0) vec4<f32> {
 
   let k = 6.0 + u.params0.y * 14.0;
   let waveDir = select(-1.0, 1.0, u.params1.y > 0.5);
-  let w1 = sin(in.meta.x * k + waveDir * u.params0.x * 3.2);
-  let w2 = sin(in.meta.x * k + waveDir * u.params0.x * 3.2 + u.params0.z);
+  let w1 = sin(in.shellMeta.x * k + waveDir * u.params0.x * 3.2);
+  let w2 = sin(in.shellMeta.x * k + waveDir * u.params0.x * 3.2 + u.params0.z);
   let pRes = abs(w1 + w2) * 0.5;
   let velShear = abs(w1 - w2) * 0.5 * u.params1.z;
 
@@ -1505,8 +1505,8 @@ fn fsMain(in : VSOut) -> @location(0) vec4<f32> {
     col = mix(col, amber, clamp(velShear, 0.0, 1.0) * 0.55);
   } else if (mode < 1.5) {
     // Phase gradient nabla Phi
-    let grad = abs(fract(in.meta.x * 5.0 - u.params0.x * 0.4) - 0.5) * 2.0;
-    col = mix(baseSlate, cyan, in.meta.y * 0.75);
+    let grad = abs(fract(in.shellMeta.x * 5.0 - u.params0.x * 0.4) - 0.5) * 2.0;
+    col = mix(baseSlate, cyan, in.shellMeta.y * 0.75);
     col = mix(col, sage, (1.0 - grad) * 0.45);
   } else if (mode < 2.5) {
     // 180 deg destructive correlation
@@ -1515,7 +1515,7 @@ fn fsMain(in : VSOut) -> @location(0) vec4<f32> {
   } else {
     // Gaussian curvature K & C60
     let kTone = clamp(0.5 + u.params0.w * 0.5, 0.0, 1.0);
-    col = mix(cyan * 0.7, amber, kTone * in.meta.y);
+    col = mix(cyan * 0.7, amber, kTone * in.shellMeta.y);
   }
 
   let gridLine = smoothstep(0.94, 0.99, abs(sin(in.worldPos.x * 28.0)) * abs(sin(in.worldPos.z * 28.0)));
