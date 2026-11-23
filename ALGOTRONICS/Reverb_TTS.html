@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Pasivni akustički metamaterijalni panel — Simulator zvučne izolacije</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Shared semantic & focus tokens */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .header-copy {
+      max-width: 68ch;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .btn-danger-armed {
+      background-color: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Panels & Typography Helpers */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .metric-delta.warn {
+      color: var(--warning);
+    }
+    .metric-delta.coral {
+      color: var(--data-4);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Simulation Stage */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding: var(--space-md);
+    }
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-toggle[aria-pressed="true"] {
+      background: var(--cyan-tint);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .chip-toggle:hover {
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+
+    /* Canvas Well */
+    .canvas-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+      min-height: 490px;
+    }
+    .canvas-well canvas {
+      display: block;
+      width: 100%;
+      height: 490px;
+      cursor: pointer;
+    }
+
+    /* Legend & Band Quick Selector */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-xs);
+    }
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-wave-a { background-color: var(--data-1); }
+    .swatch-wave-b { background-color: var(--data-3); }
+    .swatch-cancel { background-color: var(--data-2); }
+    .swatch-heat { background-color: var(--data-4); }
+
+    /* Presets Strip */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .preset-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .preset-btn.active {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    /* Controls Rail */
+    .controls-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .control-group {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .control-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+      margin: 0;
+    }
+    input[type="number"], select {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 38px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-lg);
+      cursor: pointer;
+    }
+    .audio-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Secondary Analysis Row */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .scope-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .scope-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .band-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .band-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .band-pill:hover {
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+    .band-pill.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .scope-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 230px;
+      overflow: hidden;
+    }
+    .scope-well canvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+    }
+    .scope-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-stat {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-stat-val {
+      font-family: var(--font-label);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Table Panel */
+    .table-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+    }
+    th.num, td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    tbody tr {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    tbody tr:hover {
+      background-color: var(--surface-container-high);
+    }
+    tbody tr.row-selected {
+      background-color: var(--primary-container);
+    }
+    .status-chip {
+      display: inline-block;
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      white-space: nowrap;
+    }
+    .status-chip.warn {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+
+    /* Physics Reference Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .theory-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .theory-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .theory-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      max-width: 65ch;
+    }
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-top: auto;
+    }
+
+    .source-note {
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+
+    /* Responsive Rules */
+    @media (max-width: 980px) {
+      .workspace-grid, .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .canvas-well {
+        min-height: 420px;
+      }
+      .canvas-well canvas {
+        height: 420px;
+      }
+      .scope-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-copy">
+        <h1 class="title">Pasivni akustički metamaterijalni panel</h1>
+        <p class="subtitle">
+          Simulacija fokusiranja zvučnih talasa u spiralnoj horni, razdvajanja u 5 monofaznih opsega,
+          planarnog sučeljavanja pod 180° i viskoznog pretvaranja energije u mikro-toplotu.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="playToggleBtn" onclick="togglePlayback()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <span id="playToggleLabel">Pauziraj animaciju</span>
+        </button>
+        <button type="button" class="btn" id="exportBtn" onclick="exportCalibrationReport()">
+          Izvezi izveštaj
+        </button>
+        <button type="button" class="btn" id="resetBtn" onclick="handleResetClick(this)">
+          Resetuj parametre
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Output KPI Strip -->
+    <section class="kpi-grid" aria-label="Ključni rezultati simulacije">
+      <article class="kpi-card">
+        <span class="data-label">Ukupno prigušenje (TL)</span>
+        <div class="metric-value" id="kpiAttenuation">0.0 dB</div>
+        <div class="metric-delta" id="kpiAttenuationPct">Efikasnost izolacije: 0.0%</div>
+      </article>
+      <article class="kpi-card">
+        <span class="data-label">Fazno poništavanje (180°)</span>
+        <div class="metric-value" id="kpiPhaseCancel">0.0%</div>
+        <div class="metric-delta" id="kpiPhaseDetail">Sučeljavanje kanala: 180°</div>
+      </article>
+      <article class="kpi-card">
+        <span class="data-label">Viskozna disipacija (Mikro-toplota)</span>
+        <div class="metric-value" id="kpiHeat">0.00 mW/m²</div>
+        <div class="metric-delta coral" id="kpiTempRise">Zagrevanje panela: +0.00 µK/s</div>
+      </article>
+      <article class="kpi-card">
+        <span class="data-label">Izlazni nivo buke</span>
+        <div class="metric-value" id="kpiOutputSpl">0.0 dB</div>
+        <div class="metric-delta" id="kpiDominantBand">Dominantno prigušenje: Srednji</div>
+      </article>
+    </section>
+
+    <!-- Main Interactive Simulator Workspace -->
+    <section class="workspace-grid" aria-label="Interaktivna simulacija panela">
+      <!-- Left: Visual Canvas Model -->
+      <div class="panel stage-panel">
+        <div class="stage-toolbar">
+          <div class="preset-strip" role="group" aria-label="Scenariji akustičkog opterećenja">
+            <span class="data-label">Scenariji:</span>
+            <button type="button" class="preset-btn active" id="preset-broadband" onclick="applyPreset('broadband')">Idealna kalibracija (180°)</button>
+            <button type="button" class="preset-btn" id="preset-traffic" onclick="applyPreset('traffic')">Gradski saobraćaj (Bas)</button>
+            <button type="button" class="preset-btn" id="preset-speech" onclick="applyPreset('speech')">Govor i kancelarija</button>
+            <button type="button" class="preset-btn" id="preset-detuned" onclick="applyPreset('detuned')">Fazni pomak (140°)</button>
+          </div>
+          <div class="toolbar-group" role="group" aria-label="Slojevi vizuelizacije">
+            <button type="button" class="chip-toggle" id="layerPressureBtn" aria-pressed="true" onclick="toggleLayer('showPressure')">Pritisak (P)</button>
+            <button type="button" class="chip-toggle" id="layerVelocityBtn" aria-pressed="true" onclick="toggleLayer('showVelocity')">Trenje (v)</button>
+            <button type="button" class="chip-toggle" id="layerHeatBtn" aria-pressed="true" onclick="toggleLayer('showHeat')">Mikro-toplota (Q)</button>
+          </div>
+        </div>
+
+        <div class="canvas-well">
+          <canvas id="panelCanvas" aria-label="Animirani presek pasivnog metamaterijalnog panela sa spiralnom hornom i 5 kanala sučeljavanja"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <div class="legend-list">
+            <span class="legend-item"><span class="swatch swatch-wave-a"></span> Kanal A (0° →)</span>
+            <span class="legend-item"><span class="swatch swatch-wave-b"></span> Kanal B (← Δφ)</span>
+            <span class="legend-item"><span class="swatch swatch-cancel"></span> Zona poništavanja 180°</span>
+            <span class="legend-item"><span class="swatch swatch-heat"></span> Viskozna mikro-toplota</span>
+          </div>
+          <span class="data-label" id="canvasHint">Kliknite bilo koji od 5 opsega na šemi za fokusirani pregled</span>
+        </div>
+      </div>
+
+      <!-- Right: Parameter Controls Rail -->
+      <aside class="controls-rail" aria-label="Podešavanje parametara panela">
+        <!-- Group 1: Acoustic Source -->
+        <div class="control-group">
+          <div class="control-group-header">
+            <span class="data-label">1. Ulazni zvučni izvor</span>
+            <span class="field-hint" id="sourceSummaryHint">90 dB</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="sourceProfileSelect">Spektralni profil buke</label>
+            <select id="sourceProfileSelect" onchange="onSourceProfileChange(this.value)">
+              <option value="broadband">Širokopojasni ambijentalni šum</option>
+              <option value="traffic">Saobraćaj i mašine (bas-dominantno)</option>
+              <option value="speech">Ljudski govor (srednji opseg)</option>
+              <option value="tone">Čist test ton (monofrekventno)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderSpl">Ulazni zvučni pritisak (SPL)</label>
+              <span class="field-hint">50–120 dB</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderSpl" min="50" max="120" step="1" value="90" oninput="syncFromSliderSpl(this.value)">
+              <input type="number" id="numberSpl" min="50" max="120" step="1" value="90" aria-label="Ulazni SPL u dB" oninput="syncFromNumberSpl(this.value)">
+            </div>
+          </div>
+
+          <div class="field" id="testFreqField">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderTestFreq">Fokusna frekvencija test tona</label>
+              <span class="field-hint">30–12000 Hz</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderTestFreq" min="30" max="12000" step="10" value="550" oninput="syncFromSliderTestFreq(this.value)">
+              <input type="number" id="numberTestFreq" min="30" max="12000" step="10" value="550" aria-label="Fokusna frekvencija u Hz" oninput="syncFromNumberTestFreq(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2: Spiral Horn -->
+        <div class="control-group">
+          <div class="control-group-header">
+            <span class="data-label">2. Geometrija spiralne horne</span>
+            <span class="field-hint" id="hornGainHint">+0.0 dB fokus</span>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderTurns">Broj navoja spirale</label>
+              <span class="field-hint">1.5–3.5 navoja</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderTurns" min="1.5" max="3.5" step="0.1" value="2.5" oninput="syncFromSliderTurns(this.value)">
+              <input type="number" id="numberTurns" min="1.5" max="3.5" step="0.1" value="2.5" aria-label="Broj navoja spirale" oninput="syncFromNumberTurns(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderThroat">Širina grla horne (d₀)</label>
+              <span class="field-hint">4–24 mm</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderThroat" min="4" max="24" step="1" value="10" oninput="syncFromSliderThroat(this.value)">
+              <input type="number" id="numberThroat" min="4" max="24" step="1" value="10" aria-label="Širina grla u mm" oninput="syncFromNumberThroat(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: 180 Phase & Viscous Layer -->
+        <div class="control-group">
+          <div class="control-group-header">
+            <span class="data-label">3. Interferencija 180° i viskoznost</span>
+            <span class="field-hint" id="deltaVHint">δᵥ = 0.00 mm</span>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderPhase">Fazni ugao sučeljavanja (Δφ)</label>
+              <span class="field-hint">120°–240° (cilj 180°)</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderPhase" min="120" max="240" step="1" value="180" oninput="syncFromSliderPhase(this.value)">
+              <input type="number" id="numberPhase" min="120" max="240" step="1" value="180" aria-label="Fazni ugao u stepenima" oninput="syncFromNumberPhase(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderViscosity">Viskozni otpor zidova (μ_ef)</label>
+              <span class="field-hint">0.1–2.0×</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderViscosity" min="0.1" max="2.0" step="0.05" value="1.15" oninput="syncFromSliderViscosity(this.value)">
+              <input type="number" id="numberViscosity" min="0.1" max="2.0" step="0.05" value="1.15" aria-label="Faktor viskoznosti" oninput="syncFromNumberViscosity(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="sliderThickness">Debljina ravni panela</label>
+              <span class="field-hint">20–100 mm</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="sliderThickness" min="20" max="100" step="2" value="48" oninput="syncFromSliderThickness(this.value)">
+              <input type="number" id="numberThickness" min="20" max="100" step="2" value="48" aria-label="Debljina panela u mm" oninput="syncFromNumberThickness(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 4: Live Web Audio A/B Comparison -->
+        <div class="control-group">
+          <div class="control-group-header">
+            <span class="data-label">4. Zvučna A/B provera (Web Audio)</span>
+            <span class="field-hint" id="audioStatusHint">Isključeno</span>
+          </div>
+          <div class="audio-bar">
+            <button type="button" class="btn" id="audioToggleBtn" onclick="toggleAudioEngine()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <span id="audioToggleLabel">Uključi zvuk</span>
+            </button>
+            <button type="button" class="btn" id="audioModeBtn" onclick="toggleAudioMode()" disabled>
+              Režim: Izolovani izlaz
+            </button>
+          </div>
+          <div class="inline-status" id="audioFeedback">
+            Kliknite „Uključi zvuk” da biste uporedili sirovi ulaz i prigušeni izlaz kroz 5-pojasnu filter banku.
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Secondary Analysis Row: Oscilloscope + 5-Band Spectral Table -->
+    <section class="analysis-grid" aria-label="Detaljna fazna i spektralna analiza">
+      <!-- Left: 180 Phase Interference Oscilloscope -->
+      <div class="panel scope-panel">
+        <div class="scope-header">
+          <div>
+            <span class="data-label">Mikroskop fazne interferencije</span>
+            <h2 class="section-heading" id="scopeBandTitle">Opseg 3: Srednji tonovi (250–1000 Hz)</h2>
+          </div>
+          <div class="band-pills" role="group" aria-label="Izbor frekventnog opsega">
+            <button type="button" class="band-pill" id="band-pill-0" onclick="selectBand(0)">Sub-bas</button>
+            <button type="button" class="band-pill" id="band-pill-1" onclick="selectBand(1)">Niski bas</button>
+            <button type="button" class="band-pill active" id="band-pill-2" onclick="selectBand(2)">Srednji</button>
+            <button type="button" class="band-pill" id="band-pill-3" onclick="selectBand(3)">Vis. srednji</button>
+            <button type="button" class="band-pill" id="band-pill-4" onclick="selectBand(4)">Visoki</button>
+          </div>
+        </div>
+
+        <div class="scope-well">
+          <canvas id="scopeCanvas" aria-label="Osciloskop sučeljavanja talasa A i B pod 180 stepeni"></canvas>
+        </div>
+
+        <div class="scope-metrics">
+          <div class="mini-stat">
+            <span class="data-label">Fazno slaganje</span>
+            <span class="mini-stat-val" id="scopePhaseVal">180.0°</span>
+          </div>
+          <div class="mini-stat">
+            <span class="data-label">Poništavanje talasa</span>
+            <span class="mini-stat-val" id="scopeCancelVal">94.8%</span>
+          </div>
+          <div class="mini-stat">
+            <span class="data-label">Viskozni sloj δᵥ</span>
+            <span class="mini-stat-val" id="scopeDeltaVal">0.09 mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 5-Band Energy & Thermal Table -->
+      <div class="panel table-panel">
+        <div>
+          <span class="data-label">Monofazni bilans energije</span>
+          <h2 class="section-heading">Razdvajanje po 5 frekventnih opsega</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Opseg</th>
+                <th>Frekvencija</th>
+                <th class="num">Ulaz</th>
+                <th class="num">180° Faza</th>
+                <th class="num">Viskozno</th>
+                <th class="num">Ukupno TL</th>
+                <th class="num">Mikro-toplota</th>
+              </tr>
+            </thead>
+            <tbody id="bandTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Physical Principles Section -->
+    <section class="card-grid" aria-label="Fizički principi rada metamaterijalnog panela">
+      <article class="theory-card">
+        <span class="data-label">Faza 1 · Akustičko sabiranje</span>
+        <h3>Logaritamska spiralna horna</h3>
+        <p>
+          Ulazni zvučni pritisak ulazi u spiralni kolektor gde se talasna energija progresivno komprimuje
+          i tonotopski izdvaja na pet monofaznih izlaza. Visoke frekvencije se izdvajaju u spoljnim
+          sekcijama, dok niske frekvencije prodiru dublje duž spirale.
+        </p>
+        <div class="formula-box">r(θ) = r₀ · e^(b·θ) ··· fokusiranje pritiska</div>
+      </article>
+
+      <article class="theory-card">
+        <span class="data-label">Faza 2 · Destruktivna interferencija</span>
+        <h3>Planarno sučeljavanje pod 180°</h3>
+        <p>
+          Svaki monofazni opseg deli se u dva talasovoda sa faznim kašnjenjem λ/2 koji se u ravni panela
+          usmeravaju jedan naspram drugog pod uglom od 180°. Pri tačnom faznom pomaku Δφ = π, zvučni
+          pritisci suprotnog znaka se poništavaju u stacionarnom čvoru.
+        </p>
+        <div class="formula-box">p_rez = p₀·sin(ωt) + p₀·sin(ωt + Δφ) → 0 za Δφ = 180°</div>
+      </article>
+
+      <article class="theory-card">
+        <span class="data-label">Faza 3 · Termo-viskozna konverzija</span>
+        <h3>Viskozno trenje u mikro-toplotu</h3>
+        <p>
+          U uskim zidnim kanalima komore sučeljavanja čestice vazduha doživljavaju intenzivno smicanje
+          unutar viskoznog graničnog sloja δᵥ. Kinetička energija poništenih talasa ne odbija se nazad,
+          već se nepovratno pretvara u mikro-toplotu unutar strukture panela.
+        </p>
+        <div class="formula-box">δᵥ = √(2ν / ω) ··· Q_visc ∝ μ · |∇v|² (mW/m²)</div>
+      </article>
+    </section>
+
+    <footer class="source-note">
+      Metodologija simulacije: analitički model spiralne impedansne prilagodbe, petopojasne monofazne
+      dekompozicije (20 Hz–16 kHz), interferencije suprotnih talasovoda (Δφ) i termo-viskozne disipacije u
+      graničnom sloju vazduha (ρ₀ = 1.21 kg/m³, c₀ = 343 m/s, ν = 1.51×10⁻⁵ m²/s).
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    'use strict';
+
+    // 1. Read design tokens from :root for Canvas rendering
+    function readCssToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    const PALETTE = {
+      bg: readCssToken('--background', '#0c1214'),
+      surface: readCssToken('--surface-container', '#152024'),
+      surfaceHigh: readCssToken('--surface-container-high', '#1c2a30'),
+      text: readCssToken('--on-surface', '#edf3f5'),
+      textMuted: readCssToken('--on-surface-variant', '#94a8b0'),
+      outline: readCssToken('--outline', '#38515c'),
+      outlineVariant: readCssToken('--outline-variant', '#213138'),
+      cyan: readCssToken('--data-1', '#63c7d6'),
+      sage: readCssToken('--data-2', '#87d69b'),
+      amber: readCssToken('--data-3', '#e8b954'),
+      coral: readCssToken('--data-4', '#f08c70'),
+      context: readCssToken('--data-context', '#415861'),
+      error: readCssToken('--error', '#f27474')
+    };
+
+    // 2. Five monophase frequency bands definition
+    const BANDS = [
+      { id: 0, name: `Sub-bas`, shortName: `Sub-bas`, rangeLabel: `20–80 Hz`, fc: 50, colorToken: PALETTE.cyan, baseWeight: 0.72 },
+      { id: 1, name: `Niski bas`, shortName: `Niski bas`, rangeLabel: `80–250 Hz`, fc: 150, colorToken: PALETTE.cyan, baseWeight: 0.85 },
+      { id: 2, name: `Srednji tonovi`, shortName: `Srednji`, rangeLabel: `250–1000 Hz`, fc: 550, colorToken: PALETTE.cyan, baseWeight: 1.00 },
+      { id: 3, name: `Visoki srednji`, shortName: `Vis. srednji`, rangeLabel: `1–4 kHz`, fc: 2100, colorToken: PALETTE.cyan, baseWeight: 0.92 },
+      { id: 4, name: `Visoki tonovi`, shortName: `Visoki`, rangeLabel: `4–16 kHz`, fc: 7500, colorToken: PALETTE.cyan, baseWeight: 0.68 }
+    ];
+
+    const DEFAULT_STATE = {
+      sourceProfile: 'broadband',
+      splInput: 90,
+      testFreq: 550,
+      spiralTurns: 2.5,
+      throatWidth: 10,
+      phaseAngle: 180,
+      viscosityFactor: 1.15,
+      panelThickness: 48,
+      selectedBand: 2,
+      showPressure: true,
+      showVelocity: true,
+      showHeat: true,
+      isPlaying: true,
+      activePreset: 'broadband'
+    };
+
+    let state = Object.assign({}, DEFAULT_STATE);
+    let computed = null;
+    let animTime = 0;
+    let lastTimestamp = 0;
+    let animFrameId = null;
+    let persistTimer = null;
+
+    // Heat particles inside the 5 viscous chambers
+    const heatParticles = [];
+    for (let b = 0; b < 5; b++) {
+      const list = [];
+      for (let p = 0; p < 18; p++) {
+        list.push({
+          xNorm: Math.random(),
+          yNorm: (Math.random() - 0.5) * 2,
+          speed: 0.4 + Math.random() * 0.9,
+          size: 1.5 + Math.random() * 2.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      heatParticles.push(list);
+    }
+
+    // 3. Acoustic Physics Engine
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function computeModel() {
+      const spl = clamp(Number(state.splInput) || 90, 50, 120);
+      const testFreq = clamp(Number(state.testFreq) || 550, 30, 12000);
+      const turns = clamp(Number(state.spiralTurns) || 2.5, 1.5, 3.5);
+      const throat = clamp(Number(state.throatWidth) || 10, 4, 24);
+      const phaseDeg = clamp(Number(state.phaseAngle) || 180, 120, 240);
+      const visc = clamp(Number(state.viscosityFactor) || 1.15, 0.1, 2.0);
+      const thickness = clamp(Number(state.panelThickness) || 48, 20, 100);
+
+      // Total incident acoustic intensity I_in = 10^((SPL - 120)/10) in W/m^2 -> * 1000 for mW/m^2
+      const totalIntensityMw = Math.pow(10, (spl - 120) / 10) * 1000;
+
+      // Profile spectral weights per band
+      const rawWeights = BANDS.map((band, idx) => {
+        if (state.sourceProfile === 'traffic') {
+          return [1.65, 1.45, 0.85, 0.45, 0.25][idx];
+        }
+        if (state.sourceProfile === 'speech') {
+          return [0.22, 0.72, 1.55, 1.35, 0.52][idx];
+        }
+        if (state.sourceProfile === 'tone') {
+          const octDist = Math.abs(Math.log2(testFreq / band.fc));
+          return Math.exp(-octDist * octDist * 1.45) + 0.04;
+        }
+        return band.baseWeight;
+      });
+
+      const weightSum = rawWeights.reduce((acc, w) => acc + w, 0);
+      const phaseRad = (phaseDeg * Math.PI) / 180;
+      const phaseErrRad = Math.abs(phaseRad - Math.PI);
+
+      // Horn focusing boost (narrower throat & more turns boost spiral pressure coupling)
+      const hornFocusDb = 1.8 * (turns - 1.5) + 2.6 * ((24 - throat) / 20);
+
+      let totalOutMw = 0;
+      let totalHeatMw = 0;
+      let maxAttenDb = -1;
+      let dominantBandIdx = 0;
+
+      const bandResults = BANDS.map((band, idx) => {
+        const share = rawWeights[idx] / weightSum;
+        const inMw = totalIntensityMw * share;
+        const inDb = spl + 10 * Math.log10(Math.max(share, 1e-5));
+
+        // Spiral coupling efficiency: low bands need turns & panel thickness; high bands affected by wide throat
+        const lowBandNeed = Math.max(0, 1 - idx * 0.22);
+        const turnFactor = clamp(0.62 + (turns - 1.5) * 0.19, 0.5, 1.0);
+        const thickFactor = clamp(0.58 + (thickness - 20) / 160, 0.55, 1.0);
+        const throatHighFactor = idx >= 3 ? clamp(1.02 - (throat - 8) * 0.012, 0.78, 1.02) : 1.0;
+
+        const hornCoupling = clamp(
+          (1 - lowBandNeed * 0.35 * (1 - turnFactor * thickFactor)) * throatHighFactor,
+          0.38,
+          0.99
+        );
+
+        // Effective phase dispersion slightly deviates in thick/sub-bass ducts
+        const dispersionOffset = (idx === 0 ? 0.09 : idx === 1 ? 0.05 : 0.025) * (1 - thickFactor * 0.4);
+        const effectivePhaseErr = phaseErrRad + dispersionOffset;
+
+        // 180° Interference cancellation ratio (amplitude & energy)
+        // Residual amplitude fraction from cos(phase/2) = sin(phaseErr/2)
+        const residualAmp = Math.min(1, Math.abs(Math.sin(effectivePhaseErr / 2)) + 0.045 * (1 - hornCoupling));
+        const cancelFraction = clamp(1 - residualAmp, 0, 0.99);
+        const phaseAttenDb = -20 * Math.log10(Math.max(residualAmp, 0.04));
+
+        // Viscous boundary layer thickness delta_v = sqrt(2 * nu / omega) in mm
+        const nuAir = 1.51e-5 * (0.5 + 0.5 * visc);
+        const omega = 2 * Math.PI * band.fc;
+        const deltaVMm = Math.sqrt((2 * nuAir) / omega) * 1000;
+
+        // Viscous & thermal friction loss (dB) inside planar micro-channels
+        const freqShearScale = 0.55 + 0.24 * idx;
+        const channelPacking = clamp(0.7 + (thickness / 100) * 0.45, 0.7, 1.15);
+        const viscAttenDb = clamp(visc * 6.8 * freqShearScale * channelPacking * (0.65 + 0.35 * hornCoupling), 0.5, 22);
+
+        const totalBandAttenDb = clamp(phaseAttenDb * hornCoupling + viscAttenDb, 1.5, 48);
+        const transmittedFrac = Math.pow(10, -totalBandAttenDb / 10);
+        const outMw = inMw * transmittedFrac;
+
+        // Absorbed / dissipated energy into micro-heat (dominated by viscous friction & trapped standing energy)
+        const absorbedMw = inMw * (1 - transmittedFrac);
+        const viscShare = clamp(0.55 + 0.28 * (visc / 2.0) + 0.15 * cancelFraction, 0.45, 0.96);
+        const heatMw = absorbedMw * viscShare;
+        const outDb = inDb - totalBandAttenDb;
+
+        totalOutMw += outMw;
+        totalHeatMw += heatMw;
+        if (totalBandAttenDb > maxAttenDb) {
+          maxAttenDb = totalBandAttenDb;
+          dominantBandIdx = idx;
+        }
+
+        return {
+          id: idx,
+          name: band.name,
+          shortName: band.shortName,
+          rangeLabel: band.rangeLabel,
+          fc: band.fc,
+          inDb,
+          outDb,
+          inMw,
+          outMw,
+          heatMw,
+          hornCoupling,
+          phaseAttenDb,
+          viscAttenDb,
+          totalBandAttenDb,
+          cancelFraction,
+          residualAmp,
+          deltaVMm
+        };
+      });
+
+      const overallTransRatio = clamp(totalOutMw / Math.max(totalIntensityMw, 1e-12), 1e-6, 1);
+      const totalTlDb = clamp(-10 * Math.log10(overallTransRatio), 0, 52);
+      const efficiencyPct = (1 - overallTransRatio) * 100;
+      const outSplTotal = spl - totalTlDb;
+
+      // Average cancellation percentage weighted by band intensity
+      const avgCancelPct = bandResults.reduce((acc, b) => acc + b.cancelFraction * (b.inMw / totalIntensityMw), 0) * 100;
+
+      // Micro-thermal rise rate: dT/dt = Q_visc / (rho_panel * cp * thickness)
+      // Approx effective thermal mass for perforated metamaterial frame ~ 850 J/(m^2 * K) at 48mm
+      const thermalMass = 18 * thickness; // J / (m^2 * K)
+      const tempRiseMicroK = ((totalHeatMw / 1000) / Math.max(thermalMass, 100)) * 1e6;
+
+      return {
+        spl,
+        testFreq,
+        turns,
+        throat,
+        phaseDeg,
+        visc,
+        thickness,
+        hornFocusDb,
+        totalTlDb,
+        efficiencyPct,
+        outSplTotal,
+        avgCancelPct,
+        totalHeatMw,
+        tempRiseMicroK,
+        dominantBandIdx,
+        bands: bandResults
+      };
+    }
+
+    // 4. Update DOM KPIs, Table, and Hints
+    function updateUI() {
+      computed = computeModel();
+
+      const elKpiAtten = document.getElementById('kpiAttenuation');
+      const elKpiAttenPct = document.getElementById('kpiAttenuationPct');
+      const elKpiPhase = document.getElementById('kpiPhaseCancel');
+      const elKpiPhaseDet = document.getElementById('kpiPhaseDetail');
+      const elKpiHeat = document.getElementById('kpiHeat');
+      const elKpiTemp = document.getElementById('kpiTempRise');
+      const elKpiOut = document.getElementById('kpiOutputSpl');
+      const elKpiDom = document.getElementById('kpiDominantBand');
+
+      if (elKpiAtten) elKpiAtten.textContent = `${computed.totalTlDb.toFixed(1)} dB`;
+      if (elKpiAttenPct) elKpiAttenPct.textContent = `Efikasnost izolacije: ${computed.efficiencyPct.toFixed(1)}%`;
+
+      if (elKpiPhase) elKpiPhase.textContent = `${computed.avgCancelPct.toFixed(1)}%`;
+      if (elKpiPhaseDet) {
+        const errDeg = Math.abs(computed.phaseDeg - 180);
+        elKpiPhaseDet.textContent = errDeg === 0
+          ? `Idealno sučeljavanje: 180°`
+          : `Odstupanje od 180°: ±${errDeg.toFixed(0)}°`;
+        elKpiPhaseDet.className = errDeg > 15 ? 'metric-delta warn' : 'metric-delta';
+      }
+
+      if (elKpiHeat) {
+        elKpiHeat.textContent = computed.totalHeatMw >= 10
+          ? `${computed.totalHeatMw.toFixed(1)} mW/m²`
+          : `${computed.totalHeatMw.toFixed(3)} mW/m²`;
+      }
+      if (elKpiTemp) {
+        elKpiTemp.textContent = `Mikro-toplotni prirast: +${computed.tempRiseMicroK.toFixed(2)} µK/s`;
+      }
+
+      if (elKpiOut) elKpiOut.textContent = `${computed.outSplTotal.toFixed(1)} dB`;
+      if (elKpiDom) {
+        elKpiDom.textContent = `Najjače prigušenje: ${computed.bands[computed.dominantBandIdx].shortName}`;
+      }
+
+      // Control hints
+      const elSrcHint = document.getElementById('sourceSummaryHint');
+      if (elSrcHint) elSrcHint.textContent = `${computed.spl} dB`;
+
+      const elHornHint = document.getElementById('hornGainHint');
+      if (elHornHint) elHornHint.textContent = `+${computed.hornFocusDb.toFixed(1)} dB fokus`;
+
+      const selBand = computed.bands[state.selectedBand] || computed.bands[2];
+      const elDeltaV = document.getElementById('deltaVHint');
+      if (elDeltaV) elDeltaV.textContent = `δᵥ = ${selBand.deltaVMm.toFixed(2)} mm`;
+
+      // Test frequency slider availability
+      const testField = document.getElementById('testFreqField');
+      if (testField) {
+        testField.style.opacity = state.sourceProfile === 'tone' ? '1' : '0.45';
+      }
+
+      // Scope header & mini stats
+      const elScopeTitle = document.getElementById('scopeBandTitle');
+      if (elScopeTitle) elScopeTitle.textContent = `Opseg ${selBand.id + 1}: ${selBand.name} (${selBand.rangeLabel})`;
+
+      const elScopePhase = document.getElementById('scopePhaseVal');
+      if (elScopePhase) elScopePhase.textContent = `${computed.phaseDeg.toFixed(1)}°`;
+
+      const elScopeCancel = document.getElementById('scopeCancelVal');
+      if (elScopeCancel) elScopeCancel.textContent = `${(selBand.cancelFraction * 100).toFixed(1)}%`;
+
+      const elScopeDelta = document.getElementById('scopeDeltaVal');
+      if (elScopeDelta) elScopeDelta.textContent = `${selBand.deltaVMm.toFixed(2)} mm`;
+
+      // Band pills
+      for (let i = 0; i < 5; i++) {
+        const pill = document.getElementById(`band-pill-${i}`);
+        if (pill) {
+          pill.classList.toggle('active', i === state.selectedBand);
+        }
+      }
+
+      // 5-Band Table
+      const tbody = document.getElementById('bandTableBody');
+      if (tbody) {
+        let rowsHtml = '';
+        for (let i = 0; i < computed.bands.length; i++) {
+          const b = computed.bands[i];
+          const isSel = i === state.selectedBand;
+          const heatTxt = b.heatMw >= 1 ? `${b.heatMw.toFixed(2)} mW` : `${(b.heatMw * 1000).toFixed(1)} µW`;
+          const chipClass = b.totalBandAttenDb >= 18 ? 'status-chip' : 'status-chip warn';
+          rowsHtml += `
+            <tr class="${isSel ? 'row-selected' : ''}" onclick="selectBand(${i})" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBand(${i});}">
+              <td><strong>${b.shortName}</strong></td>
+              <td>${b.rangeLabel}</td>
+              <td class="num">${b.inDb.toFixed(1)} dB</td>
+              <td class="num">${b.phaseAttenDb.toFixed(1)} dB</td>
+              <td class="num">${b.viscAttenDb.toFixed(1)} dB</td>
+              <td class="num"><span class="${chipClass}">−${b.totalBandAttenDb.toFixed(1)} dB</span></td>
+              <td class="num">${heatTxt}</td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = rowsHtml;
+      }
+
+      updateAudioParameters();
+    }
+
+    // 5. Canvas Rendering: Main Metamaterial Panel
+    const panelCanvas = document.getElementById('panelCanvas');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (panelCanvas && panelCanvas.parentElement) {
+        const rect = panelCanvas.parentElement.getBoundingClientRect();
+        const h = Math.max(420, panelCanvas.clientHeight || 490);
+        panelCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        panelCanvas.height = Math.floor(h * dpr);
+      }
+      if (scopeCanvas && scopeCanvas.parentElement) {
+        const rect = scopeCanvas.parentElement.getBoundingClientRect();
+        const h = Math.max(210, scopeCanvas.clientHeight || 230);
+        scopeCanvas.width = Math.max(260, Math.floor(rect.width * dpr));
+        scopeCanvas.height = Math.floor(h * dpr);
+      }
+    }
+
+    function drawMainPanel(t) {
+      if (!panelCanvas || !computed) return;
+      const ctx = panelCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = panelCanvas.width / dpr;
+      const h = panelCanvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Layout geometry
+      const pad = 16;
+      const zone1End = w * 0.36;   // Incident + Spiral Horn
+      const zone2Start = w * 0.39; // 5 Planar Channels
+      const zone2End = w * 0.86;   // Exit of panel
+      const zone3Start = w * 0.88; // Protected room output
+
+      // Subtle architectural grid & section dividers
+      ctx.strokeStyle = PALETTE.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(zone2Start - 8, pad + 18);
+      ctx.lineTo(zone2Start - 8, h - pad);
+      ctx.moveTo(zone2End + 6, pad + 18);
+      ctx.lineTo(zone2End + 6, h - pad);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Zone Headers
+      ctx.font = `500 11px "Geist Mono", monospace`;
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.fillText(`1. ULAZ + SPIRALNA HORNA`, pad, pad + 6);
+      ctx.fillText(`2. PLANARNO SUČELJAVANJE POD 180° (5 OPSEGA)`, zone2Start, pad + 6);
+      ctx.fillText(`3. IZLAZ`, zone3Start, pad + 6);
+
+      // --- ZONE 1: Incident Waves & Spiral Horn ---
+      const hornCx = w * 0.21;
+      const hornCy = h * 0.54;
+      const maxSpiralR = Math.min(w * 0.145, (h - 70) * 0.43);
+
+      // Incident acoustic wavefronts from left
+      const splNorm = clamp((computed.spl - 50) / 70, 0.15, 1.0);
+      if (state.showPressure) {
+        for (let k = 0; k < 5; k++) {
+          const waveX = pad + ((t * 58 + k * 22) % Math.max(40, hornCx - maxSpiralR - pad + 12));
+          const alpha = (0.2 + 0.55 * splNorm) * (1 - k * 0.08);
+          ctx.strokeStyle = PALETTE.cyan;
+          ctx.globalAlpha = clamp(alpha, 0.08, 0.85);
+          ctx.lineWidth = 1.5 + splNorm * 1.5;
+          ctx.beginPath();
+          const arcSpan = 0.55;
+          ctx.arc(hornCx - maxSpiralR - 60, hornCy, waveX - (hornCx - maxSpiralR - 60) + 60, -arcSpan, arcSpan);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Draw Logarithmic Spiral Horn walls
+      const turns = computed.turns;
+      const maxTheta = turns * Math.PI * 2;
+      const throatRatio = clamp(computed.throat / 24, 0.16, 1.0);
+      const rInnerStart = 6 + throatRatio * 10;
+      const bGrowth = Math.log(maxSpiralR / rInnerStart) / maxTheta;
+
+      // Spiral casing backdrop
+      ctx.fillStyle = PALETTE.surface;
+      ctx.beginPath();
+      ctx.arc(hornCx, hornCy, maxSpiralR + 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Spiral channel curve
+      ctx.beginPath();
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 2;
+      const steps = 160;
+      for (let s = 0; s <= steps; s++) {
+        const frac = s / steps;
+        const theta = frac * maxTheta;
+        const r = rInnerStart * Math.exp(bGrowth * theta);
+        const x = hornCx + r * Math.cos(theta - Math.PI * 0.75);
+        const y = hornCy + r * Math.sin(theta - Math.PI * 0.75);
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Animated traveling acoustic pulses spiraling inward
+      if (state.showPressure) {
+        const pulseCount = 12;
+        for (let p = 0; p < pulseCount; p++) {
+          const frac = 1 - ((t * 0.35 + p / pulseCount) % 1);
+          const theta = frac * maxTheta;
+          const r = rInnerStart * Math.exp(bGrowth * theta);
+          const x = hornCx + r * Math.cos(theta - Math.PI * 0.75);
+          const y = hornCy + r * Math.sin(theta - Math.PI * 0.75);
+          const focusGlow = 1 + (1 - frac) * 1.4;
+          ctx.fillStyle = frac < 0.35 ? PALETTE.amber : PALETTE.cyan;
+          ctx.globalAlpha = clamp(0.35 + 0.65 * splNorm * (1 - frac * 0.3), 0.15, 0.95);
+          ctx.beginPath();
+          ctx.arc(x, y, (2.4 + splNorm * 2) * focusGlow, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Compute 5 tap positions along the spiral & draw routing lines to the 5 planar rows
+      const rowTop = pad + 26;
+      const rowAvailH = h - rowTop - pad;
+      const rowGap = 8;
+      const rowH = (rowAvailH - rowGap * 4) / 5;
+
+      // Label spiral throat
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = `500 10px "Geist Mono", monospace`;
+      ctx.fillText(`Grlo ${computed.throat}mm`, hornCx - 28, hornCy + maxSpiralR + 20);
+
+      // --- ZONE 2 & 3: 5 Planar Channels + 180° Collision Chambers + Transmitted Output ---
+      const phaseDiffRad = (computed.phaseDeg * Math.PI) / 180;
+      const panelWidthPx = zone2End - zone2Start;
+      const chamberWidth = Math.max(66, panelWidthPx * (0.22 + (computed.thickness - 20) / 400));
+      const chamberX = zone2Start + panelWidthPx * 0.52 - chamberWidth * 0.5;
+      const chamberCenterX = chamberX + chamberWidth * 0.5;
+
+      for (let i = 0; i < 5; i++) {
+        const band = computed.bands[i];
+        const y0 = rowTop + i * (rowH + rowGap);
+        const cy = y0 + rowH * 0.5;
+        const isSel = i === state.selectedBand;
+
+        // Tap point on spiral (higher freq outer -> bottom/top ordered: Sub-bas inner/top, Visoki outer/bottom)
+        const tapFrac = 0.22 + (i / 4) * 0.70;
+        const tapTheta = tapFrac * maxTheta;
+        const tapR = rInnerStart * Math.exp(bGrowth * tapTheta);
+        const tapX = hornCx + tapR * Math.cos(tapTheta - Math.PI * 0.75);
+        const tapY = hornCy + tapR * Math.sin(tapTheta - Math.PI * 0.75);
+
+        // Routing line from spiral tap to band inlet
+        ctx.strokeStyle = isSel ? PALETTE.primary || PALETTE.cyan : PALETTE.outline;
+        ctx.lineWidth = isSel ? 2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tapX, tapY);
+        ctx.bezierCurveTo(
+          zone1End + 6, tapY,
+          zone2Start - 14, cy,
+          zone2Start, cy
+        );
+        ctx.stroke();
+
+        // Tap dot on spiral
+        ctx.fillStyle = isSel ? PALETTE.amber : PALETTE.cyan;
+        ctx.beginPath();
+        ctx.arc(tapX, tapY, isSel ? 4.5 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Band Planar Cell Box
+        ctx.fillStyle = isSel ? PALETTE.surfaceHigh : PALETTE.surface;
+        ctx.strokeStyle = isSel ? PALETTE.cyan : PALETTE.outlineVariant;
+        ctx.lineWidth = isSel ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.roundRect(zone2Start, y0, panelWidthPx, rowH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Band title inside left side of cell
+        ctx.fillStyle = isSel ? PALETTE.text : PALETTE.textMuted;
+        ctx.font = `600 11px "Instrument Sans", sans-serif`;
+        ctx.fillText(`${i + 1}. ${band.shortName}`, zone2Start + 8, y0 + 15);
+        ctx.font = `400 10px "Geist Mono", monospace`;
+        ctx.fillStyle = PALETTE.textMuted;
+        ctx.fillText(band.rangeLabel, zone2Start + 8, y0 + 28);
+
+        // Waveguide tracks:
+        // Channel A enters chamber from left -> right (at cy - 4)
+        // Channel B loops around bottom/top delay path and enters chamber from right -> left (180° opposed!)
+        const inletX = zone2Start + 88;
+        const rightTurnX = zone2End - 14;
+        const loopY = y0 + rowH - 9;
+
+        // Draw waveguide walls
+        ctx.strokeStyle = PALETTE.outline;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        // Path A straight into left of chamber
+        ctx.moveTo(inletX, cy - 3);
+        ctx.lineTo(chamberX, cy - 3);
+        // Path B splitter -> λ/2 delay meander -> right side of chamber facing left
+        ctx.moveTo(inletX, cy + 3);
+        ctx.lineTo(inletX + 12, loopY);
+        ctx.lineTo(rightTurnX, loopY);
+        ctx.lineTo(rightTurnX, cy - 3);
+        ctx.lineTo(chamberX + chamberWidth, cy - 3);
+        ctx.stroke();
+
+        // Interference & Viscous Chamber Box
+        const cancelStrength = band.cancelFraction;
+        ctx.fillStyle = PALETTE.bg;
+        ctx.strokeStyle = cancelStrength > 0.8 ? PALETTE.sage : PALETTE.amber;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(chamberX, y0 + 6, chamberWidth, rowH - 20, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Viscous micro-slit boundary lines inside chamber
+        if (state.showVelocity) {
+          ctx.strokeStyle = PALETTE.outlineVariant;
+          ctx.lineWidth = 1;
+          for (let sl = 1; sl <= 2; sl++) {
+            const syTop = y0 + 6 + sl * 4;
+            const syBot = y0 + rowH - 14 - sl * 4;
+            ctx.beginPath();
+            ctx.moveTo(chamberX + 4, syTop);
+            ctx.lineTo(chamberX + chamberWidth - 4, syTop);
+            ctx.moveTo(chamberX + 4, syBot);
+            ctx.lineTo(chamberX + chamberWidth - 4, syBot);
+            ctx.stroke();
+          }
+        }
+
+        // Animated Wave A (moving right ->) and Wave B (moving left <-)
+        const bandIntensityNorm = clamp((band.inDb - 45) / 65, 0.15, 1.0);
+        const waveAmp = (rowH * 0.19) * bandIntensityNorm;
+        const kSpatial = 0.22 + i * 0.08;
+        const omegaAnim = 4.2 + i * 2.1;
+
+        if (state.showPressure) {
+          // Wave A along entry track + into chamber
+          ctx.strokeStyle = PALETTE.cyan;
+          ctx.lineWidth = isSel ? 2 : 1.4;
+          ctx.beginPath();
+          for (let px = inletX; px <= chamberCenterX; px += 2) {
+            const env = px > chamberX ? 1 - 0.55 * cancelStrength * ((px - chamberX) / (chamberWidth * 0.5)) : 1;
+            const wy = (cy - 3) + Math.sin(kSpatial * (px - inletX) - omegaAnim * t) * waveAmp * env;
+            if (px === inletX) ctx.moveTo(px, wy);
+            else ctx.lineTo(px, wy);
+          }
+          ctx.stroke();
+
+          // Wave B moving backward from rightTurnX into chamberCenterX (180° opposed!)
+          ctx.strokeStyle = PALETTE.amber;
+          ctx.lineWidth = isSel ? 2 : 1.4;
+          ctx.beginPath();
+          for (let px = chamberX + chamberWidth; px >= chamberCenterX; px -= 2) {
+            const distFromEntry = (chamberX + chamberWidth) - px;
+            const env = 1 - 0.55 * cancelStrength * (distFromEntry / (chamberWidth * 0.5));
+            const wy = (cy - 3) + Math.sin(kSpatial * distFromEntry - omegaAnim * t + phaseDiffRad) * waveAmp * env;
+            if (px === chamberX + chamberWidth) ctx.moveTo(px, wy);
+            else ctx.lineTo(px, wy);
+          }
+          ctx.stroke();
+
+          // Opposing arrows showing 180° collision direction
+          ctx.fillStyle = PALETTE.cyan;
+          ctx.beginPath();
+          ctx.moveTo(chamberX - 3, cy - 3);
+          ctx.lineTo(chamberX - 9, cy - 6);
+          ctx.lineTo(chamberX - 9, cy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = PALETTE.amber;
+          ctx.beginPath();
+          ctx.moveTo(chamberX + chamberWidth + 3, cy - 3);
+          ctx.lineTo(chamberX + chamberWidth + 9, cy - 6);
+          ctx.lineTo(chamberX + chamberWidth + 9, cy);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Central 180° cancellation node indicator
+        const nodeGlowR = 4 + (1 - cancelStrength) * 8;
+        ctx.fillStyle = cancelStrength > 0.78 ? PALETTE.sage : PALETTE.error;
+        ctx.globalAlpha = 0.25 + 0.55 * cancelStrength;
+        ctx.beginPath();
+        ctx.arc(chamberCenterX, cy - 3, nodeGlowR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = cancelStrength > 0.78 ? PALETTE.sage : PALETTE.amber;
+        ctx.font = `600 9px "Geist Mono", monospace`;
+        ctx.fillText(`180°`, chamberCenterX - 11, y0 + 16);
+
+        // Viscous Micro-Heat Particles inside chamber
+        if (state.showHeat) {
+          const heatLevel = clamp((band.heatMw * 12) * (0.4 + computed.visc * 0.5), 0.12, 1.0);
+          const pList = heatParticles[i];
+          for (let p = 0; p < pList.length; p++) {
+            const pt = pList[p];
+            const px = chamberX + 6 + ((pt.xNorm + t * 0.12 * pt.speed) % 1) * (chamberWidth - 12);
+            const py = (cy - 3) + Math.sin(t * 2.5 + pt.phase) * (rowH * 0.22) * pt.yNorm;
+            ctx.fillStyle = PALETTE.coral;
+            ctx.globalAlpha = clamp(heatLevel * (0.45 + 0.45 * Math.sin(t * 4 + pt.phase)), 0.08, 0.9);
+            ctx.beginPath();
+            ctx.arc(px, py, pt.size * (0.7 + 0.5 * heatLevel), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Zone 3: Transmitted Residual Wave & TL Badge
+        const residualWaveAmp = waveAmp * clamp(1 - band.totalBandAttenDb / 42, 0.05, 0.95);
+        ctx.strokeStyle = band.totalBandAttenDb >= 18 ? PALETTE.sage : PALETTE.coral;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        const outW = w - pad - zone3Start;
+        for (let ox = 0; ox <= outW; ox += 2) {
+          const wy = cy + Math.sin((0.16 + i * 0.06) * ox - omegaAnim * t) * residualWaveAmp;
+          if (ox === 0) ctx.moveTo(zone3Start + ox, wy);
+          else ctx.lineTo(zone3Start + ox, wy);
+        }
+        ctx.stroke();
+
+        // Attenuation label on right
+        ctx.fillStyle = band.totalBandAttenDb >= 18 ? PALETTE.sage : PALETTE.amber;
+        ctx.font = `600 10px "Geist Mono", monospace`;
+        ctx.fillText(`-${band.totalBandAttenDb.toFixed(1)}dB`, zone3Start, y0 + 14);
+      }
+    }
+
+    // 6. Canvas Rendering: 180° Phase Interference Oscilloscope
+    function drawScope(t) {
+      if (!scopeCanvas || !computed) return;
+      const ctx = scopeCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = scopeCanvas.width / dpr;
+      const h = scopeCanvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const band = computed.bands[state.selectedBand] || computed.bands[2];
+      const cy = h * 0.5;
+      const amp = h * 0.34;
+      const padX = 14;
+      const plotW = w - padX * 2;
+
+      // Grid lines
+      ctx.strokeStyle = PALETTE.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, cy);
+      ctx.lineTo(w - padX, cy);
+      ctx.moveTo(padX, cy - amp * 0.5);
+      ctx.lineTo(w - padX, cy - amp * 0.5);
+      ctx.moveTo(padX, cy + amp * 0.5);
+      ctx.lineTo(w - padX, cy + amp * 0.5);
+      ctx.stroke();
+
+      const phaseRad = (computed.phaseDeg * Math.PI) / 180;
+      const freqCycles = 2.5 + band.id * 0.9;
+      const speed = 3.2 + band.id * 1.4;
+      const viscDamp = clamp(1 - (band.viscAttenDb / 35), 0.25, 0.95);
+
+      // Wave A (0°, moving right)
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let x = 0; x <= plotW; x += 2) {
+        const u = x / plotW;
+        const y = cy - Math.sin(u * Math.PI * 2 * freqCycles - t * speed) * amp * 0.72;
+        if (x === 0) ctx.moveTo(padX + x, y);
+        else ctx.lineTo(padX + x, y);
+      }
+      ctx.stroke();
+
+      // Wave B (Δφ, moving left)
+      ctx.strokeStyle = PALETTE.amber;
+      ctx.beginPath();
+      for (let x = 0; x <= plotW; x += 2) {
+        const u = x / plotW;
+        const y = cy - Math.sin(u * Math.PI * 2 * freqCycles - t * speed + phaseRad) * amp * 0.72;
+        if (x === 0) ctx.moveTo(padX + x, y);
+        else ctx.lineTo(padX + x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Resultant Sum (A + B) damped by viscous friction
+      const isCancelled = band.cancelFraction > 0.78;
+      ctx.strokeStyle = isCancelled ? PALETTE.sage : PALETTE.coral;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let x = 0; x <= plotW; x += 2) {
+        const u = x / plotW;
+        const wA = Math.sin(u * Math.PI * 2 * freqCycles - t * speed);
+        const wB = Math.sin(u * Math.PI * 2 * freqCycles - t * speed + phaseRad);
+        const sum = (wA + wB) * 0.5 * viscDamp;
+        const y = cy - sum * amp * 0.92;
+        if (x === 0) ctx.moveTo(padX + x, y);
+        else ctx.lineTo(padX + x, y);
+      }
+      ctx.stroke();
+
+      // Scope Labels
+      ctx.font = `500 11px "Geist Mono", monospace`;
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.fillText(`— — Kanal A (0°)`, padX + 4, 18);
+      ctx.fillStyle = PALETTE.amber;
+      ctx.fillText(`— — Kanal B (${computed.phaseDeg.toFixed(0)}°)`, padX + 128, 18);
+      ctx.fillStyle = isCancelled ? PALETTE.sage : PALETTE.coral;
+      ctx.fillText(`━━ Rezultat (A + B)`, padX + 266, 18);
+    }
+
+    // 7. Single Animation Loop
+    function renderLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (state.isPlaying && !reducedMotion) {
+        animTime += dt;
+      }
+
+      drawMainPanel(animTime);
+      drawScope(animTime);
+
+      animFrameId = requestAnimationFrame(renderLoop);
+    }
+
+    // Click detection on main canvas to select one of the 5 bands
+    if (panelCanvas) {
+      panelCanvas.addEventListener('click', function (evt) {
+        const rect = panelCanvas.getBoundingClientRect();
+        const y = evt.clientY - rect.top;
+        const h = rect.height;
+        const pad = 16;
+        const rowTop = pad + 26;
+        const rowAvailH = h - rowTop - pad;
+        const rowGap = 8;
+        const rowH = (rowAvailH - rowGap * 4) / 5;
+        for (let i = 0; i < 5; i++) {
+          const y0 = rowTop + i * (rowH + rowGap);
+          if (y >= y0 && y <= y0 + rowH) {
+            selectBand(i);
+            break;
+          }
+        }
+      });
+    }
+
+    // 8. Web Audio API Synthesis Engine (A/B comparison)
+    let audioCtx = null;
+    let audioEnabled = false;
+    let audioMode = 'isolated'; // 'isolated' | 'raw'
+    let noiseNode = null;
+    let toneOsc = null;
+    let masterGain = null;
+    let bandFilters = [];
+    let bandGains = [];
+
+    function createNoiseBuffer(ctx) {
+      const bufSize = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.0990460;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+      }
+      return buf;
+    }
+
+    function startAudioGraph() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      stopAudioNodes();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.25;
+      masterGain.connect(audioCtx.destination);
+
+      bandFilters = [];
+      bandGains = [];
+
+      const sourceGain = audioCtx.createGain();
+      sourceGain.gain.value = 1.0;
+
+      if (state.sourceProfile === 'tone') {
+        toneOsc = audioCtx.createOscillator();
+        toneOsc.type = 'sine';
+        toneOsc.frequency.value = state.testFreq;
+        toneOsc.connect(sourceGain);
+        toneOsc.start();
+      } else {
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = createNoiseBuffer(audioCtx);
+        noiseNode.loop = true;
+        noiseNode.connect(sourceGain);
+        noiseNode.start();
+      }
+
+      BANDS.forEach((band) => {
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = band.fc;
+        filter.Q.value = 1.2;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.2;
+
+        sourceGain.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+
+        bandFilters.push(filter);
+        bandGains.push(g);
+      });
+
+      updateAudioParameters();
+      return true;
+    }
+
+    function stopAudioNodes() {
+      try {
+        if (noiseNode) { noiseNode.stop(); noiseNode.disconnect(); noiseNode = null; }
+        if (toneOsc) { toneOsc.stop(); toneOsc.disconnect(); toneOsc = null; }
+        if (masterGain) { masterGain.disconnect(); masterGain = null; }
+      } catch (e) {
+        // Ignore cleanup errors on already-stopped nodes
+      }
+      bandFilters = [];
+      bandGains = [];
+    }
+
+    function updateAudioParameters() {
+      if (!audioEnabled || !audioCtx || !computed || bandGains.length !== 5) return;
+      if (toneOsc && state.sourceProfile === 'tone') {
+        toneOsc.frequency.setTargetAtTime(computed.testFreq, audioCtx.currentTime, 0.04);
+      }
+      const splScale = clamp((computed.spl - 50) / 70, 0.08, 0.45);
+      if (masterGain) {
+        masterGain.gain.setTargetAtTime(splScale, audioCtx.currentTime, 0.05);
+      }
+
+      computed.bands.forEach((b, i) => {
+        const relIn = clamp(b.inMw / Math.max(1e-9, computed.bands.reduce((s, x) => s + x.inMw, 0)), 0.05, 1);
+        const attenLinear = audioMode === 'raw' ? 1.0 : Math.pow(10, -b.totalBandAttenDb / 20);
+        const targetGain = clamp(relIn * 2.2 * attenLinear, 0.002, 1.5);
+        bandGains[i].gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.05);
+      });
+    }
+
+    // 9. Hoisted Event Handlers (onclick / oninput / onchange)
+    function togglePlayback() {
+      state.isPlaying = !state.isPlaying;
+      const btn = document.getElementById('playToggleBtn');
+      const lbl = document.getElementById('playToggleLabel');
+      if (lbl) lbl.textContent = state.isPlaying ? 'Pauziraj animaciju' : 'Pokreni animaciju';
+      if (btn) btn.classList.toggle('btn-active', !state.isPlaying);
+      schedulePersist();
+    }
+
+    function toggleLayer(key) {
+      state[key] = !state[key];
+      const map = {
+        showPressure: 'layerPressureBtn',
+        showVelocity: 'layerVelocityBtn',
+        showHeat: 'layerHeatBtn'
+      };
+      const btn = document.getElementById(map[key]);
+      if (btn) btn.setAttribute('aria-pressed', state[key] ? 'true' : 'false');
+      schedulePersist();
+    }
+
+    function selectBand(idx) {
+      state.selectedBand = clamp(idx, 0, 4);
+      updateUI();
+      schedulePersist();
+    }
+
+    function applyPreset(name) {
+      state.activePreset = name;
+      if (name === 'broadband') {
+        state.sourceProfile = 'broadband';
+        state.splInput = 90;
+        state.spiralTurns = 2.5;
+        state.throatWidth = 10;
+        state.phaseAngle = 180;
+        state.viscosityFactor = 1.15;
+        state.panelThickness = 48;
+      } else if (name === 'traffic') {
+        state.sourceProfile = 'traffic';
+        state.splInput = 102;
+        state.spiralTurns = 3.2;
+        state.throatWidth = 14;
+        state.phaseAngle = 180;
+        state.viscosityFactor = 1.35;
+        state.panelThickness = 72;
+        state.selectedBand = 1;
+      } else if (name === 'speech') {
+        state.sourceProfile = 'speech';
+        state.splInput = 76;
+        state.spiralTurns = 2.2;
+        state.throatWidth = 8;
+        state.phaseAngle = 180;
+        state.viscosityFactor = 1.1;
+        state.panelThickness = 36;
+        state.selectedBand = 2;
+      } else if (name === 'detuned') {
+        state.sourceProfile = 'broadband';
+        state.splInput = 94;
+        state.spiralTurns = 2.5;
+        state.throatWidth = 10;
+        state.phaseAngle = 140;
+        state.viscosityFactor = 0.85;
+        state.panelThickness = 48;
+      }
+
+      syncAllControlsFromState();
+      updateUI();
+      if (audioEnabled) startAudioGraph();
+      schedulePersist();
+    }
+
+    function highlightActivePreset(activeName) {
+      const names = ['broadband', 'traffic', 'speech', 'detuned'];
+      names.forEach((n) => {
+        const el = document.getElementById(`preset-${n}`);
+        if (el) el.classList.toggle('active', n === activeName);
+      });
+    }
+
+    function onSourceProfileChange(val) {
+      state.sourceProfile = val;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      if (audioEnabled) startAudioGraph();
+      schedulePersist();
+    }
+
+    // Dedicated slider/number sync handlers (no snap-back)
+    function syncFromSliderSpl(val) {
+      state.splInput = clamp(Number(val), 50, 120);
+      const num = document.getElementById('numberSpl');
+      if (num) num.value = state.splInput;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberSpl(val) {
+      const v = clamp(Number(val) || 50, 50, 120);
+      state.splInput = v;
+      const sld = document.getElementById('sliderSpl');
+      if (sld) sld.value = v;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+
+    function syncFromSliderTestFreq(val) {
+      state.testFreq = clamp(Number(val), 30, 12000);
+      const num = document.getElementById('numberTestFreq');
+      if (num) num.value = state.testFreq;
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberTestFreq(val) {
+      const v = clamp(Number(val) || 30, 30, 12000);
+      state.testFreq = v;
+      const sld = document.getElementById('sliderTestFreq');
+      if (sld) sld.value = v;
+      updateUI();
+      schedulePersist();
+    }
+
+    function syncFromSliderTurns(val) {
+      state.spiralTurns = clamp(Number(val), 1.5, 3.5);
+      const num = document.getElementById('numberTurns');
+      if (num) num.value = state.spiralTurns;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberTurns(val) {
+      const v = clamp(Number(val) || 1.5, 1.5, 3.5);
+      state.spiralTurns = v;
+      const sld = document.getElementById('sliderTurns');
+      if (sld) sld.value = v;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+
+    function syncFromSliderThroat(val) {
+      state.throatWidth = clamp(Number(val), 4, 24);
+      const num = document.getElementById('numberThroat');
+      if (num) num.value = state.throatWidth;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberThroat(val) {
+      const v = clamp(Number(val) || 4, 4, 24);
+      state.throatWidth = v;
+      const sld = document.getElementById('sliderThroat');
+      if (sld) sld.value = v;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+
+    function syncFromSliderPhase(val) {
+      state.phaseAngle = clamp(Number(val), 120, 240);
+      const num = document.getElementById('numberPhase');
+      if (num) num.value = state.phaseAngle;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberPhase(val) {
+      const v = clamp(Number(val) || 120, 120, 240);
+      state.phaseAngle = v;
+      const sld = document.getElementById('sliderPhase');
+      if (sld) sld.value = v;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+
+    function syncFromSliderViscosity(val) {
+      state.viscosityFactor = clamp(Number(val), 0.1, 2.0);
+      const num = document.getElementById('numberViscosity');
+      if (num) num.value = state.viscosityFactor;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberViscosity(val) {
+      const v = clamp(Number(val) || 0.1, 0.1, 2.0);
+      state.viscosityFactor = v;
+      const sld = document.getElementById('sliderViscosity');
+      if (sld) sld.value = v;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+
+    function syncFromSliderThickness(val) {
+      state.panelThickness = clamp(Number(val), 20, 100);
+      const num = document.getElementById('numberThickness');
+      if (num) num.value = state.panelThickness;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+    function syncFromNumberThickness(val) {
+      const v = clamp(Number(val) || 20, 20, 100);
+      state.panelThickness = v;
+      const sld = document.getElementById('sliderThickness');
+      if (sld) sld.value = v;
+      state.activePreset = '';
+      highlightActivePreset('');
+      updateUI();
+      schedulePersist();
+    }
+
+    function toggleAudioEngine() {
+      const toggleBtn = document.getElementById('audioToggleBtn');
+      const toggleLbl = document.getElementById('audioToggleLabel');
+      const modeBtn = document.getElementById('audioModeBtn');
+      const statusHint = document.getElementById('audioStatusHint');
+      const feedback = document.getElementById('audioFeedback');
+
+      if (!audioEnabled) {
+        const ok = startAudioGraph();
+        if (!ok) {
+          if (feedback) feedback.textContent = `Web Audio API nije podržan u ovom pregledaču.`;
+          return;
+        }
+        audioEnabled = true;
+        if (toggleBtn) toggleBtn.classList.add('btn-active');
+        if (toggleLbl) toggleLbl.textContent = `Isključi zvuk`;
+        if (modeBtn) modeBtn.disabled = false;
+        if (statusHint) statusHint.textContent = `Aktivno (${audioMode === 'raw' ? 'Ulaz' : 'Posle panela'})`;
+        if (feedback) feedback.textContent = `Slušate: ${audioMode === 'raw' ? 'Sirovi ulazni signal bez izolacije' : 'Prigušeni izlaz posle 180° poništavanja i viskoznog trenja'}.`;
+      } else {
+        audioEnabled = false;
+        stopAudioNodes();
+        if (toggleBtn) toggleBtn.classList.remove('btn-active');
+        if (toggleLbl) toggleLbl.textContent = `Uključi zvuk`;
+        if (modeBtn) modeBtn.disabled = true;
+        if (statusHint) statusHint.textContent = `Isključeno`;
+        if (feedback) feedback.textContent = `Audio sinteza je zaustavljena.`;
+      }
+    }
+
+    function toggleAudioMode() {
+      audioMode = audioMode === 'isolated' ? 'raw' : 'isolated';
+      const modeBtn = document.getElementById('audioModeBtn');
+      const statusHint = document.getElementById('audioStatusHint');
+      const feedback = document.getElementById('audioFeedback');
+
+      if (modeBtn) {
+        modeBtn.textContent = audioMode === 'raw' ? `Režim: Sirovi ulaz` : `Režim: Izolovani izlaz`;
+        modeBtn.classList.toggle('btn-active', audioMode === 'raw');
+      }
+      if (statusHint && audioEnabled) {
+        statusHint.textContent = `Aktivno (${audioMode === 'raw' ? 'Ulaz' : 'Posle panela'})`;
+      }
+      if (feedback && audioEnabled) {
+        feedback.textContent = audioMode === 'raw'
+          ? `Slušate sirovi ulazni signal (${computed.spl} dB) pre ulaska u spiralnu hornu.`
+          : `Slušate izolovani izlaz (${computed.outSplTotal.toFixed(1)} dB) nakon panela.`;
+      }
+      updateAudioParameters();
+    }
+
+    function handleResetClick(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-danger-armed');
+        btn.textContent = 'Potvrdi reset';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-danger-armed');
+            btn.textContent = 'Resetuj parametre';
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn-danger-armed');
+      btn.textContent = 'Resetuj parametre';
+      state = Object.assign({}, DEFAULT_STATE);
+      syncAllControlsFromState();
+      updateUI();
+      if (audioEnabled) startAudioGraph();
+      schedulePersist();
+    }
+
+    function exportCalibrationReport() {
+      if (!computed) return;
+      const lines = [
+        `Opseg,Frekvencija,Ulaz (dB),Fazno poništavanje (dB),Viskozni gubitak (dB),Ukupno TL (dB),Mikro-toplota (mW/m2)`,
+        ...computed.bands.map((b) =>
+          `${b.name},${b.rangeLabel},${b.inDb.toFixed(2)},${b.phaseAttenDb.toFixed(2)},${b.viscAttenDb.toFixed(2)},${b.totalBandAttenDb.toFixed(2)},${b.heatMw.toFixed(4)}`
+        ),
+        `UKUPNO,20 Hz - 16 kHz,${computed.spl.toFixed(2)},-,-,${computed.totalTlDb.toFixed(2)},${computed.totalHeatMw.toFixed(4)}`
+      ];
+      const csvContent = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'metamaterijalni-panel-izvestaj.csv'
+        });
+      }
+    }
+
+    function syncAllControlsFromState() {
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      };
+      setVal('sourceProfileSelect', state.sourceProfile);
+      setVal('sliderSpl', state.splInput);
+      setVal('numberSpl', state.splInput);
+      setVal('sliderTestFreq', state.testFreq);
+      setVal('numberTestFreq', state.testFreq);
+      setVal('sliderTurns', state.spiralTurns);
+      setVal('numberTurns', state.spiralTurns);
+      setVal('sliderThroat', state.throatWidth);
+      setVal('numberThroat', state.throatWidth);
+      setVal('sliderPhase', state.phaseAngle);
+      setVal('numberPhase', state.phaseAngle);
+      setVal('sliderViscosity', state.viscosityFactor);
+      setVal('numberViscosity', state.viscosityFactor);
+      setVal('sliderThickness', state.panelThickness);
+      setVal('numberThickness', state.panelThickness);
+
+      const pressBtn = document.getElementById('layerPressureBtn');
+      const velBtn = document.getElementById('layerVelocityBtn');
+      const heatBtn = document.getElementById('layerHeatBtn');
+      if (pressBtn) pressBtn.setAttribute('aria-pressed', state.showPressure ? 'true' : 'false');
+      if (velBtn) velBtn.setAttribute('aria-pressed', state.showVelocity ? 'true' : 'false');
+      if (heatBtn) heatBtn.setAttribute('aria-pressed', state.showHeat ? 'true' : 'false');
+
+      const playBtn = document.getElementById('playToggleBtn');
+      const playLbl = document.getElementById('playToggleLabel');
+      if (playLbl) playLbl.textContent = state.isPlaying ? 'Pauziraj animaciju' : 'Pokreni animaciju';
+      if (playBtn) playBtn.classList.toggle('btn-active', !state.isPlaying);
+
+      highlightActivePreset(state.activePreset);
+    }
+
+    // 10. State Persistence via notebookAppApi
+    function schedulePersist() {
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(async () => {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          try {
+            await window.notebookAppApi.setAppState(state);
+          } catch (err) {
+            // Ignore persistence failure outside host
+          }
+        }
+      }, 150);
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            state = Object.assign({}, DEFAULT_STATE, saved);
+          }
+        } catch (err) {
+          // Proceed with defaults
+        }
+      }
+
+      syncAllControlsFromState();
+      updateUI();
+      resizeCanvases();
+
+      window.addEventListener('resize', resizeCanvases);
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(renderLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

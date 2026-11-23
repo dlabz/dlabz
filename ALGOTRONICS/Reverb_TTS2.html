@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Алготроничка Љуска — Кохлеарни AC→DC Метаматеријални Симулатор и BIM Генератор</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora palette */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Shared semantic & focus tokens */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Fonts (IBM Plex Sans & JetBrains Mono first for full Serbian Cyrillic coverage) */
+      --font-headline: 'IBM Plex Sans', 'Instrument Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header & Title */
+    .hero-header {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--on-surface-variant);
+      max-width: 74ch;
+      margin: 0;
+      font-size: var(--body-size);
+    }
+
+    /* Presets bar */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .preset-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Main Simulator Workspace Layout */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: minmax(310px, 375px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .controls-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-group {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-group-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    /* Inputs & Sliders */
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+      background: var(--background);
+      border-radius: var(--rounded-full);
+    }
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    select {
+      padding-right: var(--space-lg);
+      cursor: pointer;
+    }
+    input[type="number"] {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bivector-toggle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    /* Right Output Column */
+    .outputs-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .kpi-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .kpi-delta.warn {
+      color: var(--data-3);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 3px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .status-chip.cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .status-chip.amber {
+      background: var(--amber-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+
+    /* 3D Canvas Well */
+    .canvas-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+      min-height: 410px;
+      height: 430px;
+    }
+    .canvas-well canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-well canvas:active {
+      cursor: grabbing;
+    }
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .viewport-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* 2D Wave & Demodulation Well */
+    .wave-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 300px;
+      height: 310px;
+      overflow: hidden;
+    }
+    .wave-well canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .swatch-cyan { background-color: var(--data-1); }
+    .swatch-sage { background-color: var(--data-2); }
+    .swatch-amber { background-color: var(--data-3); }
+    .swatch-coral { background-color: var(--data-4); }
+
+    /* SVG Generator Section */
+    .svg-workspace {
+      display: grid;
+      grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .svg-preview-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .svg-preview-well svg {
+      width: 100%;
+      max-height: 410px;
+      height: auto;
+      display: block;
+    }
+    .checkbox-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 36px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tables (Material BOM) */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background-color: var(--surface-container-low);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* IFC4 STEP Exporter */
+    .ifc-grid {
+      display: grid;
+      grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .code-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      max-height: 340px;
+      overflow: auto;
+      white-space: pre;
+      margin: 0;
+    }
+
+    /* Theoretical 8 Pillars Grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .pillar-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .pillar-card h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .pillar-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .formula-pill {
+      display: inline-block;
+      margin-top: var(--space-xs);
+      padding: 2px var(--space-sm);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      justify-self: start;
+    }
+
+    /* Inline message banner */
+    .inline-msg {
+      min-height: 1.25rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .inline-msg.error {
+      color: var(--error);
+    }
+
+    /* Utility helpers */
+    .bom-area-field {
+      min-width: 150px;
+    }
+    .btn-end {
+      align-self: end;
+    }
+
+    /* Responsive adaptations */
+    @media (max-width: 980px) {
+      .sim-layout,
+      .svg-workspace,
+      .ifc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .canvas-well {
+        min-height: 320px;
+        height: 340px;
+      }
+      .wave-well {
+        min-height: 260px;
+        height: 270px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Заглавље -->
+    <header class="hero-header">
+      <div>
+        <h1 class="title">Алготроничка Љуска: Кохлеарни AC→DC Метаматеријал</h1>
+        <p class="subtitle">
+          Интерактивни proof-of-concept симулатор и CAD/BIM генератор (Vanilla JS, SVG, WebGPU уз WebGL fallback) који демонстрира геометријску закривљеност као <strong>AC→DC трансформатор</strong> притиска у смицање, <strong>фреквенцијски дискретизатор</strong> и <strong>деструктивни корелатор</strong> под 180°.
+        </p>
+      </div>
+      <div class="preset-row">
+        <span class="preset-label">Архитектонски пресети:</span>
+        <button type="button" class="btn btn-compact btn-active" id="preset-cochlea" onclick="applyPreset('cochlea')">Кохлеарна Ференги Љуска</button>
+        <button type="button" class="btn btn-compact" id="preset-dome" onclick="applyPreset('dome')">Уметничка C₆₀ Купола (K &gt; 0)</button>
+        <button type="button" class="btn btn-compact" id="preset-subbass" onclick="applyPreset('subbass')">Суб-бас Монолит (4–30 Hz)</button>
+        <button type="button" class="btn btn-compact" id="preset-emitter" onclick="applyPreset('emitter')">PVDF Емитер (Бивектор 1)</button>
+      </div>
+    </header>
+
+    <!-- Главни радни део: Лево контроле, Десно симулатор и резултати -->
+    <main class="sim-layout">
+      <!-- Контроле -->
+      <section class="controls-stack" aria-label="Параметри модела">
+        <div class="control-group">
+          <h2 class="control-group-title">1. Кохлеарна геометрија и уметничка форма</h2>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-b">Раст спирале b (r = Rₘₐₓ·e⁻ᵇᶿ)</label>
+              <span class="field-unit">rad⁻¹</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-b" min="0.08" max="0.45" step="0.01" value="0.22" oninput="syncBFromSlider(this.value)">
+              <input type="number" id="input-b" min="0.08" max="0.45" step="0.01" value="0.22" oninput="syncBFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-turns">Број навоја спирале (N)</label>
+              <span class="field-unit">навоја</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-turns" min="1.0" max="4.0" step="0.25" value="2.5" oninput="syncTurnsFromSlider(this.value)">
+              <input type="number" id="input-turns" min="1.0" max="4.0" step="0.25" value="2.5" oninput="syncTurnsFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-curvature">Гаусова кривина љуске (K = κ₁κ₂)</label>
+              <span class="field-unit">норм.</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-curvature" min="-0.5" max="1.0" step="0.05" value="0.35" oninput="syncCurvFromSlider(this.value)">
+              <input type="number" id="input-curvature" min="-0.5" max="1.0" step="0.05" value="0.35" oninput="syncCurvFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-depth">Дубина рељефа спирале (d)</label>
+              <span class="field-unit">mm</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-depth" min="0.5" max="6.0" step="0.1" value="4.2" oninput="syncDepthFromSlider(this.value)">
+              <input type="number" id="input-depth" min="0.5" max="6.0" step="0.1" value="4.2" oninput="syncDepthFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="select-pattern">Апериодична и тополошка теселација</label>
+            <select id="select-pattern" onchange="onParamChange()">
+              <option value="hexpenta">Хекс + Пента (C₆₀ Фулерен)</option>
+              <option value="penrose">Апериодична (Penrose / Hat-tile)</option>
+              <option value="spiral">Чиста Ференги спирала</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="control-group-title">2. Акустичко поље и AC→DC демодулација</h2>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-freq">Улазна фреквенција (f)</label>
+              <span class="field-unit">Hz</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-freq" min="4" max="500" step="1" value="24" oninput="syncFreqFromSlider(this.value)">
+              <input type="number" id="input-freq" min="4" max="500" step="1" value="24" oninput="syncFreqFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-spl">Звучни притисак (Lₚ)</label>
+              <span class="field-unit">dB SPL</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-spl" min="60" max="120" step="1" value="96" oninput="syncSplFromSlider(this.value)">
+              <input type="number" id="input-spl" min="60" max="120" step="1" value="96" oninput="syncSplFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-phase">Угао сучељавања у лавиринту (Δφ)</label>
+              <span class="field-unit">°</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-phase" min="90" max="180" step="1" value="180" oninput="syncPhaseFromSlider(this.value)">
+              <input type="number" id="input-phase" min="90" max="180" step="1" value="180" oninput="syncPhaseFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-viscosity">Вискозност силиконског гела (μ)</label>
+              <span class="field-unit">Pa·s</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-viscosity" min="10" max="250" step="5" value="140" oninput="syncViscFromSlider(this.value)">
+              <input type="number" id="input-viscosity" min="10" max="250" step="5" value="140" oninput="syncViscFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h2 class="control-group-title">3. Парето компромис и бивекторски слој</h2>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="input-pareto">Естетски праг одступања (n)</label>
+              <span class="field-unit">%</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-pareto" min="0" max="25" step="1" value="5" oninput="syncParetoFromSlider(this.value)">
+              <input type="number" id="input-pareto" min="0" max="25" step="1" value="5" oninput="syncParetoFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="select-module">Конфигурација модула и дебљина</label>
+            <select id="select-module" onchange="onParamChange()">
+              <option value="hex60">Хекс/Пента модул 60 cm (20 mm сендвич)</option>
+              <option value="hex30">Средњи модул 30 cm (20 mm сендвич)</option>
+              <option value="hex15">Микро-модул 15 cm (20 mm сендвич)</option>
+              <option value="doorskin">Door-Skin ултра-лаки (9 mm + drop-seal)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Бивекторска модулација материјала</span>
+            <div class="bivector-toggle">
+              <button type="button" class="btn btn-compact btn-active" id="bivec-0" onclick="setBivector(0)">0: Понор</button>
+              <button type="button" class="btn btn-compact" id="bivec-1" onclick="setBivector(1)">1: DML Емитер</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Web Audio тест деструктивног сучељавања</span>
+            <button type="button" class="btn" id="audio-btn" onclick="toggleAudioMonitor()">Покрени аудио синтезу</button>
+            <div class="inline-msg" id="audio-msg">Генерише улазни талас и сучељену фазу у реалном времену.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Десни излази -->
+      <section class="outputs-stack" aria-label="Резултати симулације">
+        <!-- KPI Плочице -->
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="data-label">DC Смицајни Напон (τ)</span>
+            <span class="kpi-value" id="kpi-shear">0.00 Pa</span>
+            <span class="kpi-delta" id="kpi-shear-sub">AC→DC ефикасност: 0%</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="data-label">Деструктивна Корелација</span>
+            <span class="kpi-value" id="kpi-atten">-0.0 dB</span>
+            <span class="kpi-delta" id="kpi-atten-sub">Преостали притисак: 0.0%</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="data-label">Фазни Вртлог |∇⊥Φ|</span>
+            <span class="kpi-value" id="kpi-vortex">0.00 rad/m</span>
+            <span class="kpi-delta" id="kpi-band-sub">Појас: Суб-бас (4–30 Hz)</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="data-label">Парето &amp; PVDF Енергија</span>
+            <span class="kpi-value" id="kpi-pareto">95.0%</span>
+            <span class="kpi-delta" id="kpi-pvdf-sub">PVDF принос: 0.00 mW/m²</span>
+          </div>
+        </div>
+
+        <!-- 3D WebGPU / WebGL Симулатор -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">3D Кохлеарна Љуска: Рељеф и Фазна Демодулација</h2>
+              <span class="data-label">Превлачење ротира љуску · точкић или дугмад мењају зум</span>
+            </div>
+            <span class="status-chip cyan" id="gpu-badge">Иницијализација GPU...</span>
+          </div>
+
+          <div class="viewport-toolbar">
+            <div class="toolbar-group" role="group" aria-label="Режим 3D приказа">
+              <button type="button" class="btn btn-compact btn-active" id="vmode-0" onclick="setViewMode(0)">Талас и Рељеф</button>
+              <button type="button" class="btn btn-compact" id="vmode-1" onclick="setViewMode(1)">Фазни Градијент ∇⊥Φ</button>
+              <button type="button" class="btn btn-compact" id="vmode-2" onclick="setViewMode(2)">180° Сучељавање</button>
+              <button type="button" class="btn btn-compact" id="vmode-3" onclick="setViewMode(3)">Кривина K &amp; C₆₀</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-compact" id="btn-toggle-gpu" onclick="toggleRendererFallback()">Тестирај WebGL Fallback</button>
+              <button type="button" class="btn btn-compact" onclick="resetCamera()">Ресет камере</button>
+            </div>
+          </div>
+
+          <div class="canvas-well">
+            <canvas id="gpu-canvas" aria-label="Интерактивна 3D WebGPU/WebGL симулација Алготроничке Љуске"></canvas>
+          </div>
+
+          <div class="viewport-caption">
+            <span id="gpu-stats">Мрежа: 72×72 · Вертекси: 5184 · Топологија: Ференги спирала</span>
+            <span id="curvature-note">Пентагонални чворови активни (K &gt; 0.15)</span>
+          </div>
+        </div>
+
+        <!-- 2D Симулатор AC-DC & 180° -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">2D Симулација Таласа, Дискретизатора и 180° Корелатора</h2>
+              <span class="data-label">AC притисак → DC смицајна енвелопа · 5-појасни кохлеарни спектар</span>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-compact" id="btn-play-pause" onclick="toggleWaveAnimation()">Паузирај</button>
+              <button type="button" class="btn btn-compact" onclick="stepWavePhase()">Корак +15°</button>
+            </div>
+          </div>
+
+          <div class="wave-well">
+            <canvas id="wave-canvas" aria-label="2D осцилоскоп AC-DC демодулације и 180° сучељавања"></canvas>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-cyan"></span>Улазни AC притисак p₁(t)</span>
+            <span class="legend-item"><span class="swatch swatch-amber"></span>DC смицајна енвелопа τ_shear(t)</span>
+            <span class="legend-item"><span class="swatch swatch-sage"></span>Резултанта p_total (180° → 0)</span>
+            <span class="legend-item"><span class="swatch swatch-coral"></span>Брзина честица v(t) → v_max</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Интерактивни SVG Генератори -->
+    <section class="panel" aria-label="Интерактивни генератори векторских SVG цртежа">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Интерактивни Генератори Векторских SVG Цртежа</h2>
+          <span class="data-label">Параметрички векторски нацрти усклађени са тренутним стањем симулације</span>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="downloadActiveSvg()">Преузми .SVG цртеж</button>
+      </div>
+
+      <div class="svg-workspace">
+        <div class="controls-stack">
+          <div class="field">
+            <span class="field-label">Тип техничког / уметничког цртежа</span>
+            <div class="controls-stack">
+              <button type="button" class="btn btn-active" id="svg-tab-plan" onclick="setSvgMode('plan')">1. План теселације и Ференги спирале</button>
+              <button type="button" class="btn" id="svg-tab-section" onclick="setSvgMode('section')">2. Пресек 20 mm сендвича и 180° лавиринта</button>
+              <button type="button" class="btn" id="svg-tab-cochlea" onclick="setSvgMode('cochlea')">3. Кохлеарна мапа дискретизације</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Видљиви CAD слојеви</span>
+            <div class="checkbox-list">
+              <label class="checkbox-row"><input type="checkbox" id="svg-layer-dims" checked onchange="renderSvgDrawing()">Коте и димензије (mm)</label>
+              <label class="checkbox-row"><input type="checkbox" id="svg-layer-vectors" checked onchange="renderSvgDrawing()">Смерови таласа и 180° судар</label>
+              <label class="checkbox-row"><input type="checkbox" id="svg-layer-falc" checked onchange="renderSvgDrawing()">Капиларни UV клик-фалц и спајдери</label>
+              <label class="checkbox-row"><input type="checkbox" id="svg-layer-grid" checked onchange="renderSvgDrawing()">Хекс / пента (C₆₀) теселација</label>
+            </div>
+          </div>
+
+          <div class="inline-msg" id="svg-msg">Спремно за векторски извоз (ISO/CAD чисти путеви).</div>
+        </div>
+
+        <div class="svg-preview-well" id="svg-preview-container">
+          <!-- Динамички убачен SVG -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Спецификација материјала (BOM) -->
+    <section class="panel" aria-label="Спецификација материјала">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Спецификација Материјала (BOM) и Материјална Матрица</h2>
+          <span class="data-label">Аутоматски прорачун слојева према површини, модулу и Гаусовој кривини</span>
+        </div>
+        <div class="toolbar-group">
+          <div class="field bom-area-field">
+            <label class="field-label" for="input-area">Површина инсталације (m²)</label>
+            <input type="number" id="input-area" min="1" max="5000" step="1" value="24" oninput="updateBom()">
+          </div>
+          <button type="button" class="btn btn-end" onclick="downloadBomCsv()">Преузми BOM .CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Слој / Компонента</th>
+              <th>Материјал и функција у моделу</th>
+              <th class="num">Количина</th>
+              <th class="num">Маса (kg)</th>
+              <th class="num">Режим / Спецификација</th>
+            </tr>
+          </thead>
+          <tbody id="bom-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Извоз IFC4 STEP фајла -->
+    <section class="panel" aria-label="Извоз IFC4 STEP фајла">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">BIM Извоз: IFC4 STEP Генератор (ISO-10303-21)</h2>
+          <span class="data-label">Извози 3D IfcTriangulatedFaceSet геометрију, IfcMaterialLayerSet и Pset_AlgotronicMetamaterial</span>
+        </div>
+        <span class="status-chip" id="ifc-entity-badge">IFC4 спреман</span>
+      </div>
+
+      <div class="ifc-grid">
+        <div class="controls-stack">
+          <div class="field">
+            <label class="field-label" for="ifc-project">Назив BIM пројекта</label>
+            <input type="text" id="ifc-project" value="Algotronicka_Ljuska_Paviljon" oninput="updateIfcPreview()">
+          </div>
+          <div class="field">
+            <label class="field-label" for="ifc-author">Аутор / Инжењер</label>
+            <input type="text" id="ifc-author" value="Algotronika Lab" oninput="updateIfcPreview()">
+          </div>
+          <div class="bivector-toggle">
+            <div class="field">
+              <label class="field-label" for="ifc-nx">Колона модула (Nₓ)</label>
+              <input type="number" id="ifc-nx" min="1" max="12" step="1" value="3" oninput="updateIfcPreview()">
+            </div>
+            <div class="field">
+              <label class="field-label" for="ifc-ny">Редова модула (Nᵧ)</label>
+              <input type="number" id="ifc-ny" min="1" max="12" step="1" value="2" oninput="updateIfcPreview()">
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-primary" onclick="downloadIfcFile()">Преузми .IFC фајл</button>
+            <button type="button" class="btn" onclick="copyIfcText()">Копирај STEP</button>
+          </div>
+          <div class="inline-msg" id="ifc-msg">Генерише чист ASCII STEP фајл са 3D теселираном љуском.</div>
+        </div>
+
+        <div>
+          <pre class="code-well" id="ifc-preview" aria-label="Преглед IFC4 STEP фајла"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Референтна основа: 8 Стубова Алготронике -->
+    <section class="panel" aria-label="Теоријски и математички преглед 8 стубова система">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">8 Стубова Алготронике и Кохлеарне Физике</h2>
+          <span class="data-label">Теоријска основа уграђена у симулатор и генераторе</span>
+        </div>
+      </div>
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <h3>1. Ференги спирала и C₆₀ теселација</h3>
+          <p>Логаритамска спирала (0.5–6 mm) бестражно упреда фазни градијент. На кривинама K &gt; 0 пентагони омогућавају фулеренско обавијање без Браговог расејања.</p>
+          <span class="formula-pill">r(θ) = Rₘₐₓ · e⁻ᵇᶿ · ∇⊥Φ ≠ 0</span>
+        </article>
+        <article class="pillar-card">
+          <h3>2. Нелинеарна AC→DC демодулација</h3>
+          <p>Кружне микро-ћелије („Монете”) делују као акустичке исправљачке диоде, преводећи осцилаторни притисак AC у једносмерно смицање гела DC.</p>
+          <span class="formula-pill">p_demod(t) → τ_shear</span>
+        </article>
+        <article class="pillar-card">
+          <h3>3. 5-појасни лавиринт под 180°</h3>
+          <p>Коморе деле талас у две гране које се чеоно сударају под 180°: притисак пада на нулу док брзина честица достиже максимум уз огромно смицање.</p>
+          <span class="formula-pill">p₁ + p₂ | Δφ=π → 0, v → v_max</span>
+        </article>
+        <article class="pillar-card">
+          <h3>4. Винил-сендвич и UV клик-фалц</h3>
+          <p>Двострано пресовани винил (20 mm) са тиксотропним силиконским гелом, градијентом импедансе и капиларним UV фалцом на максимуму рељефа.</p>
+          <span class="formula-pill">Z = ρc · On-site UV/EB шав</span>
+        </article>
+        <article class="pillar-card">
+          <h3>5. PVDF пиезо и соларна фотоника</h3>
+          <p>Уграђени PVDF слојеви (d₃₃, d₃₁) сакупљају енергију буке у графитне суперкондензаторе, док огледалске фасете фокусирају светлост у оптичко влакно.</p>
+          <span class="formula-pill">V_piezo ∝ d₃₃ · σ_shear</span>
+        </article>
+        <article class="pillar-card">
+          <h3>6. Спајдер-носачи и Door-Skin</h3>
+          <p>Спајдер-носачи са сајлент-блоковима (6 DOF) одвајају 4–30 Hz вибрације бетона; ултра-лака Door-Skin (8–10 mm) користи магнетне drop-seals.</p>
+          <span class="formula-pill">f_izolacija: 4–30 Hz (6 DOF)</span>
+        </article>
+        <article class="pillar-card">
+          <h3>7. Бивекторска модулација</h3>
+          <p>У стању нуле материјал је апсолутни акустички и термички понор. Преспојен напоном на PVDF, постаје активни DML звучник или ANC емитер.</p>
+          <span class="formula-pill">Стање 0: Понор ↔ Стање 1: DML/ANC</span>
+        </article>
+        <article class="pillar-card">
+          <h3>8. Парето физички компајлер</h3>
+          <p>Фазно параметризовани сплајн балансира уметничку слободу и акустику: корисник бира праг n уз математички гарантоване перформансе.</p>
+          <span class="formula-pill">Performance ≥ (100 − n)%</span>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const DEFAULT_STATE = {
+      b: 0.22,
+      turns: 2.5,
+      curvature: 0.35,
+      depth: 4.2,
+      pattern: 'hexpenta',
+      freq: 24,
+      spl: 96,
+      phaseDeg: 180,
+      viscosity: 140,
+      paretoN: 5,
+      moduleType: 'hex60',
+      bivector: 0,
+      viewMode: 0,
+      svgMode: 'plan',
+      area: 24,
+      ifcProject: 'Algotronicka_Ljuska_Paviljon',
+      ifcAuthor: 'Algotronika Lab',
+      ifcNx: 3,
+      ifcNy: 2
+    };
+
+    const appState = Object.assign({}, DEFAULT_STATE);
+    let activePreset = 'cochlea';
+    let waveAnimPlaying = true;
+    let waveTime = 0;
+    let lastFrameTs = 0;
+    let gpuFrameTime = 0;
+    let saveTimer = null;
+
+    // Theme tokens read dynamically from :root so JS drawings match CSS tokens
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (name, fb) => (cs.getPropertyValue(name).trim() || fb);
+      return {
+        bg: v('--background', '#0c1214'),
+        surfaceLow: v('--surface-container-low', '#111a1e'),
+        surface: v('--surface-container', '#152024'),
+        text: v('--on-surface', '#edf3f5'),
+        textMuted: v('--on-surface-variant', '#94a8b0'),
+        outline: v('--outline', '#38515c'),
+        outlineVar: v('--outline-variant', '#213138'),
+        cyan: v('--data-1', '#63c7d6'),
+        sage: v('--data-2', '#87d69b'),
+        amber: v('--data-3', '#e8b954'),
+        coral: v('--data-4', '#f08c70'),
+        context: v('--data-context', '#415861')
+      };
+    }
+
+    // =========================================================================
+    // 2. PHYSICS ENGINE (AC->DC, Discretizer, 180° Correlator, Pareto, PVDF)
+    // =========================================================================
+    function computePhysics() {
+      const p0 = 20e-6 * Math.pow(10, appState.spl / 20); // RMS sound pressure in Pa
+      const phiRad = (appState.phaseDeg * Math.PI) / 180;
+      const depthNorm = appState.depth / 6.0;
+      const curvAbs = Math.abs(appState.curvature);
+
+      // Spiral coupling efficiency: balanced b and higher turns increase path length
+      const spiralFactor = Math.min(1.0, (appState.turns / 3.0) * Math.exp(-Math.pow(appState.b - 0.22, 2) / 0.08));
+      const paretoFloor = (100 - appState.paretoN) / 100;
+
+      // Non-linear AC -> DC rectification ("Monete" Helmholtz diodes)
+      const modFactor = appState.moduleType === 'doorskin' ? 0.78 : (appState.moduleType === 'hex15' ? 0.92 : 1.0);
+      const acDcEfficiency = Math.min(0.985, (0.62 + 0.34 * spiralFactor * depthNorm) * paretoFloor * modFactor);
+
+      // 180-deg destructive interference in planar labyrinth: p_res = |1 + e^(i*phi)| / 2
+      const interferenceRatio = Math.sqrt(Math.max(0, 2 + 2 * Math.cos(phiRad))) / 2;
+      const particleVelBoost = 1.0 + (1.0 - interferenceRatio) * 2.8;
+
+      // DC shear stress inside thixotropic silicone gel: tau = mu * dv/dy
+      const rawShear = (appState.viscosity * 0.042) * (p0 / 1.2) * particleVelBoost * acDcEfficiency;
+      const dcShearPa = appState.bivector === 1 ? rawShear * 0.35 : rawShear;
+
+      // Attenuation in dB
+      const residualPct = Math.max(1.2, (interferenceRatio * 100 * 0.65) + (1 - acDcEfficiency) * 24 + appState.paretoN * 0.45);
+      const attenDb = Math.max(3.0, -20 * Math.log10(Math.min(1, residualPct / 100)));
+
+      // Rotational phase gradient |grad_perp Phi| induced by spiral geometry
+      const omega = 2 * Math.PI * appState.freq;
+      const vortexGrad = (omega / 343) * (1 + appState.turns * appState.b * 4.5) * (1 + 0.3 * curvAbs);
+
+      // 5-band cochlear discretizer distribution (apex = low f, base = high f)
+      const bandCenters = [15, 52, 125, 250, 420];
+      const bandNames = [
+        'Појас 1: Суб-бас (4–30 Hz)',
+        'Појас 2: Ниски бас (30–80 Hz)',
+        'Појас 3: Средњи бас (80–180 Hz)',
+        'Појас 4: Ниски средњи (180–350 Hz)',
+        'Појас 5: Високи хармоници (350+ Hz)'
+      ];
+      const logF = Math.log2(Math.max(4, appState.freq));
+      const bandWeights = bandCenters.map(c => {
+        const d = Math.abs(logF - Math.log2(c));
+        return Math.exp(-(d * d) / 1.15);
+      });
+      const wSum = bandWeights.reduce((a, b) => a + b, 0) || 1;
+      const bandEnergies = bandWeights.map(w => (w / wSum) * acDcEfficiency);
+      let maxBandIdx = 0;
+      for (let i = 1; i < bandEnergies.length; i++) {
+        if (bandEnergies[i] > bandEnergies[maxBandIdx]) maxBandIdx = i;
+      }
+
+      // PVDF Piezoelectric harvesting (mW/m^2) or DML emitter draw
+      const pvdfPowerMw = (p0 * p0 * 0.085) * acDcEfficiency * (1 + 0.25 * depthNorm);
+
+      // Actual Pareto performance achieved (>= 100 - n)
+      const actualPerf = Math.max(100 - appState.paretoN, Math.min(99.4, (acDcEfficiency * 100) + (1 - interferenceRatio) * 6));
+
+      return {
+        p0,
+        phiRad,
+        acDcEfficiency,
+        interferenceRatio,
+        particleVelBoost,
+        dcShearPa,
+        residualPct,
+        attenDb,
+        vortexGrad,
+        bandEnergies,
+        dominantBand: bandNames[maxBandIdx],
+        pvdfPowerMw,
+        actualPerf
+      };
+    }
+
+    function updateKpis(phys) {
+      const elShear = document.getElementById('kpi-shear');
+      const elShearSub = document.getElementById('kpi-shear-sub');
+      const elAtten = document.getElementById('kpi-atten');
+      const elAttenSub = document.getElementById('kpi-atten-sub');
+      const elVortex = document.getElementById('kpi-vortex');
+      const elBandSub = document.getElementById('kpi-band-sub');
+      const elPareto = document.getElementById('kpi-pareto');
+      const elPvdfSub = document.getElementById('kpi-pvdf-sub');
+      const elCurvNote = document.getElementById('curvature-note');
+
+      if (elShear) elShear.textContent = `${phys.dcShearPa.toFixed(2)} Pa`;
+      if (elShearSub) elShearSub.textContent = `AC→DC ефикасност: ${(phys.acDcEfficiency * 100).toFixed(1)}%`;
+
+      if (elAtten) elAtten.textContent = appState.bivector === 1 ? `+${(phys.attenDb * 0.6).toFixed(1)} dB` : `-${phys.attenDb.toFixed(1)} dB`;
+      if (elAttenSub) {
+        elAttenSub.textContent = appState.bivector === 1
+          ? `Активна DML/ANC емисија`
+          : `Преостали притисак: ${phys.residualPct.toFixed(1)}%`;
+        elAttenSub.className = phys.residualPct > 22 ? 'kpi-delta warn' : 'kpi-delta';
+      }
+
+      if (elVortex) elVortex.textContent = `${phys.vortexGrad.toFixed(2)} rad/m`;
+      if (elBandSub) elBandSub.textContent = phys.dominantBand;
+
+      if (elPareto) elPareto.textContent = `${phys.actualPerf.toFixed(1)}%`;
+      if (elPvdfSub) elPvdfSub.textContent = `PVDF принос: ${phys.pvdfPowerMw.toFixed(2)} mW/m² · гарант ≥ ${100 - appState.paretoN}%`;
+
+      if (elCurvNote) {
+        if (appState.curvature > 0.15) {
+          elCurvNote.textContent = `Фулеренска C₆₀ адаптација: убачени пентагони (K = +${appState.curvature.toFixed(2)})`;
+        } else if (appState.curvature < -0.15) {
+          elCurvNote.textContent = `Хиперболично седло (K = ${appState.curvature.toFixed(2)}): апериодично расејање`;
+        } else {
+          elCurvNote.textContent = `Планарни / благо закривљени режим (K = ${appState.curvature.toFixed(2)})`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL 3D COCHLEAR SHELL MESH GENERATOR
+    // =========================================================================
+    function buildShellMesh(gridN) {
+      const count = gridN * gridN;
+      const verts = new Float32Array(count * 8); // x, y, z, nx, ny, nz, spiralPhase, curvMetric
+      const indices = new Uint32Array((gridN - 1) * (gridN - 1) * 6);
+
+      const b = appState.b;
+      const turns = appState.turns;
+      const K = appState.curvature;
+      const depthScale = (appState.depth / 6.0) * 0.11;
+      const rMax = 0.96;
+
+      function evalPoint(u, v) {
+        const x = u;
+        const y = v;
+        const rho = Math.sqrt(x * x + y * y);
+        const theta0 = Math.atan2(y, x);
+
+        // Macro Gaussian curvature K
+        let zMacro = 0;
+        if (K >= 0) {
+          zMacro = K * 0.42 * (1.0 - rho * rho);
+        } else {
+          zMacro = Math.abs(K) * 0.32 * (x * x - y * y);
+        }
+
+        // Logarithmic "Ferengi" spiral r(theta) = R_max * e^(-b * theta)
+        const safeRho = Math.max(0.04, rho);
+        const thetaIdeal = -Math.log(safeRho / rMax) / b;
+        // Phase distance relative to spiral ridge across N turns
+        const rawDiff = (thetaIdeal - theta0) * (turns / 2.5);
+        const ridge = Math.cos(rawDiff * 2.0);
+
+        // Envelope decays smoothly near outer rim & apex center
+        const env = Math.sin(Math.min(1.0, rho / 0.98) * Math.PI) * (0.45 + 0.55 * (1.0 - Math.min(1.0, rho)));
+        let zRelief = ridge * depthScale * (0.35 + 0.65 * env);
+
+        // Tessellation micro-facet modulation
+        let cellFacet = 0;
+        if (appState.pattern === 'hexpenta') {
+          const hexScale = K > 0.15 ? 9.0 : 10.5;
+          const hx = Math.cos(x * hexScale) * Math.cos((0.5 * x + 0.866 * y) * hexScale) * Math.cos((-0.5 * x + 0.866 * y) * hexScale);
+          const penta = K > 0.15 ? Math.cos(5.0 * theta0) * Math.exp(-rho * 2.0) * 0.45 : 0;
+          cellFacet = (hx * 0.022 + penta * 0.028) * (appState.depth / 6.0);
+        } else if (appState.pattern === 'penrose') {
+          let sum5 = 0;
+          for (let k = 0; k < 5; k++) {
+            const ang = (k * 2 * Math.PI) / 5;
+            sum5 += Math.cos(11.0 * (x * Math.cos(ang) + y * Math.sin(ang)));
+          }
+          cellFacet = (sum5 / 5.0) * 0.026 * (appState.depth / 6.0);
+        }
+
+        const z = zMacro + zRelief + cellFacet;
+        const spiralPhase = Math.max(0, Math.min(1, 1.0 - rho / 1.42));
+        const curvMetric = Math.min(1, Math.abs(ridge) * 0.5 + Math.abs(K) * 0.5);
+        return { x, y, z, spiralPhase, curvMetric };
+      }
+
+      const eps = 2.0 / (gridN - 1);
+      for (let j = 0; j < gridN; j++) {
+        const v = -1.0 + (2.0 * j) / (gridN - 1);
+        for (let i = 0; i < gridN; i++) {
+          const u = -1.0 + (2.0 * i) / (gridN - 1);
+          const p = evalPoint(u, v);
+          const px = evalPoint(u + eps * 0.5, v);
+          const py = evalPoint(u, v + eps * 0.5);
+
+          const dx = [px.x - p.x, px.y - p.y, px.z - p.z];
+          const dy = [py.x - p.x, py.y - p.y, py.z - p.z];
+          let nx = dx[1] * dy[2] - dx[2] * dy[1];
+          let ny = dx[2] * dy[0] - dx[0] * dy[2];
+          let nz = dx[0] * dy[1] - dx[1] * dy[0];
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          nx /= nLen; ny /= nLen; nz /= nLen;
+
+          const idx = (j * gridN + i) * 8;
+          verts[idx] = p.x;
+          verts[idx + 1] = p.z; // Y-up in 3D view
+          verts[idx + 2] = p.y;
+          verts[idx + 3] = nx;
+          verts[idx + 4] = nz;
+          verts[idx + 5] = ny;
+          verts[idx + 6] = p.spiralPhase;
+          verts[idx + 7] = p.curvMetric;
+        }
+      }
+
+      let t = 0;
+      for (let j = 0; j < gridN - 1; j++) {
+        for (let i = 0; i < gridN - 1; i++) {
+          const a = j * gridN + i;
+          const bIdx = a + 1;
+          const c = a + gridN;
+          const d = c + 1;
+          indices[t++] = a; indices[t++] = c; indices[t++] = bIdx;
+          indices[t++] = bIdx; indices[t++] = c; indices[t++] = d;
+        }
+      }
+
+      return { verts, indices, vertexCount: count, indexCount: indices.length };
+    }
+
+    // Minimal 4x4 matrix math for 3D camera
+    function mat4Perspective(fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    }
+    function mat4LookAt(eye, center, up) {
+      let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          out[j * 4 + i] =
+            a[0 * 4 + i] * b[j * 4 + 0] +
+            a[1 * 4 + i] * b[j * 4 + 1] +
+            a[2 * 4 + i] * b[j * 4 + 2] +
+            a[3 * 4 + i] * b[j * 4 + 3];
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 4. WEBGPU + WEBGL DUAL-BACKEND 3D RENDERER
+    // =========================================================================
+    const camera = { azimuth: 0.65, elevation: 0.72, distance: 2.85, dragging: false, lastX: 0, lastY: 0 };
+    let rendererKind = 'init'; // 'webgpu' | 'webgl'
+    let forceWebGL = false;
+    let webgpuCtx = null;
+    let webglCtx = null;
+    let currentMesh = buildShellMesh(72);
+
+    const WGSL_SHADER = `
+struct Uniforms {
+  mvp : mat4x4<f32>,
+  params0 : vec4<f32>, // time, freqNorm, phaseRad, curvature
+  params1 : vec4<f32>, // viewMode, bivector, shearNorm, depthNorm
+};
+@group(0) @binding(0) var<uniform> u : Uniforms;
+
+struct VSIn {
+  @location(0) pos : vec3<f32>,
+  @location(1) norm : vec3<f32>,
+  @location(2) meta : vec2<f32>, // spiralPhase, curvMetric
+};
+
+struct VSOut {
+  @builtin(position) clipPos : vec4<f32>,
+  @location(0) worldPos : vec3<f32>,
+  @location(1) worldNorm : vec3<f32>,
+  @location(2) meta : vec2<f32>,
+};
+
+@vertex
+fn vsMain(input : VSIn) -> VSOut {
+  var out : VSOut;
+  let waveDir = select(-1.0, 1.0, u.params1.y > 0.5);
+  let k = 6.0 + u.params0.y * 14.0;
+  let w1 = sin(input.meta.x * k + waveDir * u.params0.x * 3.2);
+  let w2 = sin(input.meta.x * k + waveDir * u.params0.x * 3.2 + u.params0.z);
+  let pTotal = (w1 + w2) * 0.5;
+  let disp = pTotal * 0.018 * (0.4 + 0.6 * u.params1.w);
+  let displaced = input.pos + input.norm * disp;
+  out.clipPos = u.mvp * vec4<f32>(displaced, 1.0);
+  out.worldPos = displaced;
+  out.worldNorm = normalize(input.norm);
+  out.meta = input.meta;
+  return out;
+}
+
+@fragment
+fn fsMain(in : VSOut) -> @location(0) vec4<f32> {
+  let N = normalize(in.worldNorm);
+  let L = normalize(vec3<f32>(0.55, 0.85, 0.45));
+  let V = normalize(vec3<f32>(0.0, 1.4, 2.2) - in.worldPos);
+  let H = normalize(L + V);
+  let diff = max(dot(N, L), 0.14);
+  let spec = pow(max(dot(N, H), 0.0), 28.0) * 0.35;
+
+  let k = 6.0 + u.params0.y * 14.0;
+  let waveDir = select(-1.0, 1.0, u.params1.y > 0.5);
+  let w1 = sin(in.meta.x * k + waveDir * u.params0.x * 3.2);
+  let w2 = sin(in.meta.x * k + waveDir * u.params0.x * 3.2 + u.params0.z);
+  let pRes = abs(w1 + w2) * 0.5;
+  let velShear = abs(w1 - w2) * 0.5 * u.params1.z;
+
+  let baseSlate = vec3<f32>(0.075, 0.125, 0.145);
+  let cyan = vec3<f32>(0.388, 0.780, 0.839);
+  let sage = vec3<f32>(0.529, 0.839, 0.608);
+  let amber = vec3<f32>(0.910, 0.725, 0.329);
+  let coral = vec3<f32>(0.941, 0.549, 0.439);
+
+  var col = baseSlate;
+  let mode = u.params1.x;
+  if (mode < 0.5) {
+    // Wave & Relief
+    col = mix(baseSlate, cyan, clamp(0.5 + 0.5 * w1, 0.0, 1.0) * 0.68);
+    col = mix(col, amber, clamp(velShear, 0.0, 1.0) * 0.55);
+  } else if (mode < 1.5) {
+    // Phase gradient nabla Phi
+    let grad = abs(fract(in.meta.x * 5.0 - u.params0.x * 0.4) - 0.5) * 2.0;
+    col = mix(baseSlate, cyan, in.meta.y * 0.75);
+    col = mix(col, sage, (1.0 - grad) * 0.45);
+  } else if (mode < 2.5) {
+    // 180 deg destructive correlation
+    col = mix(sage * 0.55, coral, clamp(pRes, 0.0, 1.0));
+    col = mix(col, amber, clamp(velShear, 0.0, 1.0) * 0.65);
+  } else {
+    // Gaussian curvature K & C60
+    let kTone = clamp(0.5 + u.params0.w * 0.5, 0.0, 1.0);
+    col = mix(cyan * 0.7, amber, kTone * in.meta.y);
+  }
+
+  let gridLine = smoothstep(0.94, 0.99, abs(sin(in.worldPos.x * 28.0)) * abs(sin(in.worldPos.z * 28.0)));
+  col = mix(col, vec3<f32>(0.15, 0.23, 0.27), gridLine * 0.35);
+
+  let lit = col * (0.38 + 0.75 * diff) + vec3<f32>(spec);
+  return vec4<f32>(lit, 1.0);
+}
+`;
+
+    const GLSL_VS = `
+attribute vec3 aPos;
+attribute vec3 aNorm;
+attribute vec2 aMeta;
+uniform mat4 uMvp;
+uniform vec4 uParams0;
+uniform vec4 uParams1;
+varying vec3 vWorldPos;
+varying vec3 vNorm;
+varying vec2 vMeta;
+void main() {
+  float waveDir = uParams1.y > 0.5 ? 1.0 : -1.0;
+  float k = 6.0 + uParams0.y * 14.0;
+  float w1 = sin(aMeta.x * k + waveDir * uParams0.x * 3.2);
+  float w2 = sin(aMeta.x * k + waveDir * uParams0.x * 3.2 + uParams0.z);
+  float pTotal = (w1 + w2) * 0.5;
+  float disp = pTotal * 0.018 * (0.4 + 0.6 * uParams1.w);
+  vec3 displaced = aPos + aNorm * disp;
+  gl_Position = uMvp * vec4(displaced, 1.0);
+  vWorldPos = displaced;
+  vNorm = normalize(aNorm);
+  vMeta = aMeta;
+}
+`;
+
+    const GLSL_FS = `
+precision mediump float;
+uniform vec4 uParams0;
+uniform vec4 uParams1;
+varying vec3 vWorldPos;
+varying vec3 vNorm;
+varying vec2 vMeta;
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 L = normalize(vec3(0.55, 0.85, 0.45));
+  vec3 V = normalize(vec3(0.0, 1.4, 2.2) - vWorldPos);
+  vec3 H = normalize(L + V);
+  float diff = max(dot(N, L), 0.14);
+  float spec = pow(max(dot(N, H), 0.0), 28.0) * 0.35;
+
+  float k = 6.0 + uParams0.y * 14.0;
+  float waveDir = uParams1.y > 0.5 ? 1.0 : -1.0;
+  float w1 = sin(vMeta.x * k + waveDir * uParams0.x * 3.2);
+  float w2 = sin(vMeta.x * k + waveDir * uParams0.x * 3.2 + uParams0.z);
+  float pRes = abs(w1 + w2) * 0.5;
+  float velShear = abs(w1 - w2) * 0.5 * uParams1.z;
+
+  vec3 baseSlate = vec3(0.075, 0.125, 0.145);
+  vec3 cyan = vec3(0.388, 0.780, 0.839);
+  vec3 sage = vec3(0.529, 0.839, 0.608);
+  vec3 amber = vec3(0.910, 0.725, 0.329);
+  vec3 coral = vec3(0.941, 0.549, 0.439);
+
+  vec3 col = baseSlate;
+  float mode = uParams1.x;
+  if (mode < 0.5) {
+    col = mix(baseSlate, cyan, clamp(0.5 + 0.5 * w1, 0.0, 1.0) * 0.68);
+    col = mix(col, amber, clamp(velShear, 0.0, 1.0) * 0.55);
+  } else if (mode < 1.5) {
+    float grad = abs(fract(vMeta.x * 5.0 - uParams0.x * 0.4) - 0.5) * 2.0;
+    col = mix(baseSlate, cyan, vMeta.y * 0.75);
+    col = mix(col, sage, (1.0 - grad) * 0.45);
+  } else if (mode < 2.5) {
+    col = mix(sage * 0.55, coral, clamp(pRes, 0.0, 1.0));
+    col = mix(col, amber, clamp(velShear, 0.0, 1.0) * 0.65);
+  } else {
+    float kTone = clamp(0.5 + uParams0.w * 0.5, 0.0, 1.0);
+    col = mix(cyan * 0.7, amber, kTone * vMeta.y);
+  }
+
+  float gridLine = smoothstep(0.94, 0.99, abs(sin(vWorldPos.x * 28.0)) * abs(sin(vWorldPos.z * 28.0)));
+  col = mix(col, vec3(0.15, 0.23, 0.27), gridLine * 0.35);
+
+  vec3 lit = col * (0.38 + 0.75 * diff) + vec3(spec);
+  gl_FragColor = vec4(lit, 1.0);
+}
+`;
+
+    async function initWebGPU(canvas) {
+      if (!navigator.gpu) return null;
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) return null;
+        const device = await adapter.requestDevice();
+        const context = canvas.getContext('webgpu');
+        if (!context) return null;
+        const format = navigator.gpu.getPreferredCanvasFormat();
+        context.configure({ device, format, alphaMode: 'premultiplied' });
+
+        const module = device.createShaderModule({ code: WGSL_SHADER });
+        const pipeline = device.createRenderPipeline({
+          layout: 'auto',
+          vertex: {
+            module,
+            entryPoint: 'vsMain',
+            buffers: [{
+              arrayStride: 32,
+              attributes: [
+                { shaderLocation: 0, offset: 0, format: 'float32x3' },
+                { shaderLocation: 1, offset: 12, format: 'float32x3' },
+                { shaderLocation: 2, offset: 24, format: 'float32x2' }
+              ]
+            }]
+          },
+          fragment: {
+            module,
+            entryPoint: 'fsMain',
+            targets: [{ format }]
+          },
+          primitive: { topology: 'triangle-list', cullMode: 'none' },
+          depthStencil: { depthWriteEnabled: true, depthCompare: 'less', format: 'depth24plus' }
+        });
+
+        const uniformBuffer = device.createBuffer({
+          size: 96,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        const bindGroup = device.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [{ binding: 0, resource: { buffer: uniformBuffer } }]
+        });
+
+        const vBuffer = device.createBuffer({
+          size: currentMesh.verts.byteLength,
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+        });
+        device.queue.writeBuffer(vBuffer, 0, currentMesh.verts);
+
+        const iBuffer = device.createBuffer({
+          size: currentMesh.indices.byteLength,
+          usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST
+        });
+        device.queue.writeBuffer(iBuffer, 0, currentMesh.indices);
+
+        return { device, context, format, pipeline, uniformBuffer, bindGroup, vBuffer, iBuffer, depthTex: null, depthW: 0, depthH: 0 };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function initWebGL(canvas) {
+      const gl = canvas.getContext('webgl2', { antialias: true }) || canvas.getContext('webgl', { antialias: true });
+      if (!gl) return null;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+        return s;
+      }
+      const vs = compile(gl.VERTEX_SHADER, GLSL_VS);
+      const fs = compile(gl.FRAGMENT_SHADER, GLSL_FS);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+      const isWebGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+      const extUint = isWebGL2 ? true : gl.getExtension('OES_element_index_uint');
+
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, currentMesh.verts, gl.DYNAMIC_DRAW);
+
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      const idxData = extUint ? currentMesh.indices : new Uint16Array(currentMesh.indices);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxData, gl.STATIC_DRAW);
+
+      return {
+        gl, prog, vbo, ibo,
+        idxType: extUint ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+        aPos: gl.getAttribLocation(prog, 'aPos'),
+        aNorm: gl.getAttribLocation(prog, 'aNorm'),
+        aMeta: gl.getAttribLocation(prog, 'aMeta'),
+        uMvp: gl.getUniformLocation(prog, 'uMvp'),
+        uParams0: gl.getUniformLocation(prog, 'uParams0'),
+        uParams1: gl.getUniformLocation(prog, 'uParams1')
+      };
+    }
+
+    function uploadMeshToGpu() {
+      currentMesh = buildShellMesh(72);
+      if (webgpuCtx && rendererKind === 'webgpu') {
+        webgpuCtx.device.queue.writeBuffer(webgpuCtx.vBuffer, 0, currentMesh.verts);
+      }
+      if (webglCtx) {
+        const gl = webglCtx.gl;
+        gl.bindBuffer(gl.ARRAY_BUFFER, webglCtx.vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, currentMesh.verts, gl.DYNAMIC_DRAW);
+      }
+    }
+
+    function render3D(canvas, phys) {
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(w * dpr);
+      const targetH = Math.floor(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const eye = [
+        camera.distance * Math.cos(camera.elevation) * Math.sin(camera.azimuth),
+        camera.distance * Math.sin(camera.elevation),
+        camera.distance * Math.cos(camera.elevation) * Math.cos(camera.azimuth)
+      ];
+      const proj = mat4Perspective(Math.PI / 4, targetW / targetH, 0.1, 20.0);
+      const view = mat4LookAt(eye, [0, 0.05, 0], [0, 1, 0]);
+      const mvp = mat4Mul(proj, view);
+
+      const uData = new Float32Array(24);
+      uData.set(mvp, 0);
+      uData[16] = gpuFrameTime;
+      uData[17] = Math.log2(appState.freq / 4) / Math.log2(500 / 4);
+      uData[18] = phys.phiRad;
+      uData[19] = appState.curvature;
+      uData[20] = appState.viewMode;
+      uData[21] = appState.bivector;
+      uData[22] = Math.min(1.5, phys.dcShearPa / 12.0);
+      uData[23] = appState.depth / 6.0;
+
+      if (rendererKind === 'webgpu' && webgpuCtx) {
+        const { device, context, pipeline, uniformBuffer, bindGroup, vBuffer, iBuffer } = webgpuCtx;
+        if (!webgpuCtx.depthTex || webgpuCtx.depthW !== targetW || webgpuCtx.depthH !== targetH) {
+          if (webgpuCtx.depthTex) webgpuCtx.depthTex.destroy();
+          webgpuCtx.depthTex = device.createTexture({
+            size: [targetW, targetH],
+            format: 'depth24plus',
+            usage: GPUTextureUsage.RENDER_ATTACHMENT
+          });
+          webgpuCtx.depthW = targetW;
+          webgpuCtx.depthH = targetH;
+        }
+
+        device.queue.writeBuffer(uniformBuffer, 0, uData);
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: context.getCurrentTexture().createView(),
+            clearValue: { r: 0.047, g: 0.071, b: 0.078, a: 1.0 },
+            loadOp: 'clear',
+            storeOp: 'store'
+          }],
+          depthStencilAttachment: {
+            view: webgpuCtx.depthTex.createView(),
+            depthClearValue: 1.0,
+            depthLoadOp: 'clear',
+            depthStoreOp: 'store'
+          }
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.setVertexBuffer(0, vBuffer);
+        pass.setIndexBuffer(iBuffer, 'uint32');
+        pass.drawIndexed(currentMesh.indexCount);
+        pass.end();
+        device.queue.submit([encoder.finish()]);
+      } else if (webglCtx) {
+        const { gl, prog, vbo, ibo, idxType, aPos, aNorm, aMeta, uMvp, uParams0, uParams1 } = webglCtx;
+        gl.viewport(0, 0, targetW, targetH);
+        gl.clearColor(0.047, 0.071, 0.078, 1.0);
+        gl.enable(gl.DEPTH_TEST);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(prog);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 32, 0);
+        gl.enableVertexAttribArray(aNorm);
+        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 32, 12);
+        gl.enableVertexAttribArray(aMeta);
+        gl.vertexAttribPointer(aMeta, 2, gl.FLOAT, false, 32, 24);
+
+        gl.uniformMatrix4fv(uMvp, false, mvp);
+        gl.uniform4f(uParams0, uData[16], uData[17], uData[18], uData[19]);
+        gl.uniform4f(uParams1, uData[20], uData[21], uData[22], uData[23]);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.drawElements(gl.TRIANGLES, currentMesh.indexCount, idxType, 0);
+      }
+    }
+
+    async function setup3D() {
+      const canvas = document.getElementById('gpu-canvas');
+      const badge = document.getElementById('gpu-badge');
+      const toggleBtn = document.getElementById('btn-toggle-gpu');
+      if (!canvas) return;
+
+      if (!forceWebGL) {
+        webgpuCtx = await initWebGPU(canvas);
+      } else {
+        webgpuCtx = null;
+      }
+
+      if (webgpuCtx) {
+        rendererKind = 'webgpu';
+        if (badge) {
+          badge.textContent = 'WebGPU (WGSL) активан';
+          badge.className = 'status-chip cyan';
+        }
+        if (toggleBtn) toggleBtn.textContent = 'Тестирај WebGL Fallback';
+      } else {
+        webglCtx = initWebGL(canvas);
+        if (webglCtx) {
+          rendererKind = 'webgl';
+          if (badge) {
+            badge.textContent = forceWebGL ? 'WebGL Fallback (ручни тест)' : 'WebGL Fallback (GLSL)';
+            badge.className = 'status-chip amber';
+          }
+          if (toggleBtn) {
+            toggleBtn.textContent = navigator.gpu ? 'Врати на WebGPU' : 'WebGPU није доступан';
+            toggleBtn.disabled = !navigator.gpu;
+          }
+        } else {
+          if (badge) {
+            badge.textContent = 'GPU контекст недоступан';
+            badge.className = 'status-chip amber';
+          }
+        }
+      }
+
+      // Orbit pointer controls
+      canvas.addEventListener('pointerdown', (e) => {
+        camera.dragging = true;
+        camera.lastX = e.clientX;
+        camera.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!camera.dragging) return;
+        const dx = e.clientX - camera.lastX;
+        const dy = e.clientY - camera.lastY;
+        camera.lastX = e.clientX;
+        camera.lastY = e.clientY;
+        camera.azimuth += dx * 0.008;
+        camera.elevation = Math.max(0.18, Math.min(1.48, camera.elevation + dy * 0.008));
+      });
+      canvas.addEventListener('pointerup', () => { camera.dragging = false; });
+      canvas.addEventListener('pointercancel', () => { camera.dragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.distance = Math.max(1.6, Math.min(4.8, camera.distance + e.deltaY * 0.002));
+      }, { passive: false });
+    }
+
+    function toggleRendererFallback() {
+      forceWebGL = !forceWebGL;
+      // Re-init using a fresh canvas node if switching context types
+      const oldCanvas = document.getElementById('gpu-canvas');
+      if (!oldCanvas || !oldCanvas.parentElement) return;
+      const newCanvas = document.createElement('canvas');
+      newCanvas.id = 'gpu-canvas';
+      newCanvas.setAttribute('aria-label', 'Интерактивна 3D WebGPU/WebGL симулација Алготроничке Љуске');
+      oldCanvas.parentElement.replaceChild(newCanvas, oldCanvas);
+      setup3D();
+    }
+
+    function resetCamera() {
+      camera.azimuth = 0.65;
+      camera.elevation = 0.72;
+      camera.distance = 2.85;
+    }
+
+    // =========================================================================
+    // 5. 2D WAVE & AC->DC DEMODULATION + 5-BAND DISCRETIZER CANVAS
+    // =========================================================================
+    function render2DWave(phys) {
+      const canvas = document.getElementById('wave-canvas');
+      if (!canvas) return;
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const C = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      // Divide into left (Oscilloscope AC->DC + 180 deg) and right (5-band Cochlear Discretizer)
+      const splitX = Math.floor(w * 0.67);
+      const laneH = h / 2;
+
+      // Grid lines
+      ctx.strokeStyle = C.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, laneH); ctx.lineTo(splitX, laneH);
+      ctx.moveTo(splitX, 0); ctx.lineTo(splitX, h);
+      ctx.moveTo(0, laneH * 0.5); ctx.lineTo(splitX, laneH * 0.5);
+      ctx.moveTo(0, laneH * 1.5); ctx.lineTo(splitX, laneH * 1.5);
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = C.textMuted;
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillText('1. АC→DC ДЕМОДУЛАТОР (МОНЕТЕ)', 12, 18);
+      ctx.fillText('2. 180° СУЧЕЉАВАЊЕ У ЛАВИРИНТУ (p → 0, v → v_max)', 12, laneH + 18);
+      ctx.fillText('3. 5-ПОЈАСНИ ДИСКРЕТИЗАТОР', splitX + 12, 18);
+
+      const cycles = 2.0 + (Math.log2(appState.freq / 4) / 7) * 4.5;
+      const amp = laneH * 0.34;
+      const padL = 12;
+      const plotW = Math.max(40, splitX - 24);
+
+      // Lane 1: AC input (cyan) & DC shear envelope (amber)
+      ctx.beginPath();
+      ctx.strokeStyle = C.cyan;
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160;
+        const x = padL + u * plotW;
+        const ac = Math.sin(u * Math.PI * 2 * cycles - waveTime * 3.0) * (0.75 + 0.25 * Math.sin(u * Math.PI * 2 - waveTime));
+        const y = laneH * 0.52 - ac * amp;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.strokeStyle = C.amber;
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160;
+        const x = padL + u * plotW;
+        const env = (0.75 + 0.25 * Math.sin(u * Math.PI * 2 - waveTime)) * phys.acDcEfficiency;
+        const dc = Math.max(0.15, env * 0.85);
+        const y = laneH * 0.52 - dc * amp;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Lane 2: p1, p2 (context dashed), p_total (sage), particle velocity (coral)
+      const mid2 = laneH * 1.52;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = C.context;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160;
+        const x = padL + u * plotW;
+        const p2 = Math.sin(u * Math.PI * 2 * cycles - waveTime * 3.0 + phys.phiRad);
+        const y = mid2 - p2 * amp * 0.85;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Resultant pressure p_total
+      ctx.beginPath();
+      ctx.strokeStyle = C.sage;
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160;
+        const x = padL + u * plotW;
+        const p1 = Math.sin(u * Math.PI * 2 * cycles - waveTime * 3.0);
+        const p2 = Math.sin(u * Math.PI * 2 * cycles - waveTime * 3.0 + phys.phiRad);
+        const pTot = (p1 + p2) * 0.5;
+        const y = mid2 - pTot * amp * 0.9;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Particle velocity v(t)
+      ctx.beginPath();
+      ctx.strokeStyle = C.coral;
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160;
+        const x = padL + u * plotW;
+        const p1 = Math.sin(u * Math.PI * 2 * cycles - waveTime * 3.0);
+        const p2 = Math.sin(u * Math.PI * 2 * cycles - waveTime * 3.0 + phys.phiRad);
+        const vel = (p1 - p2) * 0.5;
+        const y = mid2 - vel * amp * 0.9;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Right side: 5-band cochlear discretizer bars
+      const labels = ['4-30 Hz', '30-80', '80-180', '180-350', '350+ Hz'];
+      const barAreaW = w - splitX - 24;
+      const barH = (h - 56) / 5;
+      for (let b = 0; b < 5; b++) {
+        const y = 34 + b * barH;
+        const val = Math.min(1, phys.bandEnergies[b] * 1.45);
+        ctx.fillStyle = C.surface;
+        ctx.fillRect(splitX + 12, y + 6, barAreaW, barH - 18);
+
+        ctx.fillStyle = b === 0 ? C.amber : (val > 0.45 ? C.cyan : C.context);
+        ctx.fillRect(splitX + 12, y + 6, Math.max(4, barAreaW * val), barH - 18);
+
+        ctx.fillStyle = C.text;
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.fillText(`${labels[b]}  ${(phys.bandEnergies[b] * 100).toFixed(0)}%`, splitX + 16, y + barH - 16);
+      }
+    }
+
+    // =========================================================================
+    // 6. VECTOR SVG GENERATORS (3 INTERACTIVE DRAWINGS + DOWNLOAD)
+    // =========================================================================
+    let lastGeneratedSvg = '';
+
+    function buildSvgDrawing() {
+      const C = getThemeColors();
+      const showDims = document.getElementById('svg-layer-dims')?.checked ?? true;
+      const showVec = document.getElementById('svg-layer-vectors')?.checked ?? true;
+      const showFalc = document.getElementById('svg-layer-falc')?.checked ?? true;
+      const showGrid = document.getElementById('svg-layer-grid')?.checked ?? true;
+
+      const modDiameterMm = appState.moduleType === 'hex30' ? 300 : (appState.moduleType === 'hex15' ? 150 : 600);
+      const thickMm = appState.moduleType === 'doorskin' ? 9 : 20;
+
+      if (appState.svgMode === 'plan') {
+        // 1. Plan teselacije & Ferengi spirale
+        const cx = 360, cy = 220, R = 175;
+        const sides = appState.curvature > 0.15 ? 5 : 6;
+        let polyPts = [];
+        for (let i = 0; i < sides; i++) {
+          const ang = (i * 2 * Math.PI) / sides - Math.PI / 2;
+          polyPts.push(`${(cx + R * Math.cos(ang)).toFixed(2)},${(cy + R * Math.sin(ang)).toFixed(2)}`);
+        }
+
+        // Logarithmic Ferengi spiral path
+        let spiralD = '';
+        const maxTheta = appState.turns * Math.PI * 2;
+        for (let s = 0; s <= 240; s++) {
+          const theta = (s / 240) * maxTheta;
+          const r = (R * 0.84) * Math.exp(-appState.b * theta * 0.72);
+          const x = cx + r * Math.cos(theta);
+          const y = cy + r * Math.sin(theta);
+          spiralD += s === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+        }
+
+        // Discrete "Monete" micro-demodulator circles along spiral
+        let moneteSvg = '';
+        for (let m = 0; m < 10; m++) {
+          const theta = (m / 10) * maxTheta * 0.88 + 0.35;
+          const r = (R * 0.84) * Math.exp(-appState.b * theta * 0.72);
+          const x = cx + r * Math.cos(theta);
+          const y = cy + r * Math.sin(theta);
+          moneteSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="none" stroke="${C.amber}" stroke-width="1.4"/>`;
+        }
+
+        // Penrose / outer neighbor outline
+        let gridSvg = '';
+        if (showGrid) {
+          gridSvg = `<polygon points="${polyPts.join(' ')}" fill="${C.surfaceLow}" stroke="${C.outline}" stroke-width="1.5"/>`;
+          if (appState.pattern === 'penrose') {
+            for (let k = 0; k < 5; k++) {
+              const a = (k * 2 * Math.PI) / 5;
+              gridSvg += `<line x1="${cx}" y1="${cy}" x2="${(cx + R * 0.92 * Math.cos(a)).toFixed(1)}" y2="${(cy + R * 0.92 * Math.sin(a)).toFixed(1)}" stroke="${C.outlineVar}" stroke-dasharray="4 4"/>`;
+            }
+          }
+        }
+
+        const falcSvg = showFalc ? `
+          <polygon points="${polyPts.join(' ')}" fill="none" stroke="${C.sage}" stroke-width="3" stroke-dasharray="10 4"/>
+          <text x="${cx + 120}" y="58" fill="${C.sage}" font-family="monospace" font-size="11">UV капиларни клик-фалц (максимум амплитуде)</text>
+        ` : '';
+
+        const vecSvg = showVec ? `
+          <path d="M ${cx + 150} ${cy - 40} Q ${cx + 90} ${cy - 95} ${cx + 25} ${cy - 30}" fill="none" stroke="${C.coral}" stroke-width="2" marker-end="url(#arrowCoral)"/>
+          <text x="${cx + 156}" y="${cy - 40}" fill="${C.coral}" font-family="monospace" font-size="11">∇⊥Φ упредање</text>
+        ` : '';
+
+        const dimsSvg = showDims ? `
+          <line x1="${cx - R}" y1="${cy + R + 22}" x2="${cx + R}" y2="${cy + R + 22}" stroke="${C.textMuted}" stroke-width="1"/>
+          <text x="${cx}" y="${cy + R + 38}" text-anchor="middle" fill="${C.textMuted}" font-family="monospace" font-size="12">Модул Ø = ${modDiameterMm} mm · Спирала b = ${appState.b.toFixed(2)} · Дубина d = ${appState.depth.toFixed(1)} mm (${sides === 5 ? 'C₆₀ Пентагон' : 'Хексагон'})</text>
+        ` : '';
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+          <defs>
+            <marker id="arrowCoral" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="${C.coral}"/>
+            </marker>
+          </defs>
+          <rect width="720" height="460" fill="${C.bg}"/>
+          <text x="24" y="30" fill="${C.text}" font-family="sans-serif" font-size="15" font-weight="600">АЛГОТРОНИЧКИ МОДУЛ — ПЛАН ПОВРШИНЕ И ФЕРЕНГИ СПИРАЛЕ</text>
+          ${gridSvg}
+          <path d="${spiralD}" fill="none" stroke="${C.cyan}" stroke-width="2.4" stroke-linecap="round"/>
+          ${moneteSvg}
+          <circle cx="${cx}" cy="${cy}" r="12" fill="${C.primaryContainer || C.surface}" stroke="${C.amber}" stroke-width="2"/>
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${C.amber}" font-family="monospace" font-size="10">АПЕКС</text>
+          ${falcSvg}
+          ${vecSvg}
+          ${dimsSvg}
+        </svg>`;
+      }
+
+      if (appState.svgMode === 'section') {
+        // 2. Presek 20mm sendvica i 180 deg lavirinta
+        const gelH = thickMm === 9 ? 16 : 36;
+        const shellH = thickMm === 9 ? 12 : 24;
+        const yTop = 105;
+
+        const dimsSvg = showDims ? `
+          <line x1="62" y1="${yTop}" x2="62" y2="${yTop + shellH * 2 + gelH + 20}" stroke="${C.textMuted}" stroke-width="1"/>
+          <text x="54" y="${yTop + 45}" text-anchor="end" fill="${C.textMuted}" font-family="monospace" font-size="11">${thickMm} mm</text>
+          <text x="360" y="425" text-anchor="middle" fill="${C.textMuted}" font-family="monospace" font-size="11">Рељеф d = ${appState.depth.toFixed(1)} mm · Вискозност μ = ${appState.viscosity} Pa·s · Сучељавање Δφ = ${appState.phaseDeg}°</text>
+        ` : '';
+
+        const vecSvg = showVec ? `
+          <path d="M 140 ${yTop + shellH + gelH * 0.5} L 330 ${yTop + shellH + gelH * 0.5}" stroke="${C.cyan}" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+          <path d="M 580 ${yTop + shellH + gelH * 0.5} L 390 ${yTop + shellH + gelH * 0.5}" stroke="${C.coral}" stroke-width="2.4" marker-end="url(#arrowCoral2)"/>
+          <circle cx="360" cy="${yTop + shellH + gelH * 0.5}" r="14" fill="none" stroke="${C.sage}" stroke-width="2.2"/>
+          <text x="360" y="${yTop + shellH + gelH * 0.5 - 22}" text-anchor="middle" fill="${C.sage}" font-family="monospace" font-size="11">180° ЧЕОНИ СУДАР (p→0, v→v_max)</text>
+        ` : '';
+
+        const falcSvg = showFalc ? `
+          <rect x="84" y="${yTop - 6}" width="18" height="24" fill="${C.sage}" opacity="0.7"/>
+          <rect x="618" y="${yTop - 6}" width="18" height="24" fill="${C.sage}" opacity="0.7"/>
+          <text x="92" y="${yTop - 16}" fill="${C.sage}" font-family="monospace" font-size="10">UV клик-фалц</text>
+          <path d="M 180 340 L 180 385 M 160 385 L 200 385" stroke="${C.textMuted}" stroke-width="2"/>
+          <path d="M 540 340 L 540 385 M 520 385 L 560 385" stroke="${C.textMuted}" stroke-width="2"/>
+          <text x="180" y="402" text-anchor="middle" fill="${C.textMuted}" font-family="monospace" font-size="10">Спајдер-носач (6 DOF)</text>
+          <text x="540" y="402" text-anchor="middle" fill="${C.textMuted}" font-family="monospace" font-size="10">Сајлент-блок (4–30 Hz)</text>
+        ` : '';
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+          <defs>
+            <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="${C.cyan}"/></marker>
+            <marker id="arrowCoral2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="${C.coral}"/></marker>
+          </defs>
+          <rect width="720" height="460" fill="${C.bg}"/>
+          <text x="24" y="30" fill="${C.text}" font-family="sans-serif" font-size="15" font-weight="600">ПРЕСЕК ВИНИЛ-СЕНДВИЧА (${thickMm} mm) И 5-ПОЈАСНОГ 180° ЛАВИРИНТА</text>
+          <!-- Градијентни премаз импедансе + соларна огледала -->
+          <path d="M 90 ${yTop} Q 180 ${yTop - 22} 270 ${yTop} T 450 ${yTop} T 630 ${yTop} L 630 ${yTop + shellH} L 90 ${yTop + shellH} Z" fill="${C.surface}" stroke="${C.cyan}" stroke-width="1.6"/>
+          <text x="360" y="${yTop + 16}" text-anchor="middle" fill="${C.cyan}" font-family="monospace" font-size="11">Спољашњи рељефни винил + градијент импедансе + соларне фасете</text>
+          <!-- Тиксотропни силиконски џем + Монете -->
+          <rect x="90" y="${yTop + shellH}" width="540" height="${gelH + 22}" fill="${C.surfaceLow}" stroke="${C.amber}" stroke-width="1.5"/>
+          <text x="115" y="${yTop + shellH + 16}" fill="${C.amber}" font-family="monospace" font-size="11">Тиксотропни силиконски „џем” + Монете демодулатори</text>
+          <!-- PVDF пиезо слој -->
+          <rect x="90" y="${yTop + shellH + gelH + 22}" width="540" height="16" fill="${C.outlineVar}" stroke="${C.sage}" stroke-width="1.5"/>
+          <text x="360" y="${yTop + shellH + gelH + 34}" text-anchor="middle" fill="${C.sage}" font-family="monospace" font-size="10">PVDF пиезоелектрична фолија (d₃₃/d₃₁) + графитни суперкондензатор + оптичко влакно</text>
+          <!-- Доњи носећи винил -->
+          <rect x="90" y="${yTop + shellH + gelH + 38}" width="540" height="${shellH}" fill="${C.surface}" stroke="${C.outline}" stroke-width="1.5"/>
+          ${vecSvg}
+          ${falcSvg}
+          ${dimsSvg}
+        </svg>`;
+      }
+
+      // 3. Polarna kohlearna mapa diskretizacije
+      const cx = 360, cy = 230;
+      const bands = [
+        { r: 165, label: 'База: 350+ Hz', col: C.cyan },
+        { r: 132, label: '180–350 Hz', col: C.cyan },
+        { r: 100, label: '80–180 Hz', col: C.sage },
+        { r: 70, label: '30–80 Hz', col: C.amber },
+        { r: 42, label: 'Апекс: 4–30 Hz (Суб-бас)', col: C.coral }
+      ];
+      let ringsSvg = '';
+      bands.forEach(bd => {
+        ringsSvg += `<circle cx="${cx}" cy="${cy}" r="${bd.r}" fill="none" stroke="${bd.col}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+        if (showDims) {
+          ringsSvg += `<text x="${cx + bd.r + 6}" y="${cy - 4}" fill="${bd.col}" font-family="monospace" font-size="11">${bd.label}</text>`;
+        }
+      });
+
+      let spiralD = '';
+      const maxTheta = appState.turns * Math.PI * 2;
+      for (let s = 0; s <= 220; s++) {
+        const theta = (s / 220) * maxTheta;
+        const r = 165 * Math.exp(-appState.b * theta * 0.72);
+        const x = cx + r * Math.cos(theta);
+        const y = cy + r * Math.sin(theta);
+        spiralD += s === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+      }
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+        <rect width="720" height="460" fill="${C.bg}"/>
+        <text x="24" y="30" fill="${C.text}" font-family="sans-serif" font-size="15" font-weight="600">ТОНОТОПСКА КОХЛЕАРНА МАПА ДИСКРЕТИЗАЦИЈЕ (f = ${appState.freq} Hz)</text>
+        ${ringsSvg}
+        <path d="${spiralD}" fill="none" stroke="${C.text}" stroke-width="2.4"/>
+        <text x="360" y="432" text-anchor="middle" fill="${C.textMuted}" font-family="monospace" font-size="11">Путујући талас: високе фреквенције на бази (споља) → ниске суб-бас на аpekсу (унутра)</text>
+      </svg>`;
+    }
+
+    function renderSvgDrawing() {
+      const container = document.getElementById('svg-preview-container');
+      if (!container) return;
+      lastGeneratedSvg = buildSvgDrawing();
+      container.innerHTML = lastGeneratedSvg;
+    }
+
+    function setSvgMode(mode) {
+      appState.svgMode = mode;
+      ['plan', 'section', 'cochlea'].forEach(m => {
+        const btn = document.getElementById(`svg-tab-${m}`);
+        if (btn) btn.classList.toggle('btn-active', m === mode);
+      });
+      renderSvgDrawing();
+      scheduleSaveState();
+    }
+
+    function downloadActiveSvg() {
+      if (!lastGeneratedSvg) renderSvgDrawing();
+      const fname = `algotronicka-ljuska-${appState.svgMode}.svg`;
+      triggerUniversalDownload(lastGeneratedSvg, 'text/plain', fname, 'image/svg+xml');
+      const msg = document.getElementById('svg-msg');
+      if (msg) msg.textContent = `Преузет векторски цртеж: ${fname}`;
+    }
+
+    // =========================================================================
+    // 7. BILL OF MATERIALS (BOM) CALCULATOR
+    // =========================================================================
+    function computeBomRows() {
+      const area = Math.max(1, parseFloat(document.getElementById('input-area')?.value || appState.area) || 24);
+      appState.area = area;
+
+      const isDoor = appState.moduleType === 'doorskin';
+      const modArea = appState.moduleType === 'hex15' ? 0.0195 : (appState.moduleType === 'hex30' ? 0.078 : 0.312);
+      const moduleCount = Math.ceil(area / modArea);
+      const pentaShare = appState.curvature > 0.15 ? 0.18 : 0.0;
+      const pentaCount = Math.round(moduleCount * pentaShare);
+      const hexCount = moduleCount - pentaCount;
+
+      const vinylKg = area * (isDoor ? 5.2 : 11.8);
+      const gelKg = area * (isDoor ? 1.4 : 4.6) * (0.7 + 0.3 * (appState.depth / 6.0));
+      const gradKg = area * 0.65;
+      const pvdfKg = area * 0.48;
+      const opticsKg = area * 0.55;
+      const uvGlueKg = moduleCount * (isDoor ? 0.015 : 0.028);
+      const spidersCount = Math.ceil(moduleCount * 1.5);
+      const spidersKg = spidersCount * 0.32;
+
+      return [
+        {
+          layer: '1. Двострано термоформирани винил-сендвич',
+          spec: isDoor ? 'Door-Skin (9 mm) + drop-seals' : `20 mm рељеф (${hexCount} хекс + ${pentaCount} пента C₆₀)`,
+          qty: `${moduleCount} ком (${area.toFixed(1)} m²)`,
+          mass: vinylKg,
+          note: `Дубина d = ${appState.depth.toFixed(1)} mm`
+        },
+        {
+          layer: '2. Тиксотропни силиконски и PU „џемови”',
+          spec: 'Диференцирана вискозност за 4–30 Hz и 30+ Hz',
+          qty: `${(gelKg / 1.15).toFixed(1)} L`,
+          mass: gelKg,
+          note: `Базна μ = ${appState.viscosity} Pa·s`
+        },
+        {
+          layer: '3. Површински градијентни премаз',
+          spec: 'Опадајућа вискозност за адаптацију импедансе Z=ρc',
+          qty: `${area.toFixed(1)} m²`,
+          mass: gradKg,
+          note: 'Спречава чеони шок'
+        },
+        {
+          layer: '4. PVDF пиезо + графитни суперкондензатор',
+          spec: 'Фолија d₃₃/d₃₁ + штампана RF/EAP електроника',
+          qty: `${area.toFixed(1)} m²`,
+          mass: pvdfKg,
+          note: appState.bivector === 1 ? 'Режим 1: DML/ANC активан' : 'Режим 0: Energy Harvesting'
+        },
+        {
+          layer: '5. Соларно-фотонске фасете + оптичко влакно',
+          spec: 'Огледалски колектор и дифракциони пројектор',
+          qty: `${moduleCount} склопова`,
+          mass: opticsKg,
+          note: 'Пасивна расвета + пуњење'
+        },
+        {
+          layer: '6. Капиларни UV-реактивни лепак (клик-фалц)',
+          spec: 'On-site UV/EB полимеризација без видљивог шава',
+          qty: `${(uvGlueKg * 1000).toFixed(0)} ml`,
+          mass: uvGlueKg,
+          note: 'Poka-Yoke на максимуму амплитуде'
+        },
+        {
+          layer: '7. Акустички спајдер-носачи (6 DOF)',
+          spec: 'Силиконски сајлент-блокови за декуплацију бетона',
+          qty: `${spidersCount} ком`,
+          mass: spidersKg,
+          note: 'Изолација 4–30 Hz'
+        }
+      ];
+    }
+
+    function updateBom() {
+      const tbody = document.getElementById('bom-tbody');
+      if (!tbody) return;
+      const rows = computeBomRows();
+      const totalMass = rows.reduce((s, r) => s + r.mass, 0);
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.layer}</strong></td>
+          <td>${r.spec}</td>
+          <td class="num">${r.qty}</td>
+          <td class="num">${r.mass.toFixed(1)} kg</td>
+          <td class="num">${r.note}</td>
+        </tr>
+      `).join('') + `
+        <tr>
+          <td><strong>УКУПНА МАСА СИСТЕМА</strong></td>
+          <td>Густина површине: ${(totalMass / appState.area).toFixed(2)} kg/m²</td>
+          <td class="num">${appState.area.toFixed(1)} m²</td>
+          <td class="num"><strong>${totalMass.toFixed(1)} kg</strong></td>
+          <td class="num">Парето ≥ ${100 - appState.paretoN}%</td>
+        </tr>
+      `;
+      scheduleSaveState();
+    }
+
+    function downloadBomCsv() {
+      const rows = computeBomRows();
+      const lines = ['Sloj,Materijal,Kolicina,Masa_kg,Specifikacija'];
+      rows.forEach(r => {
+        lines.push(`"${r.layer}","${r.spec}","${r.qty}",${r.mass.toFixed(2)},"${r.note}"`);
+      });
+      triggerUniversalDownload(lines.join('\n'), 'text/csv', 'algotronicka-ljuska-bom.csv', 'text/csv');
+    }
+
+    // =========================================================================
+    // 8. IFC4 STEP FILE GENERATOR (ISO-10303-21)
+    // =========================================================================
+    function generateIfc4Step(phys) {
+      const proj = (document.getElementById('ifc-project')?.value || appState.ifcProject || 'Algotronicka_Ljuska').replace(/[^A-Za-z0-9_ -]/g, '_');
+      const auth = (document.getElementById('ifc-author')?.value || appState.ifcAuthor || 'Algotronika Lab').replace(/[^A-Za-z0-9_ -]/g, '_');
+      const nx = Math.max(1, Math.min(12, parseInt(document.getElementById('ifc-nx')?.value || appState.ifcNx, 10) || 3));
+      const ny = Math.max(1, Math.min(12, parseInt(document.getElementById('ifc-ny')?.value || appState.ifcNy, 10) || 2));
+      appState.ifcProject = proj;
+      appState.ifcAuthor = auth;
+      appState.ifcNx = nx;
+      appState.ifcNy = ny;
+
+      const decMesh = buildShellMesh(12); // 12x12 = 144 points, 242 faces for compact valid IFC4
+      const modSizeMm = appState.moduleType === 'hex30' ? 300.0 : (appState.moduleType === 'hex15' ? 150.0 : 600.0);
+      const thickMm = appState.moduleType === 'doorskin' ? 9.0 : 20.0;
+      const halfMod = modSizeMm * 0.5;
+
+      const ptsList = [];
+      for (let i = 0; i < decMesh.vertexCount; i++) {
+        const vx = (decMesh.verts[i * 8] * halfMod).toFixed(2);
+        const vy = (decMesh.verts[i * 8 + 2] * halfMod).toFixed(2);
+        const vz = (decMesh.verts[i * 8 + 1] * 120.0).toFixed(2);
+        ptsList.push(`(${vx},${vy},${vz})`);
+      }
+
+      const faceList = [];
+      for (let t = 0; t < decMesh.indexCount; t += 3) {
+        faceList.push(`(${decMesh.indices[t] + 1},${decMesh.indices[t + 1] + 1},${decMesh.indices[t + 2] + 1})`);
+      }
+
+      const isoDate = new Date().toISOString().slice(0, 19);
+      let id = 1;
+      const nextId = () => `#${id++}`;
+
+      const lines = [
+        `ISO-10303-21;`,
+        `HEADER;`,
+        `FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]','Algotronic Cochlear Shell Metamaterial'),'2;1');`,
+        `FILE_NAME('${proj}.ifc','${isoDate}',('${auth}'),('Algotronika PoC'),'Algotronika IFC4 Generator','VanillaJS-WebGPU','Approved');`,
+        `FILE_SCHEMA(('IFC4'));`,
+        `ENDSEC;`,
+        `DATA;`,
+        `#1=IFCPERSON($,$,'${auth}',$,$,$,$,$);`,
+        `#2=IFCORGANIZATION($,'Algotronika Lab','Bio-inspired acoustic metamaterials',$,$);`,
+        `#3=IFCPERSONANDORGANIZATION(#1,#2,$);`,
+        `#4=IFCAPPLICATION(#2,'1.0','Algotronika_PoC','ALGOTRONIKA');`,
+        `#5=IFCOWNERHISTORY(#3,#4,$,.ADDED.,$,$,$,1795392000);`,
+        `#6=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);`,
+        `#7=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);`,
+        `#8=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);`,
+        `#9=IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);`,
+        `#10=IFCUNITASSIGNMENT((#6,#7,#8,#9));`,
+        `#11=IFCCARTESIANPOINT((0.,0.,0.));`,
+        `#12=IFCDIRECTION((0.,0.,1.));`,
+        `#13=IFCDIRECTION((1.,0.,0.));`,
+        `#14=IFCAXIS2PLACEMENT3D(#11,#12,#13);`,
+        `#15=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#14,$);`,
+        `#16=IFCPROJECT('0AlgotronicProj0001',#5,'${proj}','Cochlear AC-DC Shell Assembly',$,$,$,(#15),#10);`,
+        `#17=IFCLOCALPLACEMENT($,#14);`,
+        `#18=IFCSITE('1AlgotronicSite0001',#5,'Site_Algotronika',$,$,#17,$,$,.ELEMENT.,$,$,$,$,$);`,
+        `#19=IFCRELAGGREGATES('2RelSite00000000001',#5,$,$,#16,(#18));`,
+        `#20=IFCBUILDING('3AlgotronicBldg0001',#5,'Acoustic_Shell_Structure',$,$,#17,$,$,.ELEMENT.,$,$,$);`,
+        `#21=IFCRELAGGREGATES('4RelBldg00000000001',#5,$,$,#18,(#20));`,
+        `#22=IFCBUILDINGSTOREY('5AlgotronicSt000001',#5,'Level_01',$,$,#17,$,$,.ELEMENT.,0.);`,
+        `#23=IFCRELAGGREGATES('6RelStor00000000001',#5,$,$,#20,(#22));`,
+        `#24=IFCMATERIAL('Thermoformed_Vinyl_Shell_Relief',$,'Polymer');`,
+        `#25=IFCMATERIAL('Thixotropic_Silicone_Gel_Matrix',$,'Elastomer');`,
+        `#26=IFCMATERIAL('PVDF_Piezoelectric_Layer',$,'SmartFilm');`,
+        `#27=IFCMATERIAL('Gradient_Impedance_Coating',$,'AcousticCoating');`,
+        `#28=IFCMATERIALLAYER(#27,1.5,.F.,'ImpedanceGradient',$,$,$);`,
+        `#29=IFCMATERIALLAYER(#24,${(thickMm * 0.45).toFixed(1)},.F.,'FerengiSpiralVinyl',$,$,$);`,
+        `#30=IFCMATERIALLAYER(#25,${(thickMm * 0.35).toFixed(1)},.F.,'DissipationGel',$,$,$);`,
+        `#31=IFCMATERIALLAYER(#26,0.5,.F.,'PVDF_Piezo',$,$,$);`,
+        `#32=IFCMATERIALLAYERSET((#28,#29,#30,#31),'Algotronic_Sandwich_${thickMm}mm',$);`,
+        `#33=IFCCARTESIANPOINTLIST3D((${ptsList.join(',')}));`,
+        `#34=IFCTRIANGULATEDFACESET(#33,$,.T.,(${faceList.join(',')}),$);`,
+        `#35=IFCSHAPEREPRESENTATION(#15,'Body','Tessellation',(#34));`,
+        `#36=IFCPRODUCTDEFINITIONSHAPE($,$,(#35));`,
+        `#37=IFCPROPERTYSINGLEVALUE('SpiralGrowthRate_b',$,IFCREAL(${appState.b.toFixed(3)}),$);`,
+        `#38=IFCPROPERTYSINGLEVALUE('GaussianCurvature_K',$,IFCREAL(${appState.curvature.toFixed(3)}),$);`,
+        `#39=IFCPROPERTYSINGLEVALUE('ReliefDepth_mm',$,IFCREAL(${appState.depth.toFixed(2)}),$);`,
+        `#40=IFCPROPERTYSINGLEVALUE('TargetFrequency_Hz',$,IFCREAL(${appState.freq.toFixed(1)}),$);`,
+        `#41=IFCPROPERTYSINGLEVALUE('PhaseOpposition_deg',$,IFCREAL(${appState.phaseDeg.toFixed(1)}),$);`,
+        `#42=IFCPROPERTYSINGLEVALUE('DCShearStress_Pa',$,IFCREAL(${phys.dcShearPa.toFixed(3)}),$);`,
+        `#43=IFCPROPERTYSINGLEVALUE('DestructiveAttenuation_dB',$,IFCREAL(${phys.attenDb.toFixed(2)}),$);`,
+        `#44=IFCPROPERTYSINGLEVALUE('ParetoGuarantee_pct',$,IFCREAL(${(100 - appState.paretoN).toFixed(1)}),$);`,
+        `#45=IFCPROPERTYSET('7PsetAlgotronic00001',#5,'Pset_AlgotronicMetamaterial',$,(#37,#38,#39,#40,#41,#42,#43,#44));`
+      ];
+
+      id = 46;
+      const moduleIds = [];
+      for (let iy = 0; iy < ny; iy++) {
+        for (let ix = 0; ix < nx; ix++) {
+          const px = (ix * modSizeMm).toFixed(1);
+          const py = (iy * modSizeMm).toFixed(1);
+          const ptId = nextId();
+          const axId = nextId();
+          const lpId = nextId();
+          const covId = nextId();
+          moduleIds.push(covId);
+          lines.push(`${ptId}=IFCCARTESIANPOINT((${px},${py},0.));`);
+          lines.push(`${axId}=IFCAXIS2PLACEMENT3D(${ptId},#12,#13);`);
+          lines.push(`${lpId}=IFCLOCALPLACEMENT(#17,${axId});`);
+          lines.push(`${covId}=IFCCOVERING('8Mod_${ix}_${iy}_0000000000'.substr(0,22),#5,'Algotronic_Module_${ix}_${iy}','${appState.pattern}',$,${lpId},#36,'ACOUSTIC_SHELL',.WRAPPING.);`);
+        }
+      }
+
+      const relContId = nextId();
+      const relMatId = nextId();
+      const relPropId = nextId();
+      lines.push(`${relContId}=IFCRELCONTAINEDINSPATIALSTRUCTURE('9RelCont00000000001',#5,$,$,(${moduleIds.join(',')}),#22);`);
+      lines.push(`${relMatId}=IFCRELASSOCIATESMATERIAL('9RelMat000000000001',#5,$,$,(${moduleIds.join(',')}),#32);`);
+      lines.push(`${relPropId}=IFCRELDEFINESBYPROPERTIES('9RelProp00000000001',#5,$,$,(${moduleIds.join(',')}),#45);`);
+      lines.push(`ENDSEC;`);
+      lines.push(`END-ISO-10303-21;`);
+
+      return { text: lines.join('\n'), entityCount: id - 1, moduleCount: moduleIds.length, faceCount: faceList.length };
+    }
+
+    let lastIfcText = '';
+    function updateIfcPreview() {
+      const phys = computePhysics();
+      const res = generateIfc4Step(phys);
+      lastIfcText = res.text;
+      const prev = document.getElementById('ifc-preview');
+      const badge = document.getElementById('ifc-entity-badge');
+      if (prev) {
+        const lines = res.text.split('\n');
+        prev.textContent = lines.slice(0, 42).join('\n') + `\n... (+${Math.max(0, lines.length - 42)} редова у фајлу) ...\n` + lines.slice(-5).join('\n');
+      }
+      if (badge) {
+        badge.textContent = `${res.entityCount} IFC4 ентитета · ${res.moduleCount} модула · ${res.faceCount} троуглова`;
+      }
+      scheduleSaveState();
+    }
+
+    function downloadIfcFile() {
+      if (!lastIfcText) updateIfcPreview();
+      const fname = `${appState.ifcProject || 'algotronicka-ljuska'}.ifc`;
+      triggerUniversalDownload(lastIfcText, 'text/plain', fname, 'text/plain');
+      const msg = document.getElementById('ifc-msg');
+      if (msg) msg.textContent = `Преузет IFC4 STEP фајл: ${fname}`;
+    }
+
+    function copyIfcText() {
+      if (!lastIfcText) updateIfcPreview();
+      const msg = document.getElementById('ifc-msg');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastIfcText).then(() => {
+          if (msg) {
+            msg.className = 'inline-msg';
+            msg.textContent = 'IFC4 STEP садржај је копиран у привремену меморију.';
+          }
+        }).catch(() => {
+          if (msg) {
+            msg.className = 'inline-msg error';
+            msg.textContent = 'Копирање није дозвољено у овом прозору; користите Преузми .IFC.';
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. WEB AUDIO API DEMO (Unlocks on user click per source note)
+    // =========================================================================
+    let audioCtx = null;
+    let osc1 = null;
+    let osc2 = null;
+    let audioGain = null;
+    let audioPlaying = false;
+
+    function updateAudioParams() {
+      if (!audioCtx || !osc1 || !osc2 || !audioGain) return;
+      const playFreq = Math.max(48, Math.min(440, appState.freq));
+      osc1.frequency.setTargetAtTime(playFreq, audioCtx.currentTime, 0.03);
+      osc2.frequency.setTargetAtTime(playFreq, audioCtx.currentTime, 0.03);
+
+      // Phase opposition cancels net amplitude as Δφ approaches 180°
+      const phiRad = (appState.phaseDeg * Math.PI) / 180;
+      const residual = Math.sqrt(Math.max(0, 2 + 2 * Math.cos(phiRad))) / 2;
+      const amp = appState.bivector === 1 ? 0.09 : Math.max(0.008, residual * 0.12);
+      audioGain.gain.setTargetAtTime(amp, audioCtx.currentTime, 0.04);
+    }
+
+    function toggleAudioMonitor() {
+      const btn = document.getElementById('audio-btn');
+      const msg = document.getElementById('audio-msg');
+      if (!audioPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        osc1 = audioCtx.createOscillator();
+        osc2 = audioCtx.createOscillator();
+        audioGain = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.connect(audioGain);
+        osc2.connect(audioGain);
+        audioGain.connect(audioCtx.destination);
+        updateAudioParams();
+        osc1.start();
+        osc2.start();
+        audioPlaying = true;
+        if (btn) {
+          btn.textContent = 'Заустави аудио синтезу';
+          btn.classList.add('btn-active');
+        }
+        if (msg) msg.textContent = 'Тон активан: померите Δφ ка 180° да чујете деструктивно пригушење.';
+      } else {
+        if (osc1) { try { osc1.stop(); } catch (_) {} osc1 = null; }
+        if (osc2) { try { osc2.stop(); } catch (_) {} osc2 = null; }
+        audioPlaying = false;
+        if (btn) {
+          btn.textContent = 'Покрени аудио синтезу';
+          btn.classList.remove('btn-active');
+        }
+        if (msg) msg.textContent = 'Аудио синтеза заустављена.';
+      }
+    }
+
+    // =========================================================================
+    // 10. DEDICATED SLIDER / NUMBER SYNC HANDLERS & PRESETS
+    // =========================================================================
+    function clamp(val, min, max) {
+      const n = parseFloat(val);
+      if (Number.isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function syncBFromSlider(v) { const el = document.getElementById('input-b'); if (el) el.value = v; appState.b = clamp(v, 0.08, 0.45); onGeometryChanged(); }
+    function syncBFromNumber(v) { const val = clamp(v, 0.08, 0.45); const el = document.getElementById('slider-b'); if (el) el.value = val; appState.b = val; onGeometryChanged(); }
+
+    function syncTurnsFromSlider(v) { const el = document.getElementById('input-turns'); if (el) el.value = v; appState.turns = clamp(v, 1.0, 4.0); onGeometryChanged(); }
+    function syncTurnsFromNumber(v) { const val = clamp(v, 1.0, 4.0); const el = document.getElementById('slider-turns'); if (el) el.value = val; appState.turns = val; onGeometryChanged(); }
+
+    function syncCurvFromSlider(v) { const el = document.getElementById('input-curvature'); if (el) el.value = v; appState.curvature = clamp(v, -0.5, 1.0); onGeometryChanged(); }
+    function syncCurvFromNumber(v) { const val = clamp(v, -0.5, 1.0); const el = document.getElementById('slider-curvature'); if (el) el.value = val; appState.curvature = val; onGeometryChanged(); }
+
+    function syncDepthFromSlider(v) { const el = document.getElementById('input-depth'); if (el) el.value = v; appState.depth = clamp(v, 0.5, 6.0); onGeometryChanged(); }
+    function syncDepthFromNumber(v) { const val = clamp(v, 0.5, 6.0); const el = document.getElementById('slider-depth'); if (el) el.value = val; appState.depth = val; onGeometryChanged(); }
+
+    function syncFreqFromSlider(v) { const el = document.getElementById('input-freq'); if (el) el.value = v; appState.freq = clamp(v, 4, 500); onParamChange(); }
+    function syncFreqFromNumber(v) { const val = clamp(v, 4, 500); const el = document.getElementById('slider-freq'); if (el) el.value = val; appState.freq = val; onParamChange(); }
+
+    function syncSplFromSlider(v) { const el = document.getElementById('input-spl'); if (el) el.value = v; appState.spl = clamp(v, 60, 120); onParamChange(); }
+    function syncSplFromNumber(v) { const val = clamp(v, 60, 120); const el = document.getElementById('slider-spl'); if (el) el.value = val; appState.spl = val; onParamChange(); }
+
+    function syncPhaseFromSlider(v) { const el = document.getElementById('input-phase'); if (el) el.value = v; appState.phaseDeg = clamp(v, 90, 180); onParamChange(); }
+    function syncPhaseFromNumber(v) { const val = clamp(v, 90, 180); const el = document.getElementById('slider-phase'); if (el) el.value = val; appState.phaseDeg = val; onParamChange(); }
+
+    function syncViscFromSlider(v) { const el = document.getElementById('input-viscosity'); if (el) el.value = v; appState.viscosity = clamp(v, 10, 250); onParamChange(); }
+    function syncViscFromNumber(v) { const val = clamp(v, 10, 250); const el = document.getElementById('slider-viscosity'); if (el) el.value = val; appState.viscosity = val; onParamChange(); }
+
+    function syncParetoFromSlider(v) { const el = document.getElementById('input-pareto'); if (el) el.value = v; appState.paretoN = clamp(v, 0, 25); onParamChange(); }
+    function syncParetoFromNumber(v) { const val = clamp(v, 0, 25); const el = document.getElementById('slider-pareto'); if (el) el.value = val; appState.paretoN = val; onParamChange(); }
+
+    function onGeometryChanged() {
+      const pat = document.getElementById('select-pattern');
+      if (pat) appState.pattern = pat.value;
+      uploadMeshToGpu();
+      onParamChange();
+    }
+
+    function onParamChange() {
+      const pat = document.getElementById('select-pattern');
+      const mod = document.getElementById('select-module');
+      if (pat) appState.pattern = pat.value;
+      if (mod) appState.moduleType = mod.value;
+
+      const stats = document.getElementById('gpu-stats');
+      if (stats) {
+        const patName = appState.pattern === 'hexpenta' ? 'Хекс+Пента C₆₀' : (appState.pattern === 'penrose' ? 'Penrose/Hat-tile' : 'Ференги спирала');
+        stats.textContent = `Мрежа: 72×72 · Вертекси: 5184 · Теселација: ${patName}`;
+      }
+
+      const phys = computePhysics();
+      updateKpis(phys);
+      updateAudioParams();
+      renderSvgDrawing();
+      updateBom();
+      updateIfcPreview();
+      scheduleSaveState();
+    }
+
+    function setBivector(mode) {
+      appState.bivector = mode;
+      const b0 = document.getElementById('bivec-0');
+      const b1 = document.getElementById('bivec-1');
+      if (b0) b0.classList.toggle('btn-active', mode === 0);
+      if (b1) b1.classList.toggle('btn-active', mode === 1);
+      onParamChange();
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`vmode-${i}`);
+        if (btn) btn.classList.toggle('btn-active', i === mode);
+      }
+      scheduleSaveState();
+    }
+
+    function applyStateToControls() {
+      const map = [
+        ['b', appState.b],
+        ['turns', appState.turns],
+        ['curvature', appState.curvature],
+        ['depth', appState.depth],
+        ['freq', appState.freq],
+        ['spl', appState.spl],
+        ['phase', appState.phaseDeg],
+        ['viscosity', appState.viscosity],
+        ['pareto', appState.paretoN]
+      ];
+      map.forEach(([k, val]) => {
+        const s = document.getElementById(`slider-${k}`);
+        const n = document.getElementById(`input-${k}`);
+        if (s) s.value = val;
+        if (n) n.value = val;
+      });
+      const pat = document.getElementById('select-pattern');
+      const mod = document.getElementById('select-module');
+      const areaEl = document.getElementById('input-area');
+      const projEl = document.getElementById('ifc-project');
+      const authEl = document.getElementById('ifc-author');
+      const nxEl = document.getElementById('ifc-nx');
+      const nyEl = document.getElementById('ifc-ny');
+      if (pat) pat.value = appState.pattern;
+      if (mod) mod.value = appState.moduleType;
+      if (areaEl) areaEl.value = appState.area;
+      if (projEl) projEl.value = appState.ifcProject;
+      if (authEl) authEl.value = appState.ifcAuthor;
+      if (nxEl) nxEl.value = appState.ifcNx;
+      if (nyEl) nyEl.value = appState.ifcNy;
+
+      setBivector(appState.bivector);
+      setViewMode(appState.viewMode);
+      setSvgMode(appState.svgMode);
+      uploadMeshToGpu();
+      onParamChange();
+    }
+
+    function applyPreset(name) {
+      activePreset = name;
+      ['cochlea', 'dome', 'subbass', 'emitter'].forEach(p => {
+        const btn = document.getElementById(`preset-${p}`);
+        if (btn) btn.classList.toggle('btn-active', p === name);
+      });
+      if (name === 'cochlea') {
+        Object.assign(appState, { b: 0.22, turns: 2.5, curvature: 0.35, depth: 4.2, pattern: 'hexpenta', freq: 24, spl: 96, phaseDeg: 180, viscosity: 140, paretoN: 5, moduleType: 'hex60', bivector: 0 });
+      } else if (name === 'dome') {
+        Object.assign(appState, { b: 0.17, turns: 3.25, curvature: 0.90, depth: 3.8, pattern: 'hexpenta', freq: 68, spl: 92, phaseDeg: 176, viscosity: 110, paretoN: 12, moduleType: 'hex30', bivector: 0 });
+      } else if (name === 'subbass') {
+        Object.assign(appState, { b: 0.28, turns: 3.5, curvature: 0.0, depth: 6.0, pattern: 'penrose', freq: 18, spl: 108, phaseDeg: 180, viscosity: 220, paretoN: 2, moduleType: 'hex60', bivector: 0 });
+      } else if (name === 'emitter') {
+        Object.assign(appState, { b: 0.20, turns: 2.0, curvature: 0.25, depth: 2.6, pattern: 'spiral', freq: 240, spl: 88, phaseDeg: 120, viscosity: 75, paretoN: 8, moduleType: 'doorskin', bivector: 1 });
+      }
+      applyStateToControls();
+    }
+
+    // =========================================================================
+    // 11. ANIMATION LOOP & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    function toggleWaveAnimation() {
+      waveAnimPlaying = !waveAnimPlaying;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) btn.textContent = waveAnimPlaying ? 'Паузирај' : 'Настави';
+    }
+
+    function stepWavePhase() {
+      waveTime += 0.26;
+      gpuFrameTime += 0.26;
+    }
+
+    let animRaf = 0;
+    function frameLoop(ts) {
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+      lastFrameTs = ts;
+
+      if (waveAnimPlaying) {
+        waveTime += dt * 1.4;
+        gpuFrameTime += dt;
+      }
+
+      const phys = computePhysics();
+      const gpuCanvas = document.getElementById('gpu-canvas');
+      if (gpuCanvas) render3D(gpuCanvas, phys);
+      render2DWave(phys);
+
+      animRaf = requestAnimationFrame(frameLoop);
+    }
+
+    function triggerUniversalDownload(content, apiMime, filename, blobMime) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        try {
+          window.notebookAppApi.triggerFileDownload({
+            content: content,
+            contentType: apiMime,
+            encoding: 'UTF-8',
+            filename: filename
+          });
+          return;
+        } catch (_) {}
+      }
+      const blob = new Blob([content], { type: blobMime || apiMime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function scheduleSaveState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          await window.notebookAppApi.setAppState(Object.assign({}, appState));
+        } catch (_) {}
+      }, 260);
+    }
+
+    async function bootstrap() {
+      // Respect reduced motion on startup
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        waveAnimPlaying = false;
+        const btn = document.getElementById('btn-play-pause');
+        if (btn) btn.textContent = 'Настави';
+      }
+
+      // Restore persisted parameters via notebookAppApi
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            Object.assign(appState, saved);
+          }
+        } catch (_) {}
+      }
+
+      await setup3D();
+      applyStateToControls();
+
+      cancelAnimationFrame(animRaf);
+      animRaf = requestAnimationFrame(frameLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        try {
+          window.notebookAppApi.notifyAppReady();
+        } catch (_) {}
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>

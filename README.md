@@ -1,3 +1,5 @@
+© 2026 Veljko Petrović akak dlabz. All rights reserved.
+
 ## Hi there 👋
 
 <!--
