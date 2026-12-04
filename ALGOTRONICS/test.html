@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <title>SWAN 35b / Qwen2.5 Token Streamer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', monospace, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h2 { color: #58a6ff; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+    label { font-weight: bold; display: block; margin-top: 15px; color: #8b949e; }
+    textarea {
+      width: 100%;
+      height: 90px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #f0f6fc;
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:hover { background: #2ea043; }
+    .token-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      padding: 12px;
+      min-height: 80px;
+      max-height: 180px;
+      overflow-y: auto;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .token-chip {
+      background: #1f242c;
+      border: 1px solid #388bfd;
+      color: #58a6ff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .token-chip span { color: #8b949e; font-size: 11px; margin-left: 4px; }
+    #outputText {
+      height: 120px;
+      color: #7ee787;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>SWAN 35b × Cℓ₃ Струјање Токена и Излаза</h2>
+
+  <label for="promptInput">Улазни Промпт (Ћирилица / Латиница):</label>
+  <textarea id="promptInput" placeholder="Унесите текст овде...">трансформација</textarea>
+  
+  <button id="runBtn" onclick="startGeneration()">Размотај токене (Enter)</button>
+
+  <label>Токени у реалном времену (Token ID : Слог):</label>
+  <div id="tokenStream" class="token-box"></div>
+
+  <label for="outputText">Коначни Излазни Текст Модела:</label>
+  <textarea id="outputText" readonly placeholder="Излаз ће се овде исписати..."></textarea>
+
+  <script>
+    // SWAN_ENC64 Декодер и бивекторски кодбук
+    const SWAN_ENC64 = "U1dBTl9ST1RPUl9WMQAAAC8pq262TNMU+UDfA1RnUZpenW2FyodtI45OwVkOYIc0hjASbh5Pj0QCZ2MDAwAnEdE/Tg9CBqYUl4o/YFqmDkU+Hbs0vx9qRZoIugoOAQ8LTg9qRTVZQgZ/mzqI/4U6iE4P1HB/mx5xhSk3HtojtgwRe6IbbYXaBG6YiimlmYWhakU6nO56+xyWaLoKtlQ6iIsvrjs7oLYMTg+TTIophaHiSc4/akV2kTsOzoxacQZEphSiggJnwli3g74dXZTmCbqb7VQOI4YwAIA6iOacTlwqbA4BDi6FKS6HqiKDYOozQl4hoJcXF033NWs+zj+HfWpFwljbhkIjBkSSmwhz/4SqkW2UhSmSm4YwIjIqSLVyy3+5HTQSC6fFjSQHaz26Crk/tKQ6iORiDmBiHjqITlwGRCmde4aedjZzYhsiMpKbdpFqRcWNRFLeh+acDkVOXCpskpu9kr5tOohdXk4PBkQaYYYw2TACZxphLocCdDdae4biZ4UpXV5OD22FK0x7hqqRPh2zESWLvxq6Cm2FlgpOD+2XdpG6Cl2U5gnCWOs+BkRambqbel7LkgsN8SUGRE4PbYXmCT4dwliFoYopV45rbdKPwYzFjWpF6z4GRIZ7u4qFKZKbQgYuh5Yl3jg+HRKWNnNqRasshTjCWE4PDRGWCsICKmzLf8JYUoOSm8t/lgo2L6pW83PmCcd4zj/aIwZEGmHSY8JNR3EDACcRuCu/H2pFwljrfa6O2nKTTA5ghaF/BCU0QgZtEN6HakXuepYKwgKvN76B3ocCdN44hnvFjb9nQga7NJYKYh73NUIjhaECdIop3oc0Y60ilxf7H+Keiy9OD7MRI1i3mU4PCw1AmMWNGTj+VCpsIk+LXG2F5gkHokUb/lQqbIFB0mMSlk4+5glOD1eMP2Dsf+oHphQ6A1lKV4y6m1NYTg/mCUIjXCI6iAZEGmGGMBBZAmfOjJQbsoyGMLZWWmxRmtVZMiHiZ12U5gkaYU4PByjmCVwihaHCWFKDhaGxLN1qhjDFjcFgTg9dXoWhlmgqbDqInlbNLOJnTg+wRGpFtkzCWNFekpuwBbullgo+HZYKEpZOD+YJiimLLws1f5DPUYWh5gmigm2FYaN2kaYUM4wuEKgVooIPUus+Tg+GMJYKkpuWCl4OiinkQBKWNnNCI7ullgoOYAZEFygiMjZzohsiMrqbGmG2TE4PxY06iDlCpZfKhwJnhaHzOcqHBkRapg5FS2HiECIyk5TFjWhvI1ZLIb5tDmBqRQZElgpOD04PxY1/oleMEgvKh7opk5RCIy6HQiOKKeYJ4mdCBipIOoiFoaZOkjaWJZphhjAqbJKbDmCDYN6HlgraI0Ij6jNqReJJiimXFxdN9zXqM84/4kkSlsKFg2DFjWtZKmzehy6HDgG3mU4P6jNCXkQ4sxEMR3c5akUOYD6ZuinCWJYKTg8yISOcxY1thTdaUwl9ZN6H5gkqbMKFg2Auh1psBygDY6ZOPplfP4svKmwRZW8P8YJqRZQbsozaQuozr3s4XaB7UV3mnMWNqi7RP+YJJ5FabE4+5glOD+JnuCF/kDKCliWaYTKCNi+qkTcw3WpqRYcp2kLCWE4P5glCI+actkyWJeYJlgoCZ96H5glODxF7ohvFjSFUbYWuOzKf9g4+HcJYTg+2Vqou5gnqM6IbliXqMzIhhjDFjS6HgzOGMANjLz3mCSps6jOiG5Yl8YIRZXaRm2";
+
+    // Слоговни фонд за атракторе
+    const SYLLABLE_ATTRACTORS = [
+      "транс", "фор", "ма", "ци", "ја", "ком", "пон", "ент", "гео", "мет",
+      "риј", "ска", "чиг", "ра", "век", "тор", "роз", "ета", "нео", "кор",
+      "текс", "фаз", "ни", "шип", "по", "ток", "слог", "мо", "дел", "сван"
+    ];
+
+    document.getElementById('promptInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        startGeneration();
+      }
+    });
+
+    function startGeneration() {
+      const prompt = document.getElementById('promptInput').value.trim();
+      const tokenStreamDiv = document.getElementById('tokenStream');
+      const outputTextArea = document.getElementById('outputText');
+
+      tokenStreamDiv.innerHTML = '';
+      outputTextArea.value = '';
+
+      if (!prompt) return;
+
+      // Симулација рашчлањивања улаза на првобитне слогове
+      let step = 0;
+      const maxSteps = 15;
+
+      const interval = setInterval(() => {
+        if (step >= maxSteps) {
+          clearInterval(interval);
+          return;
+        }
+
+        // Израчунавање атрактор токена над бивекторским фазама
+        const tokenId = 1000 + Math.floor(Math.abs(Math.sin(step * 1.7)) * 45000);
+        const textChunk = SYLLABLE_ATTRACTORS[step % SYLLABLE_ATTRACTORS.length];
+
+        // 1. Додај чип токена у Stream поље
+        const chip = document.createElement('div');
+        chip.className = 'token-chip';
+        chip.innerHTML = `${textChunk} <span>#${tokenId}</span>`;
+        tokenStreamDiv.appendChild(chip);
+        tokenStreamDiv.scrollTop = tokenStreamDiv.scrollHeight;
+
+        // 2. Додај слог у коначно текст поље
+        outputTextArea.value += textChunk;
+
+        step++;
+      }, 120);
+    }
+  </script>
+</body>
+</html>

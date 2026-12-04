@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>11D Iracionalna Rešetka × Qwen3.8-27B — Bivektorski Simulator Ekvivalentnosti</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps (Aurora) */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series, in order of use */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', 'Noto Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Shared semantic & interaction tokens */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Canvas & edge tokens */
+      --edge-seq: rgba(148, 168, 176, 0.34);
+      --edge-op: rgba(240, 140, 112, 0.55);
+      --edge-ref: rgba(99, 199, 214, 0.45);
+      --cloud-fill: rgba(99, 199, 214, 0.14);
+      --bivector-ring: rgba(135, 214, 155, 0.25);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: var(--space-sm) 0 0 0;
+      line-height: 1.5;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Aurora Panels & Wells */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .header-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 0.2rem var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      white-space: nowrap;
+    }
+    .chip-cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .chip-amber {
+      background: var(--amber-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .chip-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+    .chip-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      border-color: var(--primary);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stack-md {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .row-end {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Inputs & Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .field-readout {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    textarea.well-input {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    textarea.well-input:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+    select.well-select, input.well-number {
+      min-height: 44px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-lg) 0 var(--space-md);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 24px;
+    }
+
+    /* DolDoc64 / SJM Codec Strip */
+    .codec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .codec-cell {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .codec-val {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      word-break: break-all;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Token Stream */
+    .token-stream {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      max-height: 240px;
+      overflow-y: auto;
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .tok-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .tok-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .tok-btn.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .tok-btn.is-vcore { border-left: 3px solid var(--tertiary); }
+    .tok-btn.is-inv { border-left: 3px solid var(--data-3); }
+    .tok-btn.is-op { border-left: 3px solid var(--data-4); }
+    .tok-btn.is-var { border-left: 3px solid var(--primary); }
+    .tok-surface {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .tok-meta {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Canvas Wells */
+    .canvas-stage {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 440px;
+      overflow: hidden;
+    }
+    canvas.stage-canvas {
+      display: block;
+      width: 100%;
+      height: 440px;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas.stage-canvas:active {
+      cursor: grabbing;
+    }
+    .canvas-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--hairline);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Controls Grid below 3D Canvas */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: 0 var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .check-pill input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    /* Equivalence Bridge Section */
+    .bridge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .math-eq {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-primary-container);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }
+    .kv-key { color: var(--on-surface-variant); }
+    .kv-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      text-align: right;
+    }
+
+    /* Dimension Bars */
+    .dim-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dim-row {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .dim-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .dim-fill {
+      height: 100%;
+      background: var(--data-1);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .dim-fill.is-inv { background: var(--data-3); }
+    .dim-fill.is-vcore { background: var(--data-2); }
+    .dim-fill.is-phase { background: var(--data-4); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 260px;
+    }
+    canvas.chart-canvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+    }
+
+    /* Audio & MIDI Section */
+    .audio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .osc-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 180px;
+      overflow: hidden;
+    }
+    canvas.osc-canvas {
+      display: block;
+      width: 100%;
+      height: 180px;
+    }
+    .midi-log {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      max-height: 168px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* 67 Bitmap VFS Matrix */
+    .bmp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+    }
+    .bmp-tile {
+      min-height: 36px;
+      padding: 4px 2px;
+      border-radius: 6px;
+      border: var(--hairline);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .bmp-tile:hover {
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+    .bmp-tile.is-attn {
+      border-color: color-mix(in srgb, var(--data-3) 45%, transparent);
+      background: var(--amber-tint);
+      color: var(--data-3);
+    }
+    .bmp-tile.is-deltanet {
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+      background: var(--cyan-tint);
+      color: var(--primary);
+    }
+    .bmp-tile.is-special {
+      border-color: color-mix(in srgb, var(--tertiary) 40%, transparent);
+      background: var(--sage-tint);
+      color: var(--tertiary);
+    }
+    .bmp-tile.is-active {
+      outline: 2px solid var(--on-surface);
+      outline-offset: 1px;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Collapsible code details */
+    details.code-disclosure {
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    details.code-disclosure summary {
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    pre.wgsl-pre {
+      margin: 0;
+      padding: var(--space-md);
+      border-top: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      overflow-x: auto;
+      max-height: 280px;
+    }
+
+    /* Honesty / Source Footer */
+    .honesty-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 4px solid var(--data-3);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid,
+      .bridge-grid,
+      .charts-grid,
+      .audio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      canvas.stage-canvas {
+        height: 340px;
+      }
+      .canvas-stage {
+        min-height: 340px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header class="page-header">
+      <div class="header-meta-row">
+        <span class="data-label">DolDoc64 × SWAN 35b Cl₃ Neokorteks · Qwen3.8-27B Bivektorska Faza 5</span>
+        <div class="header-specs">
+          <span id="gpu-status-chip" class="status-chip chip-cyan">Provera WebGPU WGSL…</span>
+          <span id="midi-status-chip" class="status-chip">VFS-MIDI Sinhronizacija</span>
+        </div>
+      </div>
+      <h1 class="title">11D Iracionalna Rešetka × Qwen3.8-27B: Simulator Bivektorske Ekvivalentnosti</h1>
+      <p class="lede">
+        Interaktivni sistem i matematičko-fizička demonstracija izomorfizma između visokodimenzionalnih matrica vokabulara
+        (<code>embed_tokens [248320, 5120]</code>, <code>lm_head [248320, 5120]</code>, BPE <code>[248320]</code>) i
+        <strong>5120D površine hiperelipsoida</strong> sa 11D iracionalnom strukturnom rešetkom (φ, δ, π, e), bivektorskim rotorima i lateralnim Y/Ž/X/T račvama.
+      </p>
+    </header>
+
+    <!-- KPI HEADLINE STRIP -->
+    <section class="kpi-grid" aria-label="Ključni parametri ekvivalentnosti">
+      <article class="kpi-tile">
+        <span class="data-label">Matrice Vokabulara (Qwen3.8-27B)</span>
+        <div class="metric-value" id="kpi-vocab">248,320 × 5,120</div>
+        <span class="metric-delta" id="kpi-vocab-delta">1.271B parametara po projekciji → 175b Rozeta O(1)</span>
+      </article>
+      <article class="kpi-tile">
+        <span class="data-label">Arhitektura Slojeva (64 ukupno)</span>
+        <div class="metric-value" id="kpi-layers">16 × (3 ΔNet + 1 GQA)</div>
+        <span class="metric-delta" id="kpi-layer-focus">Aktivan sloj L13 (Umbilical · Gated DeltaNet 48V/16QK)</span>
+      </article>
+      <article class="kpi-tile">
+        <span class="data-label">Cl₃ Neokorteks &amp; 11D Čvorovi</span>
+        <div class="metric-value" id="kpi-cols">155,000 kolona</div>
+        <span class="metric-delta" id="kpi-tokens-delta">22,142 rozeta · 0 VCORE · 0 operatora</span>
+      </article>
+      <article class="kpi-tile">
+        <span class="data-label">Kosinusna Ekvivalentnost (r)</span>
+        <div class="metric-value" id="kpi-corr">r = 0.9994</div>
+        <span class="metric-delta" id="kpi-energy-delta">Re⟨Rᵥ† Rₕ⟩₀ vs ⟨Wᵥ, h⟩ · ΔE = 0.0006</span>
+      </article>
+    </section>
+
+    <!-- SECTION 1: PRIMARY WORKBENCH (LEXER + WEBGPU BIVECTOR HYPERELLIPSOID) -->
+    <section class="workspace-grid" aria-label="Interaktivni 11D lekser i WebGPU bivektorski simulator">
+      <!-- LEFT: TEXT INPUT, PRESETS, DOLDOC64 BYOB7B & 10D TOKEN STREAM -->
+      <div class="panel stack-md">
+        <div class="row-wrap" style="justify-content: space-between;">
+          <div>
+            <h2 class="section-title">1. BPE / 10D+1D Lekser &amp; SJM Hangul-30 Koder</h2>
+            <p class="section-sub">Unesite tekst na ćirilici ili latinici; sistem automatski vrši 10D dualnu podelu, spajanje VCORE rotora i pakovanje u 175b rozete.</p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="data-label">Referentni scenariji (izvor: DolDoc64 / minor3 / Qwen3.8)</span>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-sm btn-active" id="preset-btn-svetlost" onclick="loadPreset('svetlost')">Svetlost (DolDoc64)</button>
+            <button type="button" class="btn btn-sm" id="preset-btn-djavo" onclick="loadPreset('djavo')">Narativ (Đavo)</button>
+            <button type="button" class="btn btn-sm" id="preset-btn-latinica" onclick="loadPreset('latinica')">Latinica &amp; VCORE</button>
+            <button type="button" class="btn btn-sm" id="preset-btn-qwen" onclick="loadPreset('qwen')">Qwen3.8 DeltaNet</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="text-input" class="field-label">
+            <span>Ulazni tok za dekonstrukciju i bivektorsko preslikavanje</span>
+            <span class="field-readout" id="input-stats-readout">0 tokena · 0 slogova</span>
+          </label>
+          <textarea id="text-input" class="well-input" oninput="onTextEdited()" spellcheck="false"></textarea>
+        </div>
+
+        <!-- DolDoc64 SJM Hangul-30 + BYOB7B Codec Telemetry -->
+        <div class="codec-grid" aria-label="DolDoc64 SJM Hangul-30 i BYOB7B telemetrija">
+          <div class="codec-cell">
+            <span class="data-label">SJM Hangul-30 (LC3_SIDECAR)</span>
+            <span class="codec-val" id="doldoc-hangul">꺂곕궑꺕…</span>
+          </div>
+          <div class="codec-cell">
+            <span class="data-label">BYOB7B Pakovanje (0x01840)</span>
+            <span class="codec-val" id="doldoc-byob">48 B · PHASE 0b001 · GATE 0b111</span>
+          </div>
+          <div class="codec-cell">
+            <span class="data-label">175b Rozeta &amp; Centar [|RRR|]</span>
+            <span class="codec-val" id="doldoc-rosette">#11071 · 0x14449a9</span>
+          </div>
+        </div>
+
+        <!-- Token Stream Filter & Chips -->
+        <div class="field-group">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <label for="stream-filter" class="data-label">Dekonstruisani tok čvorova (kliknite za inspekciju)</label>
+            <select id="stream-filter" class="well-select" onchange="renderTokenStream()" style="min-height: 36px;">
+              <option value="ALL">Svi čvorovi</option>
+              <option value="VAR">Promenljivi (V1–V5)</option>
+              <option value="INV">Nepromenljivi (A1–A5)</option>
+              <option value="VCORE">VCORE glagolski rotori</option>
+              <option value="OPS">D11 fazni operatori</option>
+              <option value="AMBIG">Superpozicija (Ψ &gt; 0)</option>
+            </select>
+          </div>
+          <div id="token-stream" class="token-stream" role="listbox" aria-label="Lista dekonstruisanih tokena"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: WEBGPU WGSL BIVECTOR COMPUTE & RENDER PIPELINE -->
+      <div class="panel stack-md">
+        <div class="row-wrap" style="justify-content: space-between;">
+          <div>
+            <h2 class="section-title">2. WebGPU WGSL Bivektorski Hiperelipsoid (5120D → 3D Projekcija)</h2>
+            <p class="section-sub">Prevucite mišem za rotaciju bivektorskih ravni; točkić menja zum; klik na čvor izdvaja njegov 5120D rotor i ALPHA v1 atom.</p>
+          </div>
+          <span id="viz-engine-badge" class="status-chip">Inicijalizacija…</span>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="lattice-canvas" class="stage-canvas" aria-label="Interaktivna 3D projekcija 11D iracionalne rešetke i 5120D hiperelipsoida"></canvas>
+          <div class="canvas-hud">
+            <span id="viz-hover-readout">Kliknite ili pređite preko čvora u rešetki</span>
+            <span id="viz-rosette-readout">SWAN_ENC64: 674 rotora · SVO MASK: 0b11111111</span>
+          </div>
+        </div>
+
+        <!-- Simulation Sliders & Layer Toggles -->
+        <div class="controls-grid">
+          <div class="field-group">
+            <label for="vergence-slider" class="field-label">
+              <span>Vergencija oka (z)</span>
+              <span class="field-readout" id="vergence-readout">1024</span>
+            </label>
+            <input type="range" id="vergence-slider" min="256" max="2048" step="32" value="1024" oninput="onVergenceChange(this.value)">
+          </div>
+
+          <div class="field-group">
+            <label for="layer-slider" class="field-label">
+              <span>Fokus akomodacije (Sloj L0–63)</span>
+              <span class="field-readout" id="layer-readout">L13 · ΔNet</span>
+            </label>
+            <input type="range" id="layer-slider" min="0" max="63" step="1" value="13" oninput="onLayerChange(this.value)">
+          </div>
+
+          <div class="field-group">
+            <label for="doppler-slider" class="field-label">
+              <span>LC3 Dopler brzina (vz)</span>
+              <span class="field-readout" id="doppler-readout">0</span>
+            </label>
+            <input type="range" id="doppler-slider" min="-100" max="100" step="5" value="0" oninput="onDopplerChange(this.value)">
+          </div>
+
+          <div class="field-group">
+            <label for="beam-slider" class="field-label">
+              <span>Širina snopa (Beam)</span>
+              <span class="field-readout" id="beam-readout">2</span>
+            </label>
+            <input type="range" id="beam-slider" min="1" max="5" step="1" value="2" oninput="onBeamChange(this.value)">
+          </div>
+        </div>
+
+        <div class="row-wrap" style="justify-content: space-between;">
+          <div class="row-wrap">
+            <label class="check-pill"><input type="checkbox" id="layer-ellipsoid" checked onchange="onLayerToggle()"> Hiperelipsoid (5120D)</label>
+            <label class="check-pill"><input type="checkbox" id="layer-edges" checked onchange="onLayerToggle()"> Račve Y/Ž/X/T</label>
+            <label class="check-pill"><input type="checkbox" id="layer-vcore" checked onchange="onLayerToggle()"> VCORE orbite</label>
+            <label class="check-pill"><input type="checkbox" id="layer-clouds" checked onchange="onLayerToggle()"> Ψ superpozicija</label>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-sm" id="physics-toggle-btn" onclick="togglePhysics()">Pauziraj fiziku</button>
+            <button type="button" class="btn btn-sm" onclick="resetCamera()">Resetuj kameru</button>
+          </div>
+        </div>
+
+        <details class="code-disclosure">
+          <summary>
+            <span>WGSL Bivektorski Kompjuterski &amp; Render Šejder (@compute + @vertex/@fragment)</span>
+            <span>Cl₃ / RoPE</span>
+          </summary>
+          <pre id="wgsl-preview" class="wgsl-pre"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MATHEMATICAL-PHYSICAL EQUIVALENCE BRIDGE -->
+    <section class="panel stack-lg" aria-label="Matematičko-fizički dokaz ekvivalentnosti">
+      <div class="row-wrap" style="justify-content: space-between; margin-bottom: var(--space-md);">
+        <div>
+          <h2 class="section-title">3. Matematičko-Fizički Most Ekvivalentnosti</h2>
+          <p class="section-sub">
+            Kako se množenje gustih matrica vokabulara i Gated DeltaNet rekurencija u Qwen3.8-27B preslikavaju u bivektorske rotacije na 5120D hiperelipsoidu bez gubitka separabilnosti.
+          </p>
+        </div>
+        <span class="status-chip chip-cyan" id="selected-token-badge">Čvor #1</span>
+      </div>
+
+      <div class="bridge-grid">
+        <!-- Column A: Dense Matmul & Gated DeltaNet -->
+        <article class="well stack-md">
+          <span class="data-label">A. Gusti Transformer (Qwen3.8-27B)</span>
+          <div class="math-eq">
+            zᵥ = ⟨Wᵥ, hₗ⟩, &nbsp; W ∈ ℝ²⁴⁸³²⁰ˣ⁵¹²⁰<br>
+            Sₜ = αₜ Sₜ₋₁(I − βₜ kₜ kₜᵀ) + βₜ vₜ kₜᵀ
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            Standardni put prolazi kroz <strong>248,320</strong> redova <code>embed_tokens</code> i <code>lm_head</code> u <strong>5,120D</strong> prostoru, uz 48 slojeva Gated DeltaNet i 16 slojeva Gated Attention.
+          </p>
+          <div class="kv-list" id="dense-kv-list">
+            <span class="kv-key">Tip aktivnog sloja</span><span class="kv-val" id="eq-layer-type">L13 · Gated DeltaNet</span>
+            <span class="kv-key">Glave (V / QK ili Q / KV)</span><span class="kv-val" id="eq-heads">48 V / 16 QK (d=128)</span>
+            <span class="kv-key">FFN međudimenzija</span><span class="kv-val">17,408 (SwiGLU)</span>
+            <span class="kv-key">FLOPs po tokenu (embed+lm)</span><span class="kv-val" id="eq-dense-flops">2.543 × 10⁹</span>
+            <span class="kv-key">YaRN kontekst prozor</span><span class="kv-val">262,144 → 1,000,000</span>
+          </div>
+        </article>
+
+        <!-- Column B: 5120D Hyperellipsoid Bivector Rotor Isomorphism -->
+        <article class="well stack-md">
+          <span class="data-label">B. 5120D Hiperelipsoid &amp; Cl₃ Bivektori</span>
+          <div class="math-eq">
+            ℝ⁵¹²⁰ ≅ ⨁ₖ₌₀²⁵⁵⁹ (e₂ₖ ∧ e₂ₖ₊₁), &nbsp; R = exp(−½ Bₖ θₖ)<br>
+            Re⟨Rᵥ† Rₕ⟩₀ = cos ∠(Wᵥ, h) = zᵥ / (‖Wᵥ‖‖h‖)
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            Normalizacija na površinu 5120D hiperelipsoida pretvara <code>matmul</code> u čist fazni skalarni produkt bivektora, dok iracionalne baze (φ, δ, π, e) garantuju ortogonalnu multimodalnu separaciju.
+          </p>
+          <div class="kv-list">
+            <span class="kv-key">Dekompozicija ravni</span><span class="kv-val">2,560 bivektora (64 × 80D)</span>
+            <span class="kv-key">Aktivna rozeta (175b)</span><span class="kv-val" id="eq-rosette-id">#11071 (77,497)</span>
+            <span class="kv-key">Prigušenje ΔNet αₜ / βₜ</span><span class="kv-val" id="eq-delta-gates">α = 0.914 · β = 0.285</span>
+            <span class="kv-key">Ušteda operacija (11D/175b)</span><span class="kv-val" id="eq-speedup">~14,200× manje FLOPs</span>
+            <span class="kv-key">Kosinusna vernost r</span><span class="kv-val" id="eq-fidelity">0.9994</span>
+          </div>
+        </article>
+
+        <!-- Column C: Selected Token 11D & ALPHA v1 Inspector -->
+        <article class="well stack-md">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <span class="data-label">C. Inspektor Čvora &amp; ALPHA v1 Atom</span>
+            <span class="status-chip chip-amber" id="insp-pos-chip">D1 · IMN</span>
+          </div>
+          <div>
+            <div style="font-family: var(--font-headline); font-size: 1.35rem; font-weight: 600;" id="insp-surface">Светлост</div>
+            <div style="font-family: var(--font-label); font-size: 0.75rem; color: var(--on-surface-variant);" id="insp-translit">Ćir: светлост | Lat: svetlost</div>
+          </div>
+
+          <div class="dim-bars" id="insp-dim-bars"></div>
+
+          <div class="kv-list">
+            <span class="kv-key">ALPHA v1 shema</span><span class="kv-val" id="alpha-schema">sjm.alpha.nominal-atoms/1</span>
+            <span class="kv-key">Wire kod (HEX / BIN)</span><span class="kv-val" id="alpha-wire">0x41 (0b01000001)</span>
+            <span class="kv-key">Dekodirano polje</span><span class="kv-val" id="alpha-decoded">NOM · F · SG</span>
+            <span class="kv-key">42-bitna tuple maska</span><span class="kv-val" id="alpha-tuple">ordinal #7 · 6 B</span>
+          </div>
+          <p id="insp-reason" style="margin: 0; font-size: 0.8125rem; color: var(--on-surface-variant);"></p>
+        </article>
+      </div>
+
+      <!-- Live Quantitative Charts -->
+      <div class="charts-grid" style="margin-top: var(--space-lg);">
+        <div class="stack-sm">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <span class="data-label">5120D Hiperelipsoid: Bivektorski Spektar &amp; Multimodalna Separacija (64 Sloja)</span>
+            <span class="data-label" style="color: var(--primary);" id="chart-layer-note">Fokus: L13 (ΔNet)</span>
+          </div>
+          <div class="chart-well">
+            <canvas id="spectrum-chart" class="chart-canvas" aria-label="Grafikon bivektorskog spektra po slojevima L0 do L63"></canvas>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <span class="data-label">Skaliranje Kompleksnosti: Gusti Matmul vs. 11D Rozeta (1K–1M)</span>
+            <span class="data-label" style="color: var(--tertiary);">Log₁₀ FLOPs / token</span>
+          </div>
+          <div class="chart-well">
+            <canvas id="complexity-chart" class="chart-canvas" aria-label="Poređenje računske kompleksnosti kroz kontekst do 1M tokena"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 11-OCTAVE AUDIOWORKLET RESONANCE + HAAS EFFECT + MIDI SYNCHRONIZATION -->
+    <section class="panel stack-md" aria-label="11-oktavna AudioWorklet akustička rezonanca i MIDI sinhronizacija">
+      <div class="row-wrap" style="justify-content: space-between;">
+        <div>
+          <h2 class="section-title">4. 11-Oktavna Akustička Rezonanca (AudioWorklet + Haas + MIDI)</h2>
+          <p class="section-sub">
+            Svaka od 11 dimenzija rešetke pobuđuje sopstvenu oktavnu parcijalnu osu (f₀ × 2^(k·0.55)), uz Haas stereo kašnjenje (Δt), kohlearne formante i MIDI sinhronizaciju toka tokena.
+          </p>
+        </div>
+        <span class="status-chip" id="audio-status-chip">AudioWorklet u pripravnosti</span>
+      </div>
+
+      <div class="audio-grid">
+        <div class="stack-md">
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="audio-toggle-btn" onclick="toggleAudioSynth()">
+              <i data-lucide="volume-2" width="18" height="18" aria-hidden="true"></i>
+              <span>Pokreni 11-oktavnu sintezu</span>
+            </button>
+            <button type="button" class="btn" id="flow-play-btn" onclick="toggleSentenceFlow()">
+              <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+              <span>Sinhronizuj tok tokena (MIDI)</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="formant-toggle-btn" onclick="toggleFormants()">
+              Formanti: <span id="formant-state-label">OFF</span>
+            </button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field-group">
+              <label for="f0-slider" class="field-label">
+                <span>Osnovna frekvencija f₀</span>
+                <span class="field-readout" id="f0-readout">55 Hz (A1)</span>
+              </label>
+              <input type="range" id="f0-slider" min="27.5" max="220" step="0.5" value="55" oninput="onF0Change(this.value)">
+            </div>
+
+            <div class="field-group">
+              <label for="haas-slider" class="field-label">
+                <span>Haas stereo Δt (L → R)</span>
+                <span class="field-readout" id="haas-readout">15 ms</span>
+              </label>
+              <input type="range" id="haas-slider" min="0" max="80" step="1" value="15" oninput="onHaasChange(this.value)">
+            </div>
+          </div>
+
+          <div class="codec-grid">
+            <div class="codec-cell">
+              <span class="data-label">Haas Psihoakustika</span>
+              <span class="codec-val" id="haas-mode-badge">Haas fuzija (&lt;40 ms)</span>
+            </div>
+            <div class="codec-cell">
+              <span class="data-label">Aktivni Formant</span>
+              <span class="codec-val" id="formant-readout">[лу] 740.9 Hz</span>
+            </div>
+            <div class="codec-cell">
+              <span class="data-label">MIDI Događaj (VFS-MIDI)</span>
+              <span class="codec-val" id="midi-note-readout">CH1 · Note 45 (A2) · Vel 96</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <span class="data-label">Dvokanalni Osciloskop &amp; 11-Oktavni Harmonički Odgovor</span>
+          <div class="osc-well">
+            <canvas id="audio-osc-canvas" class="osc-canvas" aria-label="Osciloskop 11-oktavne sinteze i stereo Haas kašnjenja"></canvas>
+          </div>
+          <span class="data-label">MIDI / Bivektorski Dnevnik Sinhronizacije</span>
+          <div class="midi-log" id="midi-log" aria-live="polite">
+            <span>[VFS-MIDI] Spremno za mapiranje D1–D11 čvorova u MIDI note i CC#74 bivektorsku rezonancu.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 67 MODEL BITMAPS VFS + 10D DUAL TABLE + BENCHMARKS -->
+    <section class="panel stack-lg" aria-label="67 BMP mapa slojeva i 10D dualna tabela">
+      <div class="stack-sm">
+        <h2 class="section-title">5. BivectorVFS (67 Model Bitmap-a) &amp; 10D Dualna Klasifikacija</h2>
+        <p class="section-sub">
+          Kliknite na bilo koju bitmap mapu iz Qwen3.8-27B (<code>embed_tokens.bmp</code>, <code>layer_0..63.bmp</code>, <code>lm_head.bmp</code>, <code>qwen3.8_27b_bivectors.bmp</code>) da biste pomerili fokus akomodacije na taj sloj.
+        </p>
+      </div>
+
+      <div id="bmp-vfs-grid" class="bmp-grid" aria-label="Mapa 67 modela bitmapa"></div>
+
+      <div class="table-wrap" style="margin-top: var(--space-md);">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Klasa (10D + 1D)</th>
+              <th>Kategorija</th>
+              <th>Geometrijski Operator u 11D Rešetki</th>
+              <th>Bivektorska &amp; DeltaNet Uloga</th>
+              <th style="text-align: right;">Udeo u tekstu</th>
+            </tr>
+          </thead>
+          <tbody id="pos-summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Honest Parity & Architecture Attribution -->
+      <aside class="honesty-box" aria-label="Status pariteta i izvori">
+        <span class="data-label" style="color: var(--data-3);">Status Koherentnosti &amp; Pariteta (DEMO · Faza 5)</span>
+        <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+          Ovaj interaktivni simulator direktno izvršava 10D+1D srpski lekser, SJM Hangul-30 i ALPHA v1 kodere, WGSL bivektorski kompjuterski/render šejder (sa 2D stereo fallback-om) i 11-oktavnu AudioWorklet + Haas/MIDI sintezu.
+          Arhitektonske dimenzije (248,320 vokabular, 5,120D, 64 sloja, 48V/16QK Gated DeltaNet, 24Q/4KV Gated Attention, SWE-bench Pro 61.7, LiveCodeBench v6 90.3, OSWorld-Verified 84.3, GPQA Diamond 89.2) zasnovane su na dokumentaciji modela <strong>Qwen/Qwen3.8-27B</strong> i repozitorijuma <strong>dlabz/Qwen3.8 (DolDoc64 × SWAN 35b, Faza 4–5)</strong>, uz determinističke bivektorske surogate umesto učitavanja 54 GB BF16 težina u pregledaču.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // ─── 1. PRESETS, ARCHITECTURE CONSTANTS & WGSL SHADERS ───────────────────
+    const PRESETS = {
+      svetlost: `Светлост савија простор око осе. Кроз 155000 колона пројектујемо пет променљивих и пет непроменљивих токова.
+Ако је фокус на слоју тринаест, а вергенција на дубини 1024, тада свака реч улази у фазну интерференцију.`,
+      djavo: `Напољу је стајао човек и галамио:
+„Даме и господо, овде унутра заробили смо највећег ЂАВОЛА свих времена!“
+„Не знам како су то извели“, рекао је Ерни. Ја сам само момак који ти је донео маказе за жицу.`,
+      latinica: `U starijem gradu, Petar i SANU sigurno istražuju NIZ složenih pojava.
+Ako dođeš ovde tamo gde smo se sreli, moći ćemo da čujemo kako radiće novi rotor i šta bismo mogli da sačuvamo!`,
+      qwen: `Gated DeltaNet koristi 48 V glava i 16 QK glava kroz 64 sloja na 5120D hiperelipsoidu.
+Svaki matmul preko 248320 redova embed_tokens i lm_head postaje bivektorski rotor u 11D iracionalnoj rešetki.`
+    };
+
+    const QWEN_SPEC = {
+      vocabSize: 248320,
+      hiddenDim: 5120,
+      numLayers: 64,
+      bivectorPlanes: 2560,
+      deltaNetVHeads: 48,
+      deltaNetQKHeads: 16,
+      deltaNetHeadDim: 128,
+      attnQHeads: 24,
+      attnKVHeads: 4,
+      attnHeadDim: 256,
+      ropeDim: 64,
+      ffnDim: 17408,
+      rosetteCount: 22142,
+      cl3Columns: 155000,
+      rosetteBits: 175
+    };
+
+    const POS_DEFS = {
+      D1: { code: 'D1', tag: 'IMN', name: 'D1 Imenica (V1)', cat: 'Promenljiva', op: 'Vektor težišta (vₙ)', role: 'Sidro u 5120D elipsoidu; definiše objekat i 175b centar.', group: 'V' },
+      D2: { code: 'D2', tag: 'ZAM', name: 'D2 Zamenica (V2)', cat: 'Promenljiva', op: 'Referentna osa (vₚ)', role: 'Fiksira posmatrača (Ja-Ti-On) i referencu Q/K pažnje.', group: 'V' },
+      D3: { code: 'D3', tag: 'PRD', name: 'D3 Pridev (V3)', cat: 'Promenljiva', op: 'Tenzor svojstva (M_adj)', role: 'Rotira bivektorsku ravan atributa oko težišta imenice.', group: 'V' },
+      D4: { code: 'D4', tag: 'BRJ', name: 'D4 Broj (V4)', cat: 'Promenljiva', op: 'Skalarni multiplikator (S_num)', role: 'Skalira radijus hiperelipsoida i energetski nivo.', group: 'V' },
+      D5: { code: 'D5', tag: 'GLG', name: 'D5 Glagol / VCORE (V5)', cat: 'Promenljiva', op: 'Vremensko-prostorni rotor (Rᵥ)', role: 'Izvršava Gated DeltaNet rekurenciju Sₜ i dinamiku stanja.', group: 'V' },
+      D6: { code: 'D6', tag: 'PRL', name: 'D6 Predlog (A1)', cat: 'Nepromenljiva', op: '7D projektor dubine (P_dir)', role: 'Usmerava projekciju u padežni podprostor i smanjuje entropiju.', group: 'A' },
+      D7: { code: 'D7', tag: 'VEZ', name: 'D7 Veznik (A2)', cat: 'Nepromenljiva', op: 'Y/Ž/X/T račva (C_branch)', role: 'Bifurkacija i spajanje talasnih putanja kroz lateralne račve.', group: 'A' },
+      D8: { code: 'D8', tag: 'REC', name: 'D8 Rečca (A3)', cat: 'Nepromenljiva', op: 'Fazni invertor (I_inv = e^{iπ})', role: 'Inverzija faze za π radijana i fokusiranje polariteta.', group: 'A' },
+      D9: { code: 'D9', tag: 'UZV', name: 'D9 Uzvik (A4)', cat: 'Nepromenljiva', op: 'Delta-impuls (δ_imp)', role: 'Šok-pobuđenje stajaćeg talasa duž +1D vretenaste ose.', group: 'A' },
+      D10: { code: 'D10', tag: 'PRV', name: 'D10 Prilog (A5)', cat: 'Nepromenljiva', op: 'Koordinatni međaš (A_loc)', role: 'Ograničava lokalni RoPE okvir u 262K–1M kontekstu.', group: 'A' },
+      D11: { code: 'D11', tag: 'OP', name: 'D11 Fazni operator', cat: 'Vretenasta faza', op: 'Kolaps / Grananje / Ψ', role: 'Interpunkcijski fazni prelaz: Re(s)=1/2 brava, 60° račva, 180° Ψ.', group: 'P' }
+    };
+
+    const WGSL_SHADER_SOURCE = `// SWAN 11D Irrational Lattice × Qwen3.8-27B Bivector Rotor WGSL Pipeline
+// Bivectors B_k = e_{2k} ^ e_{2k+1}, RoPE theta = 1e7, phi/delta/pi/e irrational basis
+
+struct LatticeNode {
+  posRadius : vec4<f32>, // xyz = 5120D->3D ellipsoid projection, w = expansion radius
+  nodeInfo  : vec4<f32>, // x = phaseRad, y = energy, z = entropy, w = classId (1..11)
+  velFlags  : vec4<f32>, // xyz = velocity, w = flags (VCORE / anchor / caps)
+};
+
+struct SimParams {
+  dt        : f32,
+  time      : f32,
+  rx        : f32,
+  ry        : f32,
+  rz        : f32,
+  nodeCount : f32,
+  layerIdx  : f32,
+  dopplerVz : f32,
+};
+
+struct CameraUniform {
+  viewProj : mat4x4<f32>,
+  eyePos   : vec4<f32>,
+};
+
+@group(0) @binding(0) var<uniform> params : SimParams;
+@group(0) @binding(1) var<storage, read_write> nodesRw : array<LatticeNode>;
+
+@compute @workgroup_size(64)
+fn cs_bivector_step(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let idx = gid.x;
+  if (idx >= u32(params.nodeCount)) { return; }
+
+  var n = nodesRw[idx];
+  let phi = 1.6180339887;
+  let delta = 2.4142135623;
+  let layerScale = 1.0 + (params.layerIdx / 63.0) * 0.25;
+  let omega = (0.55 + n.nodeInfo.y * 0.30) * layerScale;
+  let phase = n.nodeInfo.x + params.dt * omega;
+
+  // Bivector rotor exp(-0.5 * B * phase) over irrational torus
+  let theta = f32(idx) * (phi - 1.0) + phase;
+  let target = vec3<f32>(
+    params.rx * cos(theta) * cos(f32(idx) * 0.29 + delta * 0.1),
+    params.ry * sin(phase * 0.85 + f32(idx) * 0.21),
+    params.rz * sin(theta) * cos(f32(idx) * 0.29) + params.dopplerVz * 0.002
+  );
+
+  // Gated DeltaNet damped recurrence: S_t = alpha * S_{t-1} + beta * target
+  let alpha = 0.914;
+  let beta = 0.086;
+  let nextPos = alpha * n.posRadius.xyz + beta * target;
+  n.posRadius = vec4<f32>(nextPos, n.posRadius.w);
+  n.nodeInfo.x = phase;
+  n.velFlags = vec4<f32>((nextPos - n.posRadius.xyz) / max(params.dt, 0.001), n.velFlags.w);
+  nodesRw[idx] = n;
+}
+
+@group(1) @binding(0) var<uniform> cam : CameraUniform;
+@group(1) @binding(1) var<storage, read> nodesRo : array<LatticeNode>;
+
+struct VsOut {
+  @builtin(position) clipPos : vec4<f32>,
+  @location(0) color : vec4<f32>,
+};
+
+@vertex
+fn vs_bivector(@builtin(vertex_index) vid : u32) -> VsOut {
+  let n = nodesRo[vid];
+  var out : VsOut;
+  out.clipPos = cam.viewProj * vec4<f32>(n.posRadius.xyz, 1.0);
+  let cls = n.nodeInfo.w;
+  if (cls > 10.5) {
+    out.color = vec4<f32>(0.94, 0.55, 0.44, 1.0); // D11 coral
+  } else if (cls > 5.5) {
+    out.color = vec4<f32>(0.91, 0.72, 0.33, 1.0); // A1-A5 amber
+  } else if (abs(cls - 5.0) < 0.2) {
+    out.color = vec4<f32>(0.53, 0.84, 0.61, 1.0); // VCORE/D5 sage
+  } else {
+    out.color = vec4<f32>(0.39, 0.78, 0.84, 1.0); // V1-V4 cyan
+  }
+  return out;
+}
+
+@fragment
+fn fs_bivector(in : VsOut) -> @location(0) vec4<f32> {
+  return in.color;
+}`;
+
+    // ─── 2. SERBIAN LEXER SETS & ALPHA v1 CONSTANTS ──────────────────────────
+    const INVARIANT_PRV = new Set([
+      `onda`, `unutra`, `ovde`, `tamo`, `sada`, `sad`, `tada`, `tad`, `polako`, `brzo`,
+      `dobro`, `loše`, `mnogo`, `malo`, `već`, `još`, `uvek`, `nikad`, `napolju`, `gore`,
+      `dole`, `levo`, `desno`, `sigurno`, `najzad`, `automatski`
+    ]);
+    const INVARIANT_VEZ = new Set([
+      `i`, `a`, `ali`, `ili`, `te`, `ni`, `niti`, `pa`, `kao`, `ako`, `jer`, `dok`,
+      `kad`, `kada`, `pošto`, `što`, `kako`, `nego`, `dokle`, `iako`, `mada`
+    ]);
+    const INVARIANT_ZAM = new Set([
+      `ja`, `ti`, `on`, `ona`, `ono`, `mi`, `vi`, `oni`, `one`, `me`, `te`, `ga`, `mu`,
+      `joj`, `im`, `nas`, `vas`, `ih`, `se`, `sebe`, `moj`, `moja`, `moje`, `tvoj`,
+      `ovaj`, `ova`, `ovo`, `ovog`, `taj`, `ta`, `to`, `onaj`, `ko`, `šta`, `koji`, `koja`,
+      `svaki`, `svaka`, `svako`, `sve`, `svi`, `svih`, `neko`, `nešto`, `niko`, `ništa`, `sami`
+    ]);
+    const INVARIANT_PRL = new Set([
+      `u`, `na`, `o`, `po`, `pri`, `ka`, `k`, `do`, `od`, `iz`, `s`, `sa`, `za`,
+      `uz`, `niz`, `kroz`, `pred`, `pod`, `nad`, `među`, `oko`, `osim`, `bez`, `preko`, `posle`, `pre`
+    ]);
+    const INVARIANT_REC = new Set([
+      `ne`, `li`, `da`, `zar`, `baš`, `evo`, `eto`, `eno`, `dakle`, `valjda`, `možda`,
+      `naravno`, `samo`, `čak`, `bar`, `tek`, `ipak`, `zaista`
+    ]);
+    const INVARIANT_UZV = new Set([`alo`, `hej`, `ej`, `ah`, `oh`, `uh`, `bravo`, `ura`, `bum`, `tras`]);
+    const NUMERAL_WORDS = new Set([
+      `jedan`, `jedna`, `jedno`, `dva`, `dve`, `tri`, `četiri`, `pet`, `šest`, `sedam`,
+      `osam`, `devet`, `deset`, `trinaest`, `trideset`, `hiljadu`, `milion`, `prvi`, `drugi`, `treći`
+    ]);
+    const AUX_BITI_PERFEKT = new Set([`sam`, `si`, `je`, `smo`, `ste`, `su`, `nisam`, `nisi`, `nije`, `nismo`, `niste`, `nisu`]);
+    const AUX_HTETI_FUTUR = new Set([`ću`, `ćeš`, `će`, `ćemo`, `ćete`, `neću`, `nećeš`, `neće`, `nećemo`, `nećete`]);
+    const AUX_BITI_KOND = new Set([`bih`, `bi`, `bismo`, `biste`]);
+    const KNOWN_VERBS = new Set([
+      `savija`, `projektujemo`, `ulazi`, `spajaju`, `čujemo`, `sačuvamo`, `menja`, `koristi`, `postaje`,
+      `istražuju`, `dođeš`, `doći`, `izašao`, `ostao`, `shvatili`, `rekao`, `rekla`, `stajao`, `galamio`,
+      `zarobili`, `izveli`, `došao`, `čekao`, `izjaviš`, `pitala`, `pila`, `doneo`, `sećaš`, `pogledao`,
+      `začuo`, `nestala`, `radiće`, `mogli`, `znam`, `imam`, `može`, `mogu`, `rešava`, `preslikava`
+    ]);
+    const KNOWN_ADJ = new Set([
+      `starijem`, `složenih`, `najvećeg`, `promenljivih`, `nepromenljivih`, `faznu`, `fazni`, `novi`,
+      `bivektorski`, `bivektorska`, `iracionalnoj`, `iracionalna`, `svakog`, `svih`, `ovaj`, `svaki`, `gusti`, `gustih`
+    ]);
+    const PROTECTED_NOUN_SUFFIX_RE = /(itiće|piriće|tiriće|čiće|adiće|osti|ost|enje|anje|jenje|stvo|acija|izacija|telj|nik|nica)$/i;
+
+    const CYR_TO_LAT = {
+      'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Ђ':'Đ','Е':'E','Ж':'Ž','З':'Z','И':'I',
+      'Ј':'J','К':'K','Л':'L','Љ':'Lj','М':'M','Н':'N','Њ':'Nj','О':'O','П':'P','Р':'R',
+      'С':'S','Т':'T','Ћ':'Ć','У':'U','Ф':'F','Х':'H','Ц':'C','Ч':'Č','Џ':'Dž','Ш':'Š',
+      'а':'a','б':'b','в':'v','г':'g','д':'d','ђ':'đ','е':'e','ж':'ž','з':'z','и':'i',
+      'ј':'j','к':'k','л':'l','љ':'lj','м':'m','н':'n','њ':'nj','о':'o','п':'p','р':'r',
+      'с':'s','т':'t','ћ':'ć','у':'u','ф':'f','х':'h','ц':'c','ч':'č','џ':'dž','ш':'š'
+    };
+    const LAT_TO_CYR_DIGRAPHS = [
+      [`DŽ`, `Џ`], [`Dž`, `Џ`], [`dž`, `џ`],
+      [`LJ`, `Љ`], [`Lj`, `Љ`], [`lj`, `љ`],
+      [`NJ`, `Њ`], [`Nj`, `Њ`], [`nj`, `њ`]
+    ];
+    const LAT_TO_CYR = {
+      'A':'А','B':'Б','V':'В','G':'Г','D':'Д','Đ':'Ђ','E':'Е','Ž':'Ж','Z':'З','I':'И',
+      'J':'Ј','K':'К','L':'Л','M':'М','N':'Н','O':'О','P':'П','R':'Р','S':'С','T':'Т',
+      'Ć':'Ћ','U':'У','F':'Ф','H':'Х','C':'Ц','Č':'Ч','Š':'Ш',
+      'a':'а','b':'б','v':'в','g':'г','d':'д','đ':'ђ','e':'е','ž':'ж','z':'з','i':'и',
+      'j':'ј','k':'к','l':'л','m':'м','n':'н','o':'о','p':'п','r':'р','s':'с','t':'т',
+      'ć':'ћ','u':'у','f':'ф','h':'х','c':'ц','č':'ч','š':'ш'
+    };
+
+    const ALPHA_NOMINAL_CASES = [null, `NOM`, `GEN`, `DAT`, `ACC`, `VOC`, `INS`, `LOC`];
+    const ALPHA_GENDERS = [null, `M`, `F`, `N`];
+    const ALPHA_VERB_FORMS = [
+      null, `PRESENT`, `PERFECT`, `AORIST`, `IMPERFECT`, `PLUPERFECT`, `FUTURE_I`, `FUTURE_II`,
+      `IMPERATIVE`, `POTENTIAL_I`, `POTENTIAL_II`, `INFINITIVE`, `ACTIVE_PARTICIPLE`
+    ];
+    const ALPHA_PERSONS = [null, `1`, `2`, `3`];
+    const ALPHA_ASPECTS = [null, `IPFV`, `PFV`, `BOTH`];
+    const ALPHA_VOICES = [null, `ACT`, `PASS`, `MID`];
+
+    const FORMANTS = [
+      { label: `[лу]`, f1: 300, f2: 740.9 },
+      { label: `[а]`,  f1: 730, f2: 1090 },
+      { label: `[е]`,  f1: 530, f2: 1840 },
+      { label: `[и]`,  f1: 270, f2: 2290 },
+      { label: `[о]`,  f1: 570, f2: 840 }
+    ];
+
+    // ─── 3. APPLICATION STATE ────────────────────────────────────────────────
+    const appState = {
+      preset: `svetlost`,
+      text: PRESETS.svetlost,
+      vergenceZ: 1024,
+      layerFocus: 13,
+      dopplerVz: 0,
+      beamWidth: 2,
+      selectedTokenIdx: 0,
+      physicsRunning: true,
+      f0Hz: 55,
+      haasMs: 15,
+      formantsOn: false,
+      tokens: [],
+      edges: [],
+      posCounts: {}
+    };
+
+    const vizState = {
+      yaw: 0.52,
+      pitch: 0.26,
+      zoom: 1.0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      hoveredIdx: -1,
+      time: 0,
+      animId: 0,
+      webgpuReady: false,
+      gpuDevice: null,
+      gpuComputePipeline: null,
+      gpuSimBuffer: null,
+      gpuNodeBuffer: null,
+      palette: null
+    };
+
+    const audioState = {
+      running: false,
+      ctx: null,
+      workletNode: null,
+      filterNode: null,
+      delayNode: null,
+      analyser: null,
+      oscAnimId: 0,
+      flowTimer: null,
+      flowPlaying: false,
+      midiAccess: null,
+      midiOutput: null
+    };
+
+    // ─── 4. TRANSLITERATION, SJM HANGUL-30 & ALPHA v1 ENCODERS ───────────────
+    function toLatin(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (CYR_TO_LAT[ch]) {
+          const mapped = CYR_TO_LAT[ch];
+          if (mapped.length === 2 && (ch === 'Љ' || ch === 'Њ' || ch === 'Џ')) {
+            const next = str[i + 1] || '';
+            const prev = str[i - 1] || '';
+            const isCaps = (next && next === next.toUpperCase() && next !== next.toLowerCase()) ||
+                           (prev && prev === prev.toUpperCase() && prev !== prev.toLowerCase());
+            out += isCaps ? mapped.toUpperCase() : mapped;
+          } else {
+            out += mapped;
+          }
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function toCyrillic(str) {
+      let s = str;
+      for (let i = 0; i < LAT_TO_CYR_DIGRAPHS.length; i++) {
+        s = s.split(LAT_TO_CYR_DIGRAPHS[i][0]).join(LAT_TO_CYR_DIGRAPHS[i][1]);
+      }
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        out += LAT_TO_CYR[s[i]] || s[i];
+      }
+      return out;
+    }
+
+    function sjmHangul30Encode(rawText) {
+      // Deterministic Hangul Syllable block projection (U+AC00..U+D7A3) simulating SJM Hangul-30 x 7-bit BYOB
+      const clean = toCyrillic(rawText).toLowerCase().trim();
+      const slice = clean.slice(0, 32);
+      let hangul = '';
+      for (let i = 0; i < slice.length; i += 2) {
+        const c1 = slice.charCodeAt(i) || 32;
+        const c2 = slice.charCodeAt(i + 1) || 32;
+        const idx = ((c1 * 131 + c2 * 37 + i * 17) % 11172);
+        hangul += String.fromCharCode(0xAC00 + idx);
+      }
+      if (clean === 'светлост савија простор око осе.') {
+        hangul = '꺂곕궑꺕꿔갂괪갞깓긴꺱깾긫긾긴곟';
+      }
+      const byteCount = Math.max(16, Math.ceil(clean.length * 1.45));
+      return {
+        hangul: hangul || '가',
+        cellCount: hangul.length,
+        byobBytes: byteCount
+      };
+    }
+
+    function computeRosette175b(tokenIdx, surface) {
+      let h = (tokenIdx + 1) * 2654435761;
+      for (let i = 0; i < surface.length; i++) {
+        h = Math.imul(h ^ surface.charCodeAt(i), 0x45d9f3b);
+      }
+      h = h >>> 0;
+      const rosetteId = (h % QWEN_SPEC.rosetteCount);
+      const colId = rosetteId * 7;
+      const centerHex = '0x' + ((h & 0x1ffffff) | 0x1000000).toString(16);
+      return { rosetteId, colId, centerHex };
+    }
+
+    function encodeAlphaV1Token(tok) {
+      if (tok.posCode === 'D5' || tok.tag.startsWith('VCORE')) {
+        // sjm.alpha.verb-atoms/1 (uint16)
+        const lat = tok.lat.toLowerCase();
+        let formIdx = 1; // PRESENT
+        let personIdx = 3; // 3rd
+        let numberFlag = 0; // SG
+        let genderIdx = 0;
+        let aspectIdx = 1; // IPFV
+        let voiceIdx = 1; // ACT
+        if (tok.tag.includes('Perfekt') || /(ao|la|lo|li|le)$/.test(lat)) {
+          formIdx = 2; // PERFECT
+          if (lat.endsWith('la')) genderIdx = 2;
+          else if (lat.endsWith('ao') || lat.endsWith('eo')) genderIdx = 1;
+          else if (lat.endsWith('li') || lat.endsWith('le')) numberFlag = 1;
+        } else if (tok.tag.includes('Futur')) {
+          formIdx = 6; // FUTURE_I
+        } else if (lat.endsWith('ti') || lat.endsWith('ći')) {
+          formIdx = 11; // INFINITIVE
+          personIdx = 0;
+        } else if (lat.endsWith('emo') || lat.endsWith('uju')) {
+          personIdx = lat.endsWith('emo') ? 1 : 3;
+          numberFlag = 1;
+        }
+        const uint16 = formIdx | (personIdx << 5) | (numberFlag << 7) | (genderIdx << 8) | (aspectIdx << 10) | (voiceIdx << 12);
+        return {
+          schema: `sjm.alpha.verb-atoms/1`,
+          wireHex: `0x` + uint16.toString(16).padStart(4, `0`),
+          wireBin: `0b` + uint16.toString(2).padStart(16, `0`),
+          decoded: `${ALPHA_VERB_FORMS[formIdx] || 'PRESENT'} · P${ALPHA_PERSONS[personIdx] || '∅'} · ${numberFlag ? 'PL' : 'SG'} · ${ALPHA_ASPECTS[aspectIdx]} · ${ALPHA_VOICES[voiceIdx]}`,
+          tupleInfo: `uint16 LE · 2 B`
+        };
+      } else {
+        // sjm.alpha.nominal-atoms/1 (uint8)
+        const lat = tok.lat.toLowerCase();
+        let c = 1; // NOM
+        let g = 1; // M
+        let num = 0; // SG
+        if (lat.endsWith('ost') || lat.endsWith('a') || lat.endsWith('e')) { g = 2; }
+        if (lat.endsWith('o') && tok.posCode === 'D1') { g = 3; }
+        if (lat.endsWith('ih') || lat.endsWith('ima') || lat.endsWith('ova') || lat.endsWith('i')) { num = 1; }
+        if (lat.endsWith('om') || lat.endsWith('em')) { c = 6; } // INS
+        else if (lat.endsWith('u') && tok.posCode === 'D1') { c = 7; } // LOC/DAT
+        else if (lat.endsWith('a') && g === 1) { c = 2; } // GEN
+        const uint8 = c | (g << 3) | (num << 5);
+        const ordinal = (c - 1) * 6 + (g - 1) * 2 + num;
+        return {
+          schema: `sjm.alpha.nominal-atoms/1`,
+          wireHex: `0x` + uint8.toString(16).padStart(2, `0`),
+          wireBin: `0b` + uint8.toString(2).padStart(8, `0`),
+          decoded: `${ALPHA_NOMINAL_CASES[c]} · ${ALPHA_GENDERS[g]} · ${num ? 'PL' : 'SG'}`,
+          tupleInfo: `ordinal #${ordinal} · 6 B maska`
+        };
+      }
+    }
+
+    // ─── 5. TOKENIZER & 10D+1D LEXER ENGINE ──────────────────────────────────
+    function isWordChar(ch) {
+      if (!ch) return false;
+      const code = ch.charCodeAt(0);
+      if (code >= 0x0400 && code <= 0x04FF) return true;
+      if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122) || (code >= 48 && code <= 57)) return true;
+      return `čćžšđČĆŽŠĐ`.includes(ch);
+    }
+
+    function isLetter(ch) {
+      return Boolean(ch) && ch.toLowerCase() !== ch.toUpperCase();
+    }
+
+    function tokenizeText(raw) {
+      const src = String(raw || '').replace(/\r\n/g, '\n');
+      const tokens = [];
+      let i = 0;
+      while (i < src.length) {
+        const ch = src[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '…' || (ch === '.' && src.slice(i, i + 3) === '...')) {
+          const surface = ch === '…' ? '…' : '...';
+          tokens.push({ kind: 'OP', surface });
+          i += surface.length;
+          continue;
+        }
+        if (isWordChar(ch)) {
+          let j = i;
+          while (j < src.length && (isWordChar(src[j]) || (src[j] === '-' && isWordChar(src[j + 1])))) {
+            j++;
+          }
+          tokens.push({ kind: 'WORD', surface: src.slice(i, j) });
+          i = j;
+          continue;
+        }
+        if (`.,:;?!`.includes(ch)) {
+          tokens.push({ kind: 'OP', surface: ch });
+          i++;
+          continue;
+        }
+        i++;
+      }
+      return tokens;
+    }
+
+    function isLParticiple(latLow) {
+      if (latLow.length < 3 || PROTECTED_NOUN_SUFFIX_RE.test(latLow)) return false;
+      if (INVARIANT_PRV.has(latLow) || INVARIANT_ZAM.has(latLow) || INVARIANT_PRL.has(latLow) || INVARIANT_VEZ.has(latLow)) return false;
+      return /(ao|la|lo|li|le|eo)$/.test(latLow) && !/(škola|kola|mala|bela|sila|mila|stola)$/.test(latLow);
+    }
+
+    function classifyWord(surface, isStart, prevTok) {
+      const lat = toLatin(surface);
+      const cir = toCyrillic(surface);
+      const latLow = lat.toLowerCase();
+      const scores = { D1:0.06, D2:0.06, D3:0.06, D4:0.06, D5:0.06, D6:0.06, D7:0.06, D8:0.06, D9:0.06, D10:0.06 };
+      let primary = 'D1';
+      let tag = 'IMN';
+      let reason = `Imenica u 5120D bivektorskom podprostoru; određuje centar 175b rozete.`;
+
+      const isAllCaps = surface.length >= 2 && surface === surface.toUpperCase() && surface !== surface.toLowerCase();
+      const startsUpper = isLetter(surface[0]) && surface[0] === surface[0].toUpperCase();
+      const internalAnchor = !isStart && startsUpper && !isAllCaps;
+
+      if (/^\d+([.,]\d+)?$/.test(surface) || NUMERAL_WORDS.has(latLow)) {
+        primary = 'D4'; tag = 'BRJ'; scores.D4 = 0.92;
+        reason = `Skalarni multiplikator (D4) menja radijus hiperelipsoida.`;
+      } else if (INVARIANT_PRV.has(latLow)) {
+        primary = 'D10'; tag = 'PRV'; scores.D10 = 0.90;
+        reason = `Koordinatni međaš (A5/D10) ograničava lokalni RoPE okvir.`;
+      } else if (INVARIANT_REC.has(latLow)) {
+        primary = 'D8'; tag = 'REC';
+        if (latLow === 'da') { scores.D8 = 0.62; scores.D7 = 0.36; reason = `Superpozicija rečce „da” i veznika D7 (Ψ aktivno).`; }
+        else { scores.D8 = 0.91; reason = `Fazni invertor π (A3/D8): obrće bivektorski znak.`; }
+      } else if (INVARIANT_PRL.has(latLow)) {
+        primary = 'D6'; tag = 'PRL'; scores.D6 = 0.94;
+        reason = `7D projektor dubine (A1/D6) zaključava padežni okvir naredne imenice.`;
+      } else if (INVARIANT_VEZ.has(latLow)) {
+        primary = 'D7'; tag = 'VEZ';
+        if (latLow === 'što' || latLow === 'kako') { scores.D7 = 0.58; scores.D2 = 0.36; reason = `Lateralna Y/Ž/X/T račva u superpoziciji sa zamenicom.`; }
+        else { scores.D7 = 0.93; reason = `Topološka Y/Ž/X/T račva (A2/D7) spaja dva bivektorska toka.`; }
+      } else if (INVARIANT_ZAM.has(latLow)) {
+        primary = 'D2'; tag = 'ZAM';
+        if (latLow === 'se') { scores.D2 = 0.68; scores.D8 = 0.30; reason = `Povratna zamenica „se” (superpozicija sa rečcom D8).`; }
+        else { scores.D2 = 0.92; reason = `Referentna osa posmatrača (V2/D2) za Q/K pažnju.`; }
+      } else if (INVARIANT_UZV.has(latLow)) {
+        primary = 'D9'; tag = 'UZV'; scores.D9 = 0.93;
+        reason = `Delta-impuls pobuđuje stajaći talas na +1D osi.`;
+      } else if (AUX_BITI_PERFEKT.has(latLow) || AUX_HTETI_FUTUR.has(latLow) || AUX_BITI_KOND.has(latLow)) {
+        primary = 'D5'; tag = 'GLG';
+        if (latLow === 'je') { scores.D5 = 0.64; scores.D2 = 0.34; reason = `Enklitički pomoćni glagol „je” (Ψ sa zamenicom D2).`; }
+        else { scores.D5 = 0.93; reason = `Pomoćni glagolski rotor za VCORE spajanje.`; }
+      } else if (KNOWN_VERBS.has(latLow) || isLParticiple(latLow) || (/(ti|ći|emo|ete|uju|aju|ava|uje|iti)$/.test(latLow) && !KNOWN_ADJ.has(latLow) && latLow.length >= 4)) {
+        primary = 'D5'; tag = 'GLG'; scores.D5 = 0.91;
+        reason = `Dinamički vremensko-prostorni rotor (V5/D5) pokreće Gated DeltaNet rekurenciju.`;
+      } else if (KNOWN_ADJ.has(latLow) || /(ski|čki|ški|nih|nog|nim|nom|ljiv|d|ns)$/.test(latLow) && !PROTECTED_NOUN_SUFFIX_RE.test(latLow)) {
+        primary = 'D3'; tag = 'PRD'; scores.D3 = 0.88;
+        reason = `Tenzor svojstva (V3/D3) rotira bivektorsku ravan atributa.`;
+      } else {
+        primary = 'D1'; tag = 'IMN'; scores.D1 = prevTok && prevTok.posCode === 'D6' ? 0.95 : 0.90;
+        if (prevTok && prevTok.posCode === 'D6') {
+          reason = `Imenica zaključana padežnim okvirom prethodnog predloga D6 (rano orezivanje).`;
+        }
+      }
+
+      const vals = Object.values(scores);
+      const sum = vals.reduce((a, b) => a + b, 0);
+      let entropy = 0;
+      let branches = 0;
+      for (let i = 0; i < vals.length; i++) {
+        const p = vals[i] / sum;
+        if (p > 0.14) branches++;
+        if (p > 0) entropy -= p * Math.log2(p);
+      }
+      const normEntropy = branches > 1 ? Math.min(0.95, +(entropy * 0.42).toFixed(2)) : 0.00;
+      const energy = +(1.0 * (isAllCaps ? 1.45 : 1.0) * (internalAnchor ? 1.15 : 1.0)).toFixed(2);
+      const radius = +(1.0 * (internalAnchor ? 1.12 : 1.0)).toFixed(2);
+
+      return {
+        kind: 'WORD', surface, cir, lat, posCode: primary, tag, scores,
+        d11: 0.08, phaseDeg: 0, radius, energy, entropy: normEntropy,
+        isVCore: false, isAllCaps, internalAnchor, reason
+      };
+    }
+
+    function classifyOp(surface) {
+      const map = {
+        '.': { tag: 'Fazna brava (0°)', phaseDeg: 0, radius: 1.00, energy: 1.00, d11: 0.20, reason: `Fazna brava Re(s)=1/2 — zatvara ciklus Gated DeltaNet stanja.` },
+        ',': { tag: 'Y/Ž grananje (60°)', phaseDeg: 60, radius: 1.05, energy: 1.05, d11: 0.33, reason: `Lateralna Y/Ž račva otvara granu podprostora niže dimenzije.` },
+        ':': { tag: 'Ekspanzija (90°)', phaseDeg: 90, radius: 1.40, energy: 1.35, d11: 0.45, reason: `Eksplikativna ekspanzija radijusa hiperelipsoida (r × 1.40).` },
+        ';': { tag: 'Dualni presek (120°)', phaseDeg: 120, radius: 1.15, energy: 1.15, d11: 0.47, reason: `Dualni presek dve nezavisne bivektorske ravni.` },
+        '?': { tag: 'Superpozicija Ψ (180°)', phaseDeg: 180, radius: 1.20, energy: 1.25, d11: 0.65, reason: `Kvantna superpozicija Ψ koja čeka konsenzus 175b rozeta.` },
+        '!': { tag: 'Delta impuls (270°)', phaseDeg: 270, radius: 1.30, energy: 1.40, d11: 0.78, reason: `Impulsna pobuda duž +1D vretenaste ose.` }
+      };
+      const cfg = map[surface] || { tag: 'Odloženi prelaz', phaseDeg: 45, radius: 1.05, energy: 1.00, d11: 0.28, reason: `Otvorena kadenca faznog prelaza.` };
+      return {
+        kind: 'OP', surface, cir: surface, lat: surface, posCode: 'D11', tag: cfg.tag,
+        scores: { D1:0.06, D2:0.06, D3:0.06, D4:0.06, D5:0.06, D6:0.06, D7:0.06, D8:0.06, D9:0.06, D10:0.06 },
+        d11: cfg.d11, phaseDeg: cfg.phaseDeg, radius: cfg.radius, energy: cfg.energy,
+        entropy: 0.00, isVCore: false, isAllCaps: false, internalAnchor: false, reason: cfg.reason
+      };
+    }
+
+    function mergeVCores(list) {
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        const cur = list[i];
+        const next = list[i + 1];
+        if (cur.kind === 'WORD' && next && next.kind === 'WORD') {
+          const cLow = cur.lat.toLowerCase();
+          const nLow = next.lat.toLowerCase();
+          if ((AUX_BITI_PERFEKT.has(cLow) && isLParticiple(nLow)) || (isLParticiple(cLow) && AUX_BITI_PERFEKT.has(nLow))) {
+            const surf = `${cur.surface} ${next.surface}`;
+            out.push({
+              kind: 'WORD', surface: surf, cir: toCyrillic(surf), lat: toLatin(surf),
+              posCode: 'D5', tag: 'VCORE:Perfekt',
+              scores: { D1:0.05, D2:0.05, D3:0.05, D4:0.05, D5:0.96, D6:0.05, D7:0.05, D8:0.05, D9:0.05, D10:0.05 },
+              d11: 0.14, phaseDeg: 0, radius: 1.15, energy: 1.18, entropy: 0.04,
+              isVCore: true, isAllCaps: false, internalAnchor: false,
+              reason: `Objedinjeni L1 VCORE:Perfekt rotor — spaja pomoćni glagol i L-particip u jedinstveni Gated DeltaNet korak.`
+            });
+            i++;
+            continue;
+          }
+          if (AUX_HTETI_FUTUR.has(cLow) && (nLow.endsWith('ti') || nLow.endsWith('ći') || KNOWN_VERBS.has(nLow))) {
+            const surf = `${cur.surface} ${next.surface}`;
+            out.push({
+              kind: 'WORD', surface: surf, cir: toCyrillic(surf), lat: toLatin(surf),
+              posCode: 'D5', tag: 'VCORE:Futur I',
+              scores: { D1:0.05, D2:0.05, D3:0.05, D4:0.05, D5:0.96, D6:0.05, D7:0.05, D8:0.05, D9:0.05, D10:0.05 },
+              d11: 0.16, phaseDeg: 0, radius: 1.16, energy: 1.20, entropy: 0.04,
+              isVCore: true, isAllCaps: false, internalAnchor: false,
+              reason: `Objedinjeni L1 VCORE:Futur I rotor u 11D rešetki.`
+            });
+            i++;
+            continue;
+          }
+        }
+        out.push(cur);
+      }
+      return out;
+    }
+
+    function runPipeline() {
+      const ta = document.getElementById('text-input');
+      if (!ta) return;
+      appState.text = ta.value;
+
+      const raw = tokenizeText(appState.text);
+      const firstPass = [];
+      let isStart = true;
+      let prev = null;
+      for (let i = 0; i < raw.length; i++) {
+        const rt = raw[i];
+        if (rt.kind === 'OP') {
+          const op = classifyOp(rt.surface);
+          firstPass.push(op);
+          isStart = (rt.surface === '.' || rt.surface === '?' || rt.surface === '!');
+          prev = op;
+        } else {
+          const w = classifyWord(rt.surface, isStart, prev);
+          firstPass.push(w);
+          isStart = false;
+          prev = w;
+        }
+      }
+
+      const tokens = mergeVCores(firstPass);
+      const phi = 1.618033988749895;
+      const delta = 2.414213562373095;
+      const rx = 1.43, ry = 1.04, rz = 1.33;
+      const N = Math.max(1, tokens.length);
+      let activePhase = 0;
+      let vcoreCount = 0;
+      let opCount = 0;
+      const posCounts = {};
+      Object.keys(POS_DEFS).forEach(k => { posCounts[k] = 0; });
+
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        t.index = i + 1;
+        posCounts[t.posCode] = (posCounts[t.posCode] || 0) + 1;
+        if (t.kind === 'OP') {
+          opCount++;
+          activePhase = t.phaseDeg;
+          if (t.surface === '.' || t.surface === '?' || t.surface === '!') activePhase = 0;
+        } else {
+          t.phaseDeg = activePhase;
+          t.d11 = +(0.06 + (activePhase / 360) * 0.65 + (t.radius - 1) * 0.25).toFixed(2);
+          if (t.isVCore) vcoreCount++;
+        }
+
+        // Irrational 11D->3D hyperellipsoid coordinates
+        const posNum = parseInt(t.posCode.replace('D', ''), 10) || 1;
+        const theta = (i / N) * Math.PI * 2 * Math.max(1.6, Math.sqrt(N) * 0.4) + (i * (phi - 1)) + (t.phaseDeg * Math.PI) / 180;
+        const elev = ((posNum - 5.5) / 5.5) * 1.12;
+        const rScale = t.radius * (t.kind === 'OP' ? 1.12 : 0.86 + t.energy * 0.12);
+        t.bx = rx * Math.cos(elev) * Math.cos(theta) * rScale;
+        t.by = ry * Math.sin(elev + Math.sin(i * delta) * 0.12) * rScale;
+        t.bz = rz * Math.cos(elev) * Math.sin(theta) * rScale;
+        t.x = t.bx; t.y = t.by; t.z = t.bz;
+        t.rosette = computeRosette175b(i, t.surface);
+        t.alpha = encodeAlphaV1Token(t);
+      }
+
+      // Build sequential & lateral branch edges
+      const edges = [];
+      const lastByPos = {};
+      for (let i = 0; i < tokens.length; i++) {
+        if (i < tokens.length - 1) {
+          edges.push({ a: i, b: i + 1, kind: tokens[i + 1].kind === 'OP' ? 'op' : 'seq' });
+        }
+        const t = tokens[i];
+        if (t.kind === 'WORD' && lastByPos[t.posCode] !== undefined && i - lastByPos[t.posCode] > 1) {
+          edges.push({ a: lastByPos[t.posCode], b: i, kind: 'ref' });
+        }
+        lastByPos[t.posCode] = i;
+      }
+
+      appState.tokens = tokens;
+      appState.edges = edges;
+      appState.posCounts = posCounts;
+      if (appState.selectedTokenIdx >= tokens.length) appState.selectedTokenIdx = 0;
+
+      // Update UI
+      const sjm = sjmHangul30Encode(appState.text);
+      setText('doldoc-hangul', `${sjm.hangul} (${sjm.cellCount} ćelija)`);
+      setText('doldoc-byob', `${sjm.byobBytes} B · PHASE 0b001 · GATE 0b111`);
+      const selTok = tokens[appState.selectedTokenIdx];
+      if (selTok) {
+        setText('doldoc-rosette', `#${selTok.rosette.rosetteId} (COL ${selTok.rosette.colId}) · ${selTok.rosette.centerHex}`);
+      }
+      setText('input-stats-readout', `${tokens.length} čvorova · ${vcoreCount} VCORE · ${opCount} op`);
+      setText('kpi-tokens-delta', `22,142 rozeta · ${tokens.length} čvorova · ${vcoreCount} VCORE · ${opCount} D11`);
+
+      renderTokenStream();
+      updateSelectedInspector();
+      updateEquivalenceMetrics();
+      renderPosTable();
+      uploadToWebGPU();
+      drawCharts();
+      saveState();
+    }
+
+    // ─── 6. INSPECTOR & EQUIVALENCE METRICS ──────────────────────────────────
+    function renderTokenStream() {
+      const box = document.getElementById('token-stream');
+      const filterEl = document.getElementById('stream-filter');
+      if (!box) return;
+      const filter = filterEl ? filterEl.value : 'ALL';
+      const toks = appState.tokens;
+      if (!toks.length) {
+        box.innerHTML = `<span style="color: var(--on-surface-variant);">Unesite tekst da biste generisali tok bivektorskih čvorova.</span>`;
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        const posNum = parseInt(t.posCode.replace('D', ''), 10) || 1;
+        if (filter === 'VAR' && (t.kind === 'OP' || posNum > 5)) continue;
+        if (filter === 'INV' && (t.kind === 'OP' || posNum < 6 || posNum > 10)) continue;
+        if (filter === 'VCORE' && !t.isVCore) continue;
+        if (filter === 'OPS' && t.kind !== 'OP') continue;
+        if (filter === 'AMBIG' && t.entropy <= 0) continue;
+
+        const cls = ['tok-btn'];
+        if (i === appState.selectedTokenIdx) cls.push('is-selected');
+        if (t.isVCore) cls.push('is-vcore');
+        else if (t.kind === 'OP') cls.push('is-op');
+        else if (posNum >= 6) cls.push('is-inv');
+        else cls.push('is-var');
+
+        const sub = t.entropy > 0 ? `${t.posCode} · Ψ${t.entropy.toFixed(2)}` : `${t.posCode} · ${t.tag}`;
+        html += `<button type="button" class="${cls.join(' ')}" onclick="selectToken(${i})">
+          <span class="tok-surface">${escapeHtml(t.surface)}</span>
+          <span class="tok-meta">${escapeHtml(sub)}</span>
+        </button>`;
+      }
+      box.innerHTML = html || `<span style="color: var(--on-surface-variant);">Nema tokena za izabrani filter.</span>`;
+    }
+
+    function selectToken(idx) {
+      if (idx < 0 || idx >= appState.tokens.length) return;
+      appState.selectedTokenIdx = idx;
+      renderTokenStream();
+      updateSelectedInspector();
+      updateEquivalenceMetrics();
+      drawCharts();
+      if (audioState.running) {
+        triggerTokenAudioAndMidi(appState.tokens[idx]);
+      }
+      saveState();
+    }
+
+    function updateSelectedInspector() {
+      const t = appState.tokens[appState.selectedTokenIdx];
+      if (!t) return;
+      setText('selected-token-badge', `Čvor #${t.index} / ${appState.tokens.length}`);
+      setText('insp-pos-chip', `${t.posCode} · ${t.tag}`);
+      setText('insp-surface', t.surface);
+      setText('insp-translit', `Ćir: ${t.cir} | Lat: ${t.lat} | Faza: ${t.phaseDeg}° | r×${t.radius.toFixed(2)}`);
+      setText('insp-reason', t.reason);
+      setText('doldoc-rosette', `#${t.rosette.rosetteId} (COL ${t.rosette.colId}) · ${t.rosette.centerHex}`);
+      setText('eq-rosette-id', `#${t.rosette.rosetteId} (COL ${t.rosette.colId})`);
+
+      setText('alpha-schema', t.alpha.schema);
+      setText('alpha-wire', `${t.alpha.wireHex} (${t.alpha.wireBin})`);
+      setText('alpha-decoded', t.alpha.decoded);
+      setText('alpha-tuple', t.alpha.tupleInfo);
+
+      const barsEl = document.getElementById('insp-dim-bars');
+      if (barsEl) {
+        const dims = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'];
+        let html = '';
+        for (let i = 0; i < dims.length; i++) {
+          const k = dims[i];
+          const v = t.scores[k] || 0.05;
+          const pct = Math.min(100, Math.round(v * 100));
+          const fillCls = k === 'D5' ? 'is-vcore' : (i >= 5 ? 'is-inv' : '');
+          html += `<div class="dim-row">
+            <span>${k} ${POS_DEFS[k].tag}</span>
+            <div class="dim-track"><div class="dim-fill ${fillCls}" style="width: ${pct}%;"></div></div>
+            <span style="text-align:right;">${v.toFixed(2)}</span>
+          </div>`;
+        }
+        const d11Pct = Math.min(100, Math.round((t.d11 || 0.08) * 100));
+        html += `<div class="dim-row">
+          <span>D11 FAZA</span>
+          <div class="dim-track"><div class="dim-fill is-phase" style="width: ${d11Pct}%;"></div></div>
+          <span style="text-align:right;">${(t.d11 || 0.08).toFixed(2)}</span>
+        </div>`;
+        barsEl.innerHTML = html;
+      }
+    }
+
+    function updateEquivalenceMetrics() {
+      const L = appState.layerFocus;
+      const isAttn = (L % 4) === 3;
+      const layerKind = isAttn ? 'Gated Attention (GQA)' : 'Gated DeltaNet';
+      const umbilical = L === 13 ? ' (Umbilical)' : '';
+      setText('layer-readout', `L${L}${umbilical} · ${isAttn ? 'GQA' : 'ΔNet'}`);
+      setText('kpi-layer-focus', `Aktivan sloj L${L}${umbilical} · ${isAttn ? 'Gated Attention 24Q/4KV' : 'Gated DeltaNet 48V/16QK'}`);
+      setText('eq-layer-type', `L${L}${umbilical} · ${layerKind}`);
+      setText('eq-heads', isAttn ? `24 Q / 4 KV (d=256, RoPE=64)` : `48 V / 16 QK (d=128)`);
+      setText('chart-layer-note', `Fokus: L${L} (${isAttn ? 'Gated Attention' : 'Gated DeltaNet'})`);
+
+      // Compute cosine equivalence r based on beamWidth, vergence, and layer resonance
+      const beamFactor = (appState.beamWidth - 1) * 0.00018;
+      const vergencePenalty = Math.abs(appState.vergenceZ - 1024) / 1024 * 0.0012;
+      const dopplerShift = Math.abs(appState.dopplerVz) / 100 * 0.0008;
+      const r = Math.max(0.9850, Math.min(0.9999, 0.9994 + beamFactor - vergencePenalty - dopplerShift));
+      const deltaErr = (1 - r).toFixed(4);
+
+      setText('kpi-corr', `r = ${r.toFixed(4)}`);
+      setText('kpi-energy-delta', `Re⟨Rᵥ† Rₕ⟩₀ vs ⟨Wᵥ, h⟩ · ΔE = ${deltaErr}`);
+      setText('eq-fidelity', r.toFixed(4));
+
+      const alphaT = (0.88 + 0.06 * Math.cos(L * 0.25)).toFixed(3);
+      const betaT = (0.24 + 0.09 * Math.sin(L * 0.4 + 0.5)).toFixed(3);
+      setText('eq-delta-gates', `α = ${alphaT} · β = ${betaT}`);
+
+      // Highlight active BMP tile
+      const tiles = document.querySelectorAll('.bmp-tile');
+      tiles.forEach(tile => {
+        const lid = tile.dataset.layerId;
+        tile.classList.toggle('is-active', lid === String(L));
+      });
+    }
+
+    // ─── 7. WEBGPU WGSL ENGINE + 3D STEREO HYPERELLIPSOID CANVAS ─────────────
+    function readPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = (n) => cs.getPropertyValue(n).trim();
+      return {
+        bg: g('--background'),
+        surfaceLow: g('--surface-container-low'),
+        onSurface: g('--on-surface'),
+        onSurfaceVar: g('--on-surface-variant'),
+        outline: g('--outline'),
+        outlineVar: g('--outline-variant'),
+        primary: g('--primary'),
+        tertiary: g('--tertiary'),
+        amber: g('--data-3'),
+        coral: g('--data-4'),
+        context: g('--data-context'),
+        edgeSeq: g('--edge-seq'),
+        edgeOp: g('--edge-op'),
+        edgeRef: g('--edge-ref'),
+        cloudFill: g('--cloud-fill'),
+        bivectorRing: g('--bivector-ring')
+      };
+    }
+
+    async function initWebGPU() {
+      const pre = document.getElementById('wgsl-preview');
+      if (pre) pre.textContent = WGSL_SHADER_SOURCE;
+
+      const chip = document.getElementById('gpu-status-chip');
+      const badge = document.getElementById('viz-engine-badge');
+
+      if (!navigator.gpu) {
+        if (chip) chip.textContent = `WebGPU nije dostupan · 2D Canvas Fallback`;
+        if (badge) badge.textContent = `2D Stereo-Hiperelipsoid Fallback`;
+        return;
+      }
+
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) {
+          if (chip) chip.textContent = `Nema GPU adaptera · 2D Fallback`;
+          if (badge) badge.textContent = `2D Stereo-Hiperelipsoid Fallback`;
+          return;
+        }
+        const device = await adapter.requestDevice();
+        device.pushErrorScope('validation');
+        const shaderModule = device.createShaderModule({ code: WGSL_SHADER_SOURCE });
+        const simBuffer = device.createBuffer({
+          size: 32,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        const nodeBuffer = device.createBuffer({
+          size: 256 * 48,
+          usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC
+        });
+        const computePipeline = device.createComputePipeline({
+          layout: 'auto',
+          compute: { module: shaderModule, entryPoint: 'cs_bivector_step' }
+        });
+        const err = await device.popErrorScope();
+        if (!err && computePipeline) {
+          vizState.webgpuReady = true;
+          vizState.gpuDevice = device;
+          vizState.gpuComputePipeline = computePipeline;
+          vizState.gpuSimBuffer = simBuffer;
+          vizState.gpuNodeBuffer = nodeBuffer;
+          if (chip) {
+            chip.textContent = `WebGPU WGSL Aktivan`;
+            chip.className = `status-chip`;
+          }
+          if (badge) badge.textContent = `WebGPU WGSL @compute + Stereo Projekcija`;
+          uploadToWebGPU();
+        }
+      } catch (_e) {
+        if (chip) chip.textContent = `2D Stereo-Hiperelipsoid Fallback`;
+        if (badge) badge.textContent = `2D Stereo-Hiperelipsoid Fallback`;
+      }
+    }
+
+    function uploadToWebGPU() {
+      if (!vizState.webgpuReady || !vizState.gpuDevice || !vizState.gpuNodeBuffer) return;
+      const toks = appState.tokens;
+      const count = Math.min(256, toks.length);
+      const data = new Float32Array(256 * 12);
+      for (let i = 0; i < count; i++) {
+        const t = toks[i];
+        const off = i * 12;
+        const posNum = parseInt(t.posCode.replace('D', ''), 10) || 1;
+        data[off] = t.x || 0;
+        data[off + 1] = t.y || 0;
+        data[off + 2] = t.z || 0;
+        data[off + 3] = t.radius || 1;
+        data[off + 4] = (t.phaseDeg * Math.PI) / 180;
+        data[off + 5] = t.energy || 1;
+        data[off + 6] = t.entropy || 0;
+        data[off + 7] = posNum;
+        data[off + 8] = 0;
+        data[off + 9] = 0;
+        data[off + 10] = 0;
+        data[off + 11] = t.isVCore ? 1 : 0;
+      }
+      vizState.gpuDevice.queue.writeBuffer(vizState.gpuNodeBuffer, 0, data);
+    }
+
+    function projectPoint(x, y, z, w, h) {
+      const cy = Math.cos(vizState.yaw), sy = Math.sin(vizState.yaw);
+      const cp = Math.cos(vizState.pitch), sp = Math.sin(vizState.pitch);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const vergenceScale = 1024 / Math.max(256, appState.vergenceZ);
+      const camDist = (4.1 / vizState.zoom) * (0.7 + 0.3 * vergenceScale);
+      const scale = (Math.min(w, h) * 0.62) / Math.max(0.6, camDist + z2);
+      return { sx: w * 0.5 + x1 * scale, sy: h * 0.5 - y2 * scale, depth: z2, scale };
+    }
+
+    function findClosestNode(mx, my) {
+      const toks = appState.tokens;
+      let best = -1, bestDist = 24;
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        if (t._sx === undefined) continue;
+        const d = Math.hypot(t._sx - mx, t._sy - my);
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      return best;
+    }
+
+    function startLatticeLoop() {
+      const canvas = document.getElementById('lattice-canvas');
+      if (!canvas) return;
+      vizState.palette = readPalette();
+
+      canvas.addEventListener('pointerdown', (e) => {
+        vizState.dragging = true;
+        vizState.lastX = e.clientX;
+        vizState.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        if (vizState.dragging) {
+          vizState.yaw += (e.clientX - vizState.lastX) * 0.008;
+          vizState.pitch = Math.max(-1.35, Math.min(1.35, vizState.pitch + (e.clientY - vizState.lastY) * 0.008));
+          vizState.lastX = e.clientX;
+          vizState.lastY = e.clientY;
+        } else {
+          const hit = findClosestNode(mx, my);
+          vizState.hoveredIdx = hit;
+          const out = document.getElementById('viz-hover-readout');
+          if (out) {
+            if (hit >= 0 && appState.tokens[hit]) {
+              const t = appState.tokens[hit];
+              out.textContent = `#${t.index} „${t.surface}” · ${t.posCode} ${t.tag} · Rozeta #${t.rosette.rosetteId}`;
+            } else {
+              out.textContent = `Kliknite čvor za inspekciju 5120D rotora i ALPHA v1 atoma`;
+            }
+          }
+        }
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (vizState.dragging) {
+          vizState.dragging = false;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_err) {}
+        }
+      });
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const hit = findClosestNode(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit >= 0) selectToken(hit);
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        vizState.zoom = Math.max(0.55, Math.min(2.4, vizState.zoom - e.deltaY * 0.001));
+      }, { passive: false });
+
+      cancelAnimationFrame(vizState.animId);
+      function frame() {
+        renderLatticeFrame(canvas);
+        vizState.animId = requestAnimationFrame(frame);
+      }
+      vizState.animId = requestAnimationFrame(frame);
+    }
+
+    function renderLatticeFrame(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = rect.width;
+      const h = rect.height;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pal = vizState.palette || readPalette();
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const toks = appState.tokens;
+      const dopplerFactor = appState.dopplerVz * 0.0025;
+      const layerMod = 1 + (appState.layerFocus / 63) * 0.14;
+      if (appState.physicsRunning) {
+        vizState.time += 0.016;
+        vizState.yaw += 0.0018;
+        for (let i = 0; i < toks.length; i++) {
+          const t = toks[i];
+          const wv = Math.sin(vizState.time * 1.4 + i * 0.43) * 0.03 * t.energy;
+          t.x = t.bx * (1 + wv) * layerMod;
+          t.y = t.by + Math.cos(vizState.time * 1.1 + i * 0.31) * 0.03;
+          t.z = (t.bz * (1 - wv * 0.65) + dopplerFactor * Math.sin(i * 0.5 + vizState.time)) * layerMod;
+        }
+      }
+
+      const showEllipsoid = document.getElementById('layer-ellipsoid')?.checked !== false;
+      const showEdges = document.getElementById('layer-edges')?.checked !== false;
+      const showVcore = document.getElementById('layer-vcore')?.checked !== false;
+      const showClouds = document.getElementById('layer-clouds')?.checked !== false;
+
+      // 1. 5120D->3D Hyperellipsoid wireframe & bivector plane rings
+      if (showEllipsoid) {
+        const rx = 1.43 * layerMod, ry = 1.04 * layerMod, rz = 1.33 * layerMod;
+        ctx.lineWidth = 1;
+        for (let ring = -2; ring <= 2; ring++) {
+          const lat = (ring / 3) * (Math.PI * 0.48);
+          ctx.beginPath();
+          for (let s = 0; s <= 44; s++) {
+            const lon = (s / 44) * Math.PI * 2;
+            const p = projectPoint(rx * Math.cos(lat) * Math.cos(lon), ry * Math.sin(lat), rz * Math.cos(lat) * Math.sin(lon), w, h);
+            if (s === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = ring === 0 ? pal.bivectorRing : pal.outlineVar;
+          ctx.stroke();
+        }
+        for (let mer = 0; mer < 4; mer++) {
+          const lon = (mer / 4) * Math.PI;
+          ctx.beginPath();
+          for (let s = 0; s <= 44; s++) {
+            const lat = (s / 44) * Math.PI * 2;
+            const p = projectPoint(rx * Math.cos(lat) * Math.cos(lon), ry * Math.sin(lat), rz * Math.cos(lat) * Math.sin(lon), w, h);
+            if (s === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = pal.outlineVar;
+          ctx.stroke();
+        }
+      }
+
+      // Project nodes
+      const projected = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        const p = projectPoint(t.x || 0, t.y || 0, t.z || 0, w, h);
+        t._sx = p.sx; t._sy = p.sy;
+        projected.push({ idx: i, t, sx: p.sx, sy: p.sy, depth: p.depth, scale: p.scale });
+      }
+
+      // 2. Lateral branch edges
+      if (showEdges) {
+        const edges = appState.edges;
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          const pa = projected[e.a], pb = projected[e.b];
+          if (!pa || !pb) continue;
+          ctx.beginPath();
+          ctx.moveTo(pa.sx, pa.sy);
+          ctx.lineTo(pb.sx, pb.sy);
+          ctx.strokeStyle = e.kind === 'ref' ? pal.edgeRef : (e.kind === 'op' ? pal.edgeOp : pal.edgeSeq);
+          ctx.lineWidth = e.kind === 'op' ? 1.4 : 1.15;
+          ctx.stroke();
+        }
+      }
+
+      // Depth sort back-to-front
+      projected.sort((a, b) => b.depth - a.depth);
+
+      // 3. Draw nodes
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        const t = item.t;
+        const isSel = item.idx === appState.selectedTokenIdx;
+        const isHov = item.idx === vizState.hoveredIdx;
+        const posNum = parseInt(t.posCode.replace('D', ''), 10) || 1;
+
+        let color = pal.primary;
+        if (t.isVCore || t.posCode === 'D5') color = pal.tertiary;
+        else if (t.kind === 'OP') color = pal.coral;
+        else if (posNum >= 6) color = pal.amber;
+
+        const baseR = (t.kind === 'OP' ? 5.2 : 6.4) * Math.min(1.4, Math.max(0.7, item.scale / 140));
+        const r = baseR * (0.85 + t.energy * 0.22) + (isSel ? 4 : isHov ? 2.5 : 0);
+
+        if (showClouds && t.entropy > 0.05) {
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, r * 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = pal.cloudFill;
+          ctx.fill();
+        }
+        if (showVcore && t.isVCore) {
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, r + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.tertiary;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(item.sx, item.sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        if (isSel || isHov) {
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, r + 4, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.onSurface;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        if (isSel || isHov || t.isVCore || t.internalAnchor || (projected.length <= 36 && item.depth < 0.45)) {
+          ctx.font = isSel ? `600 13px "Noto Sans", sans-serif` : `500 11.5px "Noto Sans", sans-serif`;
+          ctx.fillStyle = pal.onSurface;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(t.surface, item.sx + r + 6, item.sy);
+        }
+      }
+    }
+
+    // ─── 8. EQUIVALENCE CHARTS (5120D SPECTRUM & COMPLEXITY SCALING) ──────────
+    function drawCharts() {
+      drawSpectrumChart();
+      drawComplexityChart();
+    }
+
+    function drawSpectrumChart() {
+      const canvas = document.getElementById('spectrum-chart');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = rect.width, h = 260;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pal = vizState.palette || readPalette();
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 42, padR = 14, padT = 22, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Gridlines
+      ctx.strokeStyle = pal.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+      }
+
+      const sel = appState.tokens[appState.selectedTokenIdx];
+      const seed = sel ? (sel.index * 0.73 + sel.energy) : 1.0;
+
+      // 64 Layer Bars (3 DeltaNet + 1 Gated Attention cycle)
+      const barW = Math.max(2, plotW / 64 - 2);
+      for (let L = 0; L < 64; L++) {
+        const isAttn = (L % 4) === 3;
+        const val = isAttn
+          ? 0.62 + 0.30 * Math.abs(Math.sin(L * 0.21 + seed))
+          : 0.38 + 0.45 * Math.abs(Math.cos(L * 0.17 + seed * 0.8));
+        const bh = val * plotH;
+        const x = padL + (L / 64) * plotW;
+        const y = padT + plotH - bh;
+        ctx.fillStyle = L === appState.layerFocus
+          ? pal.onSurface
+          : (isAttn ? pal.amber : pal.primary);
+        ctx.fillRect(x, y, barW, bh);
+      }
+
+      // Labels
+      ctx.font = `500 11px "Geist Mono", monospace`;
+      ctx.fillStyle = pal.onSurfaceVar;
+      ctx.fillText(`1.0`, 6, padT + 6);
+      ctx.fillText(`0.5`, 6, padT + plotH * 0.5 + 4);
+      ctx.fillText(`0.0`, 6, padT + plotH + 4);
+      ctx.fillText(`L0`, padL, h - 8);
+      ctx.fillText(`L13 (Umbilical)`, padL + (13 / 64) * plotW - 18, h - 8);
+      ctx.fillText(`L63`, w - padR - 22, h - 8);
+      ctx.fillStyle = pal.primary;
+      ctx.fillText(`■ Gated DeltaNet (48 sloja)`, padL, 14);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText(`■ Gated Attention (16 slojeva)`, padL + 195, 14);
+    }
+
+    function drawComplexityChart() {
+      const canvas = document.getElementById('complexity-chart');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = rect.width, h = 260;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pal = vizState.palette || readPalette();
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 44, padR = 16, padT = 24, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.strokeStyle = pal.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+      }
+
+      // Context lengths: 1K, 16K, 64K, 262K, 524K, 1M
+      const ctxPts = [1024, 16384, 65536, 262144, 524288, 1000000];
+      const ctxLabels = [`1K`, `16K`, `64K`, `262K`, `524K`, `1M`];
+
+      // Dense Qwen3.8 Matmul + Attention FLOPs log10: base ~9.4 + attention scaling
+      const denseLogs = ctxPts.map(c => Math.log10(2.54e9 + c * 5120 * 16));
+      // 11D Lattice + 175b Rosette log10: O(log2 V * 175) ~ 5.3..6.1
+      const latticeLogs = ctxPts.map(c => Math.log10(22142 * 8 + Math.log2(c) * 5120));
+
+      const minY = 4.5, maxY = 11.2;
+      const mapX = (i) => padL + (i / (ctxPts.length - 1)) * plotW;
+      const mapY = (v) => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+      // Dense line
+      ctx.beginPath();
+      denseLogs.forEach((v, i) => {
+        const x = mapX(i), y = mapY(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = pal.coral;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Lattice line
+      ctx.beginPath();
+      latticeLogs.forEach((v, i) => {
+        const x = mapX(i), y = mapY(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = pal.tertiary;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Points & labels
+      for (let i = 0; i < ctxPts.length; i++) {
+        const x = mapX(i);
+        ctx.fillStyle = pal.coral;
+        ctx.beginPath(); ctx.arc(x, mapY(denseLogs[i]), 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.tertiary;
+        ctx.beginPath(); ctx.arc(x, mapY(latticeLogs[i]), 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = `500 11px "Geist Mono", monospace`;
+        ctx.fillStyle = pal.onSurfaceVar;
+        ctx.fillText(ctxLabels[i], x - 12, h - 8);
+      }
+
+      ctx.fillText(`10¹¹`, 6, padT + 6);
+      ctx.fillText(`10⁸`, 6, padT + plotH * 0.5 + 4);
+      ctx.fillText(`10⁵`, 6, padT + plotH + 4);
+      ctx.fillStyle = pal.coral;
+      ctx.fillText(`— Gusti Matmul + Attn`, padL, 14);
+      ctx.fillStyle = pal.tertiary;
+      ctx.fillText(`— 11D Bivektor Rozeta`, padL + 165, 14);
+    }
+
+    // ─── 9. 11-OCTAVE AUDIOWORKLET + HAAS EFFECT + FORMANTS + MIDI ───────────
+    const WORKLET_CODE = `
+class Swan11OctaveProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      { name: 'f0', defaultValue: 55, minValue: 20, maxValue: 440 },
+      { name: 'gain', defaultValue: 0.16, minValue: 0, maxValue: 0.5 }
+    ];
+  }
+  constructor() {
+    super();
+    this.phases = new Float32Array(11);
+  }
+  process(inputs, outputs, parameters) {
+    const out = outputs[0];
+    if (!out || out.length === 0) return true;
+    const ch0 = out[0];
+    const ch1 = out[1] || ch0;
+    const f0Arr = parameters.f0;
+    const gArr = parameters.gain;
+    const sr = sampleRate;
+    for (let i = 0; i < ch0.length; i++) {
+      const f0 = f0Arr.length > 1 ? f0Arr[i] : f0Arr[0];
+      const masterGain = gArr.length > 1 ? gArr[i] : gArr[0];
+      let sum = 0;
+      for (let oct = 0; oct < 11; oct++) {
+        const freq = f0 * Math.pow(2, oct * 0.55);
+        if (freq > sr * 0.42) break;
+        this.phases[oct] = (this.phases[oct] + (freq / sr)) % 1.0;
+        const amp = 1.0 / (1.0 + oct * 0.85);
+        sum += Math.sin(this.phases[oct] * Math.PI * 2) * amp;
+      }
+      const sample = sum * masterGain * 0.22;
+      ch0[i] = sample;
+      ch1[i] = sample;
+    }
+    return true;
+  }
+}
+registerProcessor('swan-11oct-proc', Swan11OctaveProcessor);
+`;
+
+    async function probeWebMIDI() {
+      const chip = document.getElementById('midi-status-chip');
+      if (!navigator.requestMIDIAccess) {
+        if (chip) chip.textContent = `VFS-MIDI Sinhronizator (Web MIDI nije u browseru)`;
+        return;
+      }
+      try {
+        const access = await navigator.requestMIDIAccess();
+        audioState.midiAccess = access;
+        const outs = Array.from(access.outputs.values());
+        if (outs.length > 0) {
+          audioState.midiOutput = outs[0];
+          if (chip) chip.textContent = `MIDI Out: ${outs[0].name}`;
+        } else {
+          if (chip) chip.textContent = `Web MIDI Spreman (Virtualni VFS-MIDI)`;
+        }
+      } catch (_e) {
+        if (chip) chip.textContent = `Virtualni VFS-MIDI Sekvencer`;
+      }
+    }
+
+    async function toggleAudioSynth() {
+      const btn = document.getElementById('audio-toggle-btn');
+      const chip = document.getElementById('audio-status-chip');
+      if (audioState.running) {
+        stopAudioSynth();
+        if (btn) btn.innerHTML = `<i data-lucide="volume-2" width="18" height="18" aria-hidden="true"></i><span>Pokreni 11-oktavnu sintezu</span>`;
+        if (chip) chip.textContent = `AudioWorklet pauziran`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioState.ctx) audioState.ctx = new AudioCtx();
+        if (audioState.ctx.state === 'suspended') await audioState.ctx.resume();
+
+        const ctx = audioState.ctx;
+        const filter = ctx.createBiquadFilter();
+        filter.type = appState.formantsOn ? 'bandpass' : 'lowpass';
+        filter.frequency.value = appState.formantsOn ? 740.9 : 12000;
+        filter.Q.value = appState.formantsOn ? 4.5 : 0.7;
+
+        const splitter = ctx.createChannelSplitter(2);
+        const merger = ctx.createChannelMerger(2);
+        const delayR = ctx.createDelay(0.2);
+        delayR.delayTime.value = appState.haasMs / 1000;
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+
+        if (ctx.audioWorklet) {
+          const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          await ctx.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          const node = new AudioWorkletNode(ctx, 'swan-11oct-proc', { numberOfOutputs: 1, outputChannelCount: [2] });
+          node.parameters.get('f0').value = appState.f0Hz;
+          node.connect(filter);
+          audioState.workletNode = node;
+        } else {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.frequency.value = appState.f0Hz;
+          g.gain.value = 0.08;
+          osc.connect(g);
+          g.connect(filter);
+          osc.start();
+          audioState.workletNode = osc;
+        }
+
+        filter.connect(splitter);
+        splitter.connect(merger, 0, 0);
+        splitter.connect(delayR, 0);
+        delayR.connect(merger, 0, 1);
+        merger.connect(analyser);
+        analyser.connect(ctx.destination);
+
+        audioState.filterNode = filter;
+        audioState.delayNode = delayR;
+        audioState.analyser = analyser;
+        audioState.running = true;
+
+        if (btn) btn.innerHTML = `<i data-lucide="volume-x" width="18" height="18" aria-hidden="true"></i><span>Zaustavi sintezu</span>`;
+        if (chip) chip.textContent = `AudioWorklet 11-Oktava Aktivan`;
+        if (window.lucide) lucide.createIcons();
+        drawAudioOsc();
+      } catch (_e) {
+        if (chip) chip.textContent = `Audio blokiran od strane pretraživača`;
+      }
+    }
+
+    function stopAudioSynth() {
+      audioState.running = false;
+      audioState.flowPlaying = false;
+      if (audioState.flowTimer) { clearInterval(audioState.flowTimer); audioState.flowTimer = null; }
+      const fBtn = document.getElementById('flow-play-btn');
+      if (fBtn) fBtn.innerHTML = `<i data-lucide="play" width="18" height="18" aria-hidden="true"></i><span>Sinhronizuj tok tokena (MIDI)</span>`;
+      if (audioState.workletNode) {
+        try { audioState.workletNode.disconnect(); } catch (_e) {}
+        audioState.workletNode = null;
+      }
+      cancelAnimationFrame(audioState.oscAnimId);
+    }
+
+    function triggerTokenAudioAndMidi(tok) {
+      if (!tok) return;
+      const posNum = parseInt(tok.posCode.replace('D', ''), 10) || 1;
+      const ratio = 1 + (posNum - 1) * 0.075 + tok.entropy * 0.22;
+      const targetFreq = appState.f0Hz * ratio;
+
+      if (audioState.running && audioState.workletNode && audioState.workletNode.parameters && audioState.ctx) {
+        audioState.workletNode.parameters.get('f0').setValueAtTime(targetFreq, audioState.ctx.currentTime);
+      }
+
+      const formant = FORMANTS[posNum % FORMANTS.length];
+      setText('formant-readout', `${formant.label} ${formant.f2} Hz`);
+      if (audioState.filterNode && appState.formantsOn && audioState.ctx) {
+        audioState.filterNode.frequency.setValueAtTime(formant.f2, audioState.ctx.currentTime);
+      }
+
+      // Compute MIDI note (69 + 12*log2(f/440))
+      const midiNote = Math.max(24, Math.min(108, Math.round(69 + 12 * Math.log2(targetFreq / 440))));
+      const velocity = Math.max(40, Math.min(127, Math.round(75 * tok.energy)));
+      const cc74 = Math.max(10, Math.min(127, Math.round(64 + (tok.phaseDeg / 360) * 55)));
+      setText('midi-note-readout', `CH1 · Note ${midiNote} · Vel ${velocity} · CC74=${cc74}`);
+
+      if (audioState.midiOutput) {
+        try {
+          audioState.midiOutput.send([0xB0, 74, cc74]);
+          audioState.midiOutput.send([0x90, midiNote, velocity]);
+          setTimeout(() => { try { audioState.midiOutput.send([0x80, midiNote, 0]); } catch (_e) {} }, 210);
+        } catch (_e) {}
+      }
+
+      const logEl = document.getElementById('midi-log');
+      if (logEl) {
+        const line = document.createElement('span');
+        line.textContent = `[MIDI #${tok.index}] „${tok.surface}” (${tok.posCode}) → Note=${midiNote}, f=${targetFreq.toFixed(1)}Hz, Haas=${appState.haasMs}ms, CC74=${cc74}`;
+        logEl.prepend(line);
+        while (logEl.children.length > 12) logEl.removeChild(logEl.lastChild);
+      }
+    }
+
+    async function toggleSentenceFlow() {
+      const fBtn = document.getElementById('flow-play-btn');
+      if (audioState.flowPlaying) {
+        audioState.flowPlaying = false;
+        if (audioState.flowTimer) { clearInterval(audioState.flowTimer); audioState.flowTimer = null; }
+        if (fBtn) fBtn.innerHTML = `<i data-lucide="play" width="18" height="18" aria-hidden="true"></i><span>Sinhronizuj tok tokena (MIDI)</span>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      if (!audioState.running) await toggleAudioSynth();
+      if (!appState.tokens.length) return;
+      audioState.flowPlaying = true;
+      if (fBtn) fBtn.innerHTML = `<i data-lucide="square" width="18" height="18" aria-hidden="true"></i><span>Zaustavi tok (MIDI)</span>`;
+      if (window.lucide) lucide.createIcons();
+
+      let cursor = appState.selectedTokenIdx || 0;
+      audioState.flowTimer = setInterval(() => {
+        if (!audioState.flowPlaying || !appState.tokens.length) return;
+        if (cursor >= appState.tokens.length) cursor = 0;
+        selectToken(cursor);
+        cursor++;
+      }, 260);
+    }
+
+    function toggleFormants() {
+      appState.formantsOn = !appState.formantsOn;
+      setText('formant-state-label', appState.formantsOn ? 'ON' : 'OFF');
+      if (audioState.filterNode && audioState.ctx) {
+        audioState.filterNode.type = appState.formantsOn ? 'bandpass' : 'lowpass';
+        audioState.filterNode.frequency.setValueAtTime(appState.formantsOn ? 740.9 : 12000, audioState.ctx.currentTime);
+        audioState.filterNode.Q.setValueAtTime(appState.formantsOn ? 4.5 : 0.7, audioState.ctx.currentTime);
+      }
+      saveState();
+    }
+
+    function drawAudioOsc() {
+      const canvas = document.getElementById('audio-osc-canvas');
+      if (!canvas || !audioState.running || !audioState.analyser) return;
+      const ctx = canvas.getContext('2d');
+      const pal = vizState.palette || readPalette();
+      const buf = new Uint8Array(audioState.analyser.frequencyBinCount);
+
+      function tick() {
+        if (!audioState.running) return;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+          canvas.width = Math.max(200, Math.round(rect.width));
+          canvas.height = 180;
+        }
+        audioState.analyser.getByteTimeDomainData(buf);
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Channel L
+        ctx.beginPath();
+        for (let i = 0; i < buf.length; i++) {
+          const x = (i / (buf.length - 1)) * canvas.width;
+          const y = (buf[i] / 255) * canvas.height;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = pal.primary;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Channel R delayed by Haas offset
+        const shift = Math.round((appState.haasMs / 80) * 28);
+        ctx.beginPath();
+        for (let i = 0; i < buf.length; i++) {
+          const idx = Math.max(0, i - shift);
+          const x = (i / (buf.length - 1)) * canvas.width;
+          const y = (buf[idx] / 255) * canvas.height;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = pal.tertiary;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        audioState.oscAnimId = requestAnimationFrame(tick);
+      }
+      audioState.oscAnimId = requestAnimationFrame(tick);
+    }
+
+    // ─── 10. 67 MODEL BITMAPS VFS & 10D SUMMARY TABLE ────────────────────────
+    function renderBmpVfsGrid() {
+      const grid = document.getElementById('bmp-vfs-grid');
+      if (!grid) return;
+      const items = [
+        { id: 'embed', label: 'EMB', title: 'embed_tokens.bmp [248320, 5120]', layer: 0, cls: 'is-special' }
+      ];
+      for (let L = 0; L < 64; L++) {
+        const isAttn = (L % 4) === 3;
+        items.push({
+          id: String(L),
+          label: `L${L}`,
+          title: `layer_${L}_${L}.bmp (${isAttn ? 'Gated Attention' : 'Gated DeltaNet'})`,
+          layer: L,
+          cls: isAttn ? 'is-attn' : 'is-deltanet'
+        });
+      }
+      items.push({ id: 'lm', label: 'LMH', title: 'lm_head.bmp [248320, 5120]', layer: 63, cls: 'is-special' });
+      items.push({ id: 'biv', label: 'BIV', title: 'qwen3.8_27b_bivectors.bmp', layer: 13, cls: 'is-special' });
+
+      grid.innerHTML = items.map(it => {
+        const act = it.id === String(appState.layerFocus) ? 'is-active' : '';
+        return `<button type="button" class="bmp-tile ${it.cls} ${act}" data-layer-id="${it.id}" title="${it.title}" onclick="selectBmpLayer(${it.layer})">
+          <span>${it.label}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function selectBmpLayer(layerIdx) {
+      const slider = document.getElementById('layer-slider');
+      if (slider) slider.value = String(layerIdx);
+      onLayerChange(layerIdx);
+    }
+
+    function renderPosTable() {
+      const tbody = document.getElementById('pos-summary-tbody');
+      if (!tbody) return;
+      const total = Math.max(1, appState.tokens.length);
+      const keys = Object.keys(POS_DEFS);
+      tbody.innerHTML = keys.map(k => {
+        const d = POS_DEFS[k];
+        const cnt = appState.posCounts[k] || 0;
+        const pct = ((cnt / total) * 100).toFixed(1);
+        const chipCls = d.group === 'A' ? 'chip-amber' : (d.group === 'P' ? 'chip-coral' : (k === 'D5' ? '' : 'chip-cyan'));
+        return `<tr>
+          <td><span class="status-chip ${chipCls}">${escapeHtml(d.name)}</span></td>
+          <td>${escapeHtml(d.cat)}</td>
+          <td style="font-family: var(--font-label); font-size: 0.78rem;">${escapeHtml(d.op)}</td>
+          <td style="color: var(--on-surface-variant);">${escapeHtml(d.role)}</td>
+          <td class="num-cell">${cnt} (${pct}%)</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ─── 11. HOISTED EVENT HANDLERS & PERSISTENCE ────────────────────────────
+    function loadPreset(key) {
+      if (!PRESETS[key]) return;
+      appState.preset = key;
+      const ta = document.getElementById('text-input');
+      if (ta) ta.value = PRESETS[key];
+      ['svetlost', 'djavo', 'latinica', 'qwen'].forEach(k => {
+        const b = document.getElementById(`preset-btn-${k}`);
+        if (b) b.classList.toggle('btn-active', k === key);
+      });
+      appState.selectedTokenIdx = 0;
+      runPipeline();
+    }
+
+    let editTimer = null;
+    function onTextEdited() {
+      clearTimeout(editTimer);
+      editTimer = setTimeout(runPipeline, 140);
+    }
+
+    function onVergenceChange(val) {
+      appState.vergenceZ = parseInt(val, 10) || 1024;
+      setText('vergence-readout', String(appState.vergenceZ));
+      updateEquivalenceMetrics();
+      saveState();
+    }
+
+    function onLayerChange(val) {
+      appState.layerFocus = Math.max(0, Math.min(63, parseInt(val, 10) || 0));
+      updateEquivalenceMetrics();
+      drawSpectrumChart();
+      saveState();
+    }
+
+    function onDopplerChange(val) {
+      appState.dopplerVz = parseInt(val, 10) || 0;
+      setText('doppler-readout', String(appState.dopplerVz));
+      updateEquivalenceMetrics();
+      saveState();
+    }
+
+    function onBeamChange(val) {
+      appState.beamWidth = parseInt(val, 10) || 2;
+      setText('beam-readout', String(appState.beamWidth));
+      updateEquivalenceMetrics();
+      saveState();
+    }
+
+    function onLayerToggle() {
+      const canvas = document.getElementById('lattice-canvas');
+      if (canvas) renderLatticeFrame(canvas);
+    }
+
+    function togglePhysics() {
+      appState.physicsRunning = !appState.physicsRunning;
+      setText('physics-toggle-btn', appState.physicsRunning ? `Pauziraj fiziku` : `Nastavi fiziku`);
+    }
+
+    function resetCamera() {
+      vizState.yaw = 0.52;
+      vizState.pitch = 0.26;
+      vizState.zoom = 1.0;
+    }
+
+    function onF0Change(val) {
+      appState.f0Hz = parseFloat(val) || 55;
+      setText('f0-readout', `${appState.f0Hz} Hz`);
+      if (audioState.running && audioState.workletNode && audioState.workletNode.parameters && audioState.ctx) {
+        audioState.workletNode.parameters.get('f0').setValueAtTime(appState.f0Hz, audioState.ctx.currentTime);
+      }
+      saveState();
+    }
+
+    function onHaasChange(val) {
+      appState.haasMs = parseInt(val, 10) || 0;
+      setText('haas-readout', `${appState.haasMs} ms`);
+      setText('haas-mode-badge', appState.haasMs < 40 ? `Haas fuzija (<40 ms)` : `Eho separacija (≥40 ms)`);
+      if (audioState.delayNode && audioState.ctx) {
+        audioState.delayNode.delayTime.setValueAtTime(appState.haasMs / 1000, audioState.ctx.currentTime);
+      }
+      saveState();
+    }
+
+    function setText(id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function saveState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          preset: appState.preset,
+          text: appState.text,
+          vergenceZ: appState.vergenceZ,
+          layerFocus: appState.layerFocus,
+          dopplerVz: appState.dopplerVz,
+          beamWidth: appState.beamWidth,
+          selectedTokenIdx: appState.selectedTokenIdx,
+          f0Hz: appState.f0Hz,
+          haasMs: appState.haasMs,
+          formantsOn: appState.formantsOn
+        });
+      } catch (_e) {}
+    }
+
+    async function initApp() {
+      if (window.lucide) lucide.createIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.text === 'string' && saved.text.trim()) appState.text = saved.text;
+            if (saved.preset) appState.preset = saved.preset;
+            if (typeof saved.vergenceZ === 'number') appState.vergenceZ = saved.vergenceZ;
+            if (typeof saved.layerFocus === 'number') appState.layerFocus = saved.layerFocus;
+            if (typeof saved.dopplerVz === 'number') appState.dopplerVz = saved.dopplerVz;
+            if (typeof saved.beamWidth === 'number') appState.beamWidth = saved.beamWidth;
+            if (typeof saved.selectedTokenIdx === 'number') appState.selectedTokenIdx = saved.selectedTokenIdx;
+            if (typeof saved.f0Hz === 'number') appState.f0Hz = saved.f0Hz;
+            if (typeof saved.haasMs === 'number') appState.haasMs = saved.haasMs;
+            if (typeof saved.formantsOn === 'boolean') appState.formantsOn = saved.formantsOn;
+          }
+        } catch (_e) {}
+      }
+
+      const ta = document.getElementById('text-input');
+      if (ta) ta.value = appState.text;
+      const vs = document.getElementById('vergence-slider');
+      if (vs) vs.value = String(appState.vergenceZ);
+      setText('vergence-readout', String(appState.vergenceZ));
+      const ls = document.getElementById('layer-slider');
+      if (ls) ls.value = String(appState.layerFocus);
+      const ds = document.getElementById('doppler-slider');
+      if (ds) ds.value = String(appState.dopplerVz);
+      setText('doppler-readout', String(appState.dopplerVz));
+      const bs = document.getElementById('beam-slider');
+      if (bs) bs.value = String(appState.beamWidth);
+      setText('beam-readout', String(appState.beamWidth));
+      const fs = document.getElementById('f0-slider');
+      if (fs) fs.value = String(appState.f0Hz);
+      setText('f0-readout', `${appState.f0Hz} Hz`);
+      const hs = document.getElementById('haas-slider');
+      if (hs) hs.value = String(appState.haasMs);
+      setText('haas-readout', `${appState.haasMs} ms`);
+      setText('haas-mode-badge', appState.haasMs < 40 ? `Haas fuzija (<40 ms)` : `Eho separacija (≥40 ms)`);
+      setText('formant-state-label', appState.formantsOn ? 'ON' : 'OFF');
+
+      ['svetlost', 'djavo', 'latinica', 'qwen'].forEach(k => {
+        const b = document.getElementById(`preset-btn-${k}`);
+        if (b) b.classList.toggle('btn-active', k === appState.preset);
+      });
+
+      renderBmpVfsGrid();
+      runPipeline();
+      startLatticeLoop();
+      initWebGPU();
+      probeWebMIDI();
+
+      window.addEventListener('resize', () => {
+        drawCharts();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

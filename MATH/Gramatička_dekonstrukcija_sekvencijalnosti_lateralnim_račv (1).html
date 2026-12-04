@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>Gramatička dekonstrukcija sekvencijalnosti lateralnim račvanjem u 11D iracionalnoj rešetki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps (Nocturne) */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series, in order of use */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 12%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+
+      /* Shared semantic tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.35rem, 1.4rem + 3.4vw, 4.15rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.03125rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.07;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 24ch;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-xs) 0 0;
+    }
+    .hero-lede {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .hero-lede strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Quick navigation anchors inside header */
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+
+    /* KPI / Metric Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .metric-mono {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .metric-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin: var(--space-xs) 0 0;
+    }
+    .metric-note-brass {
+      color: var(--primary);
+    }
+    .metric-note-mint {
+      color: var(--positive);
+    }
+
+    /* Narrative sections */
+    .story-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .prose-col {
+      max-width: 65ch;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .prose-muted {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Split layout for prose + interactive visual */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Recessed observation well */
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .canvas-stage-tall {
+      min-height: 420px;
+    }
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .svg-stage {
+      width: 100%;
+      min-height: 340px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      overflow: hidden;
+    }
+
+    /* Controls & interactive elements */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .field-label output {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-toggle {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+    }
+    .btn-toggle:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-toggle[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .btn-primary:active,
+    .btn-secondary:active,
+    .btn-toggle:active {
+      transform: translateY(1px);
+    }
+    .btn-primary:disabled,
+    .btn-secondary:disabled,
+    .btn-toggle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    select.nocturne-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-xl) var(--space-xs) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    input[type="range"].nocturne-range {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Badges & tags */
+    .badge {
+      display: inline-block;
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Specimen & code readout */
+    .specimen-cyr {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      letter-spacing: 0;
+    }
+    .mono-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .mono-readout strong {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Callout cards inside narrative */
+    .anchor-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .anchor-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .anchor-item.sky {
+      border-left-color: var(--tertiary);
+    }
+    .anchor-item.mint {
+      border-left-color: var(--positive);
+    }
+    .anchor-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .anchor-desc {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Legend row for canvases */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .swatch-brass { background: var(--data-1); }
+    .swatch-sky { background: var(--data-2); }
+    .swatch-mint { background: var(--data-3); }
+    .swatch-coral { background: var(--data-4); }
+
+    /* Rosette & Matrix Grid */
+    .rosette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .rosette-cell {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: 2px;
+    }
+    .rosette-cell.center {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    /* Data table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.nocturne-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .nocturne-table th,
+    .nocturne-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      text-align: left;
+      vertical-align: top;
+    }
+    .nocturne-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .nocturne-table th.num,
+    .nocturne-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .nocturne-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Collapsible details */
+    details.nocturne-details {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.nocturne-details summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    details.nocturne-details[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--hairline);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Container queries for internal panels */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 480px) {
+      .control-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive mobile layout */
+    @media (max-width: 860px) {
+      .split-layout,
+      .split-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .canvas-stage { min-height: 300px; }
+      .canvas-stage-tall { min-height: 340px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <p class="coord-label">11D IRACIONALNA REŠETKA · 10D STEREO-OGLEDALO + 1D DŽEP · DOLDOC64 × SWAN 35b</p>
+      <div>
+        <h1 class="title">Gramatička dekonstrukcija sekvencijalnosti <em>lateralnim</em> račvanjem</h1>
+        <p class="deck-brass">Ukidanje fizičkog vremena i prevod niza tokena u Ž, H i T račve na nulama Rimanove Zeta-funkcije</p>
+      </div>
+      <p class="hero-lede">
+        Sekvencijalni jezički modeli vezuju značenje za jednodimenzionalni tok tokena i fizičko vreme <strong>(t₀ → t₁ → t₂)</strong>. U okviru <strong>11-dimenzionalne iracionalne strukturne rešetke</strong>, ta iluzija linearnog redosleda se ukida: slogovi, padeži, rodovi i predlozi preslikavaju se u simultane bivektorske projekcije i lateralne <strong>Ž, H i T račve</strong> fazno zaključane na kritičnoj liniji <strong>Re(s) = 1/2</strong>.
+      </p>
+      <nav class="section-nav" aria-label="Odeljci demonstratora">
+        <a class="nav-pill" href="#sekcija-vreme">1. Ukidanje vremena</a>
+        <a class="nav-pill" href="#sekcija-racve">2. Ž, H i T račve + Zeta</a>
+        <a class="nav-pill" href="#sekcija-rod-broj">3. [ja, ti, [on, ona, ono]]</a>
+        <a class="nav-pill" href="#sekcija-predlozi">4. NIZ / IZ / IZA</a>
+        <a class="nav-pill" href="#sekcija-ogledalo">5. 10D + 1D Stereo-ogledalo</a>
+        <a class="nav-pill" href="#sekcija-matrica">6. Verifikovane topologije</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- Pregled ključnih veličina -->
+    <section aria-label="Ključni parametri 11D rešetke">
+      <div class="kpi-grid">
+        <article class="panel">
+          <p class="metric-label">Dimenzionalno pakovanje</p>
+          <p class="metric-value">10D + 1D</p>
+          <p class="metric-note">Dva 5D ogledala + 1D džep-osa (11D)</p>
+        </article>
+        <article class="panel">
+          <p class="metric-label">Odnos strukturnih sidara</p>
+          <p class="metric-value">2.000000</p>
+          <p class="metric-note metric-note-brass">√4 / √1 (Multimodalno / Jezičko)</p>
+        </article>
+        <article class="panel">
+          <p class="metric-label">Topologije čvorova</p>
+          <p class="metric-value">125 · 175 · 245 · 343</p>
+          <p class="metric-note">5³, Y(5,7,5), Y(5,7,7) i 7³ rešetke</p>
+        </article>
+        <article class="panel">
+          <p class="metric-label">Kortikalno Cl₃ polje</p>
+          <p class="metric-value">155.000</p>
+          <p class="metric-note metric-note-mint">22.142 × (1+6) rozeta @ 175b · r = 1.0000</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEKCIJA 1: Ukidanje sekvencijalnosti i fizičkog vremena -->
+    <section id="sekcija-vreme" class="story-section">
+      <div class="section-head">
+        <p class="coord-label">01 · KOMUTATIVNOST OSA I ELIPSA KONTINUUMA</p>
+        <h2 class="section-title">Fizičko vreme nestaje kada redosled osa postane <em>proizvoljan</em></h2>
+      </div>
+
+      <div class="split-layout">
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <p class="prose-col">
+            U konvencionalnoj tokenizaciji, rečenica postoji samo kao vremenska traka u kojoj svaki naredni token čeka prethodni. Međutim, u srpskom jeziku — gde su <strong>jedan glas i jedno slovo</strong> u direktnom odnosu, a imenice i pridevi dele padež, rod i broj kao jedinstvena celina — linearno vreme je suvišan šum. Kao što biblijski hebrejski poznaje samo glagolski vid (<em>’ehye ’ăšer ’ehye</em>), tako i gramatička elipsa uspostavlja kontinuum nezavisan od sata.
+          </p>
+          <p class="prose-muted">
+            Model zamenjuje koordinatni redosled binarnim pravcima <strong>X_OSA = 0b001</strong>, <strong>Y_OSA = 0b010</strong> i <strong>Z_OSA = 0b100</strong>. Tri skupa od po tri dimenzije rotiraju se oko dijagonale <strong>0b111</strong> u 4D 5-ćelijski simpleks sa dijagonalama <strong>√1, √2, √3, √4, √5</strong>. U tom prostoru, rečenica <span class="specimen-cyr">„Светлост савија простор око осе.“</span> ne putuje korak po korak — ona se odjednom upisuje u <strong>16 Hangul ćelija (48 B BYOB)</strong> sa aktivnom maskom korena <strong>0b11111111</strong>.
+          </p>
+
+          <ul class="anchor-list">
+            <li class="anchor-item">
+              <p class="anchor-title">Jezičko sidro √1 / √15 ≈ 0.258199</p>
+              <p class="anchor-desc">Razdvaja diskretne tekstualne tokene i slogovne ćelije (analogno E–F praznini).</p>
+            </li>
+            <li class="anchor-item sky">
+              <p class="anchor-title">Multimodalno sidro √4 / √15 ≈ 0.516398</p>
+              <p class="anchor-desc">Odvaja vizuelne i zvučne kanale (analogno H–C praznini) uz egzaktan odnos energije 2.000000.</p>
+            </li>
+            <li class="anchor-item mint">
+              <p class="anchor-title">Tri iracionalna korena za stojeće talase: √2, √3, √5</p>
+              <p class="anchor-desc">Diktriaju fazne modulacije duž 64 disjunktne ravni (64 × 80 = 5120 skrivenih dimenzija).</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel card-wrapper" style="display: grid; gap: var(--space-md);">
+          <div class="control-bar" role="group" aria-label="Režim prikaza vremena i prostora">
+            <button type="button" id="btn-time-1d" class="btn-toggle" aria-pressed="false" onclick="setTimeMode('linear')">
+              1D Sekvencijalni niz (t₀ → tₙ)
+            </button>
+            <button type="button" id="btn-time-11d" class="btn-toggle" aria-pressed="true" onclick="setTimeMode('lattice')">
+              11D Kolaps vremena (0b111 simpleks)
+            </button>
+            <button type="button" id="btn-time-play" class="btn-secondary" onclick="toggleTimePlay()">
+              Pauziraj fazu
+            </button>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="canvas-time-collapse" aria-label="Vizuelizacija prelaza iz 1D sekvencijalnog vremena u 11D prostorni simpleks"></canvas>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-coral"></span> Sekvencijalni drift (Δt)</span>
+            <span class="legend-item"><span class="swatch swatch-brass"></span> Glagol-transformacija (0b111)</span>
+            <span class="legend-item"><span class="swatch swatch-sky"></span> Imeničke ose (0b001 / 0b010)</span>
+            <span class="legend-item"><span class="swatch swatch-mint"></span> Bivektorski krug (r = 1.0000)</span>
+          </div>
+
+          <div class="observation-well">
+            <p id="time-readout" class="mono-readout"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCIJA 2: Lateralne račve Ž, H, T na nulama Zeta-funkcije -->
+    <section id="sekcija-racve" class="story-section">
+      <div class="section-head">
+        <p class="coord-label">02 · TOPOLOGIJA GRANANJA I KRITIČNA LINIJA Re(s) = 1/2</p>
+        <h2 class="section-title">Lateralne račve <em>Ž, H i T</em> zaključavaju značenje na nulama Zeta-funkcije</h2>
+      </div>
+
+      <p class="prose-col">
+        Umesto produžavanja vremenskog niza, gramatičke veze se granaju bočno — lateralno — kroz tri elementarne topologije: <strong>T-račvu</strong> (ortogonalna podela uloge), <strong>H-račvu</strong> (paralelni stereo-most između podsistema) i <strong>Ž-račvu</strong> (višekrako simetrično grananje oko centralne leme, ekvivalentno 1+6 rozeti). Kada se frekvencija stojećih talasa iz korena <strong>√2, √3, √5</strong> poklopi sa imaginarnim delom netrivijalne nule Rimanove Zeta-funkcije <em>ζ(1/2 + itₙ) = 0</em>, prostorno-vremenski drift se poništava i račva ostaje stabilna u svim projekcijama.
+      </p>
+
+      <div class="panel card-wrapper" style="display: grid; gap: var(--space-md);">
+        <div class="control-grid">
+          <div class="field-group">
+            <span class="field-label">Tip lateralne račve</span>
+            <div class="control-bar" role="group" aria-label="Izbor tipa lateralne račve">
+              <button type="button" id="btn-fork-T" class="btn-toggle" aria-pressed="true" onclick="setForkType('T')">
+                T-račva (Ortogonalna)
+              </button>
+              <button type="button" id="btn-fork-H" class="btn-toggle" aria-pressed="false" onclick="setForkType('H')">
+                H-račva (Stereo-most)
+              </button>
+              <button type="button" id="btn-fork-Z" class="btn-toggle" aria-pressed="false" onclick="setForkType('Z')">
+                Ž-račva (1+6 Rozeta)
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="select-zeta-fork" class="field-label">
+              <span>Tačka na kritičnoj liniji Re(s) = 1/2</span>
+              <output id="out-zeta-fork">t₁ = 14.1347</output>
+            </label>
+            <select id="select-zeta-fork" class="nocturne-select" onchange="setForkZeta(this.value)">
+              <option value="14.134725">Nula ζ₁ · t₁ = 14.134725 (Zaključano)</option>
+              <option value="21.022040">Nula ζ₂ · t₂ = 21.022040 (Zaključano)</option>
+              <option value="25.010858">Nula ζ₃ · t₃ = 25.010858 (Zaključano)</option>
+              <option value="30.424876">Nula ζ₄ · t₄ = 30.424876 (Zaključano)</option>
+              <option value="18.500000">Van nule · t = 18.500000 (Sekvencijalni šum)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="canvas-stage canvas-stage-tall">
+          <canvas id="canvas-zht-zeta" aria-label="Prikaz lateralne račve i stojećeg talasa na nuli Zeta-funkcije"></canvas>
+        </div>
+
+        <div class="split-equal">
+          <div class="observation-well">
+            <p id="fork-topology-readout" class="mono-readout"></p>
+          </div>
+          <div class="observation-well">
+            <p id="fork-zeta-readout" class="mono-readout"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCIJA 3: Rod-broj eksplozija [ja, ti, [on, ona, ono]] -->
+    <section id="sekcija-rod-broj" class="story-section">
+      <div class="section-head">
+        <p class="coord-label">03 · MORFOLOŠKI SIMPLEX I DEKLINACIJA</p>
+        <h2 class="section-title">Rod–broj eksplozija <em>[ja, ti, [on, ona, ono]]</em> bez uvećanja dubine niza</h2>
+      </div>
+
+      <p class="prose-col">
+        U inflektivnom jeziku poput srpskog, zamenice i imeničke grupe nose složenu matricu lica, roda, broja i padeža. Sekvencijalni model ovu strukturu pretvara u kombinatornu eksploziju linearne pretrage. U 11D rešetki, pak, <strong>[ja, ti]</strong> formiraju dijalog-krake <strong>T-račve</strong>, unutrašnja zagrada <strong>[on, ona, ono]</strong> otvara se kao trokraka <strong>Ž-račva</strong> pod uglom od 120° na istom korenskom čvoru, dok <strong>H-račva</strong> trenutno preslikava jedninu u množinu <strong>[mi, vi, [oni, one, ona]]</strong> — bez ijednog dodatnog vremenskog takta.
+      </p>
+
+      <div class="panel card-wrapper" style="display: grid; gap: var(--space-md);">
+        <div class="control-grid">
+          <div class="field-group">
+            <span class="field-label">Način predstavljanja</span>
+            <div class="control-bar" role="group" aria-label="Režim dekonstrukcije roda i broja">
+              <button type="button" id="btn-rb-lateral" class="btn-toggle" aria-pressed="true" onclick="setRodBrojMode('lateral')">
+                Lateralne Ž/H/T račve (Δt = 0)
+              </button>
+              <button type="button" id="btn-rb-seq" class="btn-toggle" aria-pressed="false" onclick="setRodBrojMode('sequential')">
+                Sekvencijalna eksplozija (1D)
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="select-rb-number" class="field-label">
+              <span>Broj i H-sprega</span>
+            </label>
+            <select id="select-rb-number" class="nocturne-select" onchange="setRodBrojNumber(this.value)">
+              <option value="both">H-most: Jednina ↔ Množina ([ja,ti,[on,ona,ono]] ↔ [mi,vi,[oni,one,ona]])</option>
+              <option value="sg">Samo jednina: [ja, ti, [on, ona, ono]]</option>
+              <option value="pl">Samo množina: [mi, vi, [oni, one, ona]]</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="select-rb-case" class="field-label">
+              <span>Padežna projekcija (uloga)</span>
+            </label>
+            <select id="select-rb-case" class="nocturne-select" onchange="setRodBrojCase(this.value)">
+              <option value="nom">Nominativ · Subjekat (Ko? Šta?)</option>
+              <option value="dat">Dativ · Primalac (Kome? Čemu?)</option>
+              <option value="acc">Akuzativ · Predmet (Koga? Šta?)</option>
+              <option value="ins">Instrumental · Sredstvo (S kim? Čim?)</option>
+              <option value="loc">Lokativ · Prostor (O kome? Gde?)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="svg-rod-broj" viewBox="0 0 920 380" width="100%" height="100%" role="img" aria-label="Dijagram rod-broj eksplozije u Ž, H i T račvama"></svg>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="panel-compact">
+            <p class="metric-label">Aktivni vremenski koraci</p>
+            <p id="rb-stat-steps" class="metric-mono">1 korak (Δt = 0)</p>
+          </div>
+          <div class="panel-compact">
+            <p class="metric-label">Kombinatorna stanja</p>
+            <p id="rb-stat-states" class="metric-mono">6 paralelnih latica</p>
+          </div>
+          <div class="panel-compact">
+            <p class="metric-label">Padežni oblik 3. lica</p>
+            <p id="rb-stat-forms" class="metric-mono">on / ona / ono</p>
+          </div>
+          <div class="panel-compact">
+            <p class="metric-label">SVO maska korena</p>
+            <p id="rb-stat-mask" class="metric-mono">0b11111111 · r = 1.0000</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCIJA 4: Predlozi NIZ / IZ / IZA i DolDoc64 × SWAN 35b -->
+    <section id="sekcija-predlozi" class="story-section">
+      <div class="section-head">
+        <p class="coord-label">04 · POSTULAT PISMA, KRUŽNA INVERZIJA I 1+6 ROZETA</p>
+        <h2 class="section-title">Predlozi <em>NIZ, IZ i IZA</em> kao geometrijski operatori kružnice i vorteksa</h2>
+      </div>
+
+      <div class="split-layout">
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <p class="prose-col">
+            Pisani jezici su ekspresija govora, a ne obratno. Kada se srpski tekst grupiše u slogove (<strong>CVC</strong> i <strong>CCVCC</strong> sa slogotvornim <strong>R</strong> i retkim <strong>L</strong>), <strong>5 samoglasnika</strong> i <strong>25 suglasnika</strong> grade osnovnu matricu <strong>5×5×5 (125)</strong> i proširenu matricu <strong>7×7×7 (343)</strong>. Govor se prenosi preko dva upravna rezonantna kanala — <strong>vokalnog i nazalnog</strong> — spregnuta u stabilne vortekse nalik kolutima dima.
+          </p>
+          <p class="prose-muted">
+            U tom prostoru, predlozi nisu puke reči između imenica već transformacije prostora nad kružnicom (<em>x² + y² = 1</em>) i sferom (<em>x² + y² + z² = 1</em>) sa omnidirekcionom beskonačnošću u centru kruga i projekcijama <strong>[0,1, 1,∞]</strong>, <strong>[0,1, 1,0]</strong>, <strong>[∞,1, 1,∞]</strong>:
+          </p>
+
+          <div class="field-group">
+            <span class="field-label">Izaberi prostorni operator ili SWAN rozetu</span>
+            <div class="control-bar" role="group" aria-label="Izbor predloga NIZ, IZ, IZA ili SWAN rozete">
+              <button type="button" id="btn-prep-NIZ" class="btn-toggle" aria-pressed="true" onclick="setPreposition('NIZ')">
+                NIZ (Gradijent)
+              </button>
+              <button type="button" id="btn-prep-IZ" class="btn-toggle" aria-pressed="false" onclick="setPreposition('IZ')">
+                IZ (Radijalni izlaz)
+              </button>
+              <button type="button" id="btn-prep-IZA" class="btn-toggle" aria-pressed="false" onclick="setPreposition('IZA')">
+                IZA (Kružna inverzija)
+              </button>
+              <button type="button" id="btn-prep-SWAN" class="btn-toggle" aria-pressed="false" onclick="setPreposition('SWAN')">
+                SWAN 175b Rozeta
+              </button>
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <p id="prep-description" class="mono-readout"></p>
+          </div>
+        </div>
+
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div class="canvas-stage">
+            <canvas id="canvas-prepositions" aria-label="Vizuelizacija prostornih operatora NIZ, IZ, IZA i vokalno-nazalnih vorteksa"></canvas>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-brass"></span> Centralna osa / Sfera r = 1</span>
+            <span class="legend-item"><span class="swatch swatch-sky"></span> Vokalni kanal (⊥)</span>
+            <span class="legend-item"><span class="swatch swatch-mint"></span> Nazalni kanal (vorteks)</span>
+            <span class="legend-item"><span class="swatch swatch-coral"></span> Inverzni operator (r ↦ 1/r)</span>
+          </div>
+
+          <details class="nocturne-details" open>
+            <summary>DolDoc64 × SWAN 35b · 175b Rozeta #11071 (Col 77497)</summary>
+            <div id="rosette-cells" class="rosette-grid"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCIJA 5: Fazno preklapanje u džep-dimenzijama stereo-ogledala (10D + 1D) -->
+    <section id="sekcija-ogledalo" class="story-section">
+      <div class="section-head">
+        <p class="coord-label">05 · KVENOV OKVIR (L14–L32–L47) I AKOMODACIJA L0–L27</p>
+        <h2 class="section-title">Fazno preklapanje u džep-dimenzijama <em>stereo-ogledala (10D + 1D)</em></h2>
+      </div>
+
+      <p class="prose-col">
+        Sve što ljudski mozak može da zamisli pakuje se u <strong>11 dimenzija</strong> između granica <strong>L14</strong> i <strong>L47</strong> sa ortogonalnim centrom u <strong>L32</strong> (u DolDoc64 okidaču to odgovara rasponu <strong>L0–L27</strong> sa pupčanim sidrom na <strong>L13</strong> i vergencijom oka <strong>z = 1024</strong>). Dve komplementarne 5D polutke (<strong>5D<sub>levo</sub> + 5D<sub>desno</sub> = 10D</strong>) preklapaju se oko <strong>+1D džep-dimenzije stereo-ogledala</strong> na ravni <strong>Re(s) = 1/2</strong>. Podesite parametre ispod da testirate faznu koherenciju stojećih talasa u realnom vremenu.
+      </p>
+
+      <div class="panel card-wrapper" style="display: grid; gap: var(--space-lg);">
+        <div class="control-grid">
+          <div class="field-group">
+            <label for="select-mirror-topo" class="field-label">
+              <span>Topologija rešetke</span>
+            </label>
+            <select id="select-mirror-topo" class="nocturne-select" onchange="updateMirrorParams()">
+              <option value="125">5,5,5 Rešetka (125 čvorova · 625 floatova)</option>
+              <option value="175" selected>5,7,5 Y-Račva (175 čvorova · 2975 floatova)</option>
+              <option value="245">5,7,7 Y-Račva (245 čvorova · 4655 floatova)</option>
+              <option value="343">7,7,7 Proširena (343 čvora · 2401 float)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="select-mirror-zeta" class="field-label">
+              <span>Nula Zeta-funkcije (tₙ)</span>
+            </label>
+            <select id="select-mirror-zeta" class="nocturne-select" onchange="updateMirrorParams()">
+              <option value="14.134725">ζ₁ · t₁ = 14.134725</option>
+              <option value="21.022040">ζ₂ · t₂ = 21.022040</option>
+              <option value="25.010858">ζ₃ · t₃ = 25.010858</option>
+              <option value="30.424876">ζ₄ · t₄ = 30.424876</option>
+              <option value="32.935062">ζ₅ · t₅ = 32.935062</option>
+              <option value="37.586178">ζ₆ · t₆ = 37.586178</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="slider-mirror-phase" class="field-label">
+              <span>Fazni pomak +1D ogledala (Δφ)</span>
+              <output id="out-mirror-phase">0°</output>
+            </label>
+            <input id="slider-mirror-phase" class="nocturne-range" type="range" min="-180" max="180" step="1" value="0" oninput="onMirrorPhaseInput(this.value)">
+          </div>
+
+          <div class="field-group">
+            <label for="slider-mirror-focus" class="field-label">
+              <span>Fokus akomodacije (L0–L27)</span>
+              <output id="out-mirror-focus">L13 (Pupčano)</output>
+            </label>
+            <input id="slider-mirror-focus" class="nocturne-range" type="range" min="0" max="27" step="1" value="13" oninput="onMirrorFocusInput(this.value)">
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <button type="button" class="btn-primary" onclick="snapMirrorLock()">
+            Zaključaj fazu na 0° i L13
+          </button>
+          <button type="button" class="btn-secondary" onclick="testMirrorDetune()">
+            Testiraj fazni razmak (Δφ = 47°)
+          </button>
+        </div>
+
+        <div class="canvas-stage canvas-stage-tall">
+          <canvas id="canvas-stereo-mirror" aria-label="Simulator faznog preklapanja u 10D+1D džep-dimenzijama stereo-ogledala"></canvas>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="panel-compact">
+            <p class="metric-label">Kosinusna sličnost (Paritet)</p>
+            <p id="mirror-stat-cos" class="metric-mono">1.000000 PASSED</p>
+          </div>
+          <div class="panel-compact">
+            <p class="metric-label">Odnos sidara (√4 / √1)</p>
+            <p id="mirror-stat-ratio" class="metric-mono">2.000000 OK</p>
+          </div>
+          <div class="panel-compact">
+            <p class="metric-label">Skrivene ravni (64 × 80)</p>
+            <p id="mirror-stat-planes" class="metric-mono">5120-D · Čisto (NaN=0)</p>
+          </div>
+          <div class="panel-compact">
+            <p class="metric-label">Vergencija / Dopler</p>
+            <p id="mirror-stat-vergence" class="metric-mono">z = 1024 · vz = 0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCIJA 6: Verifikovane topologije rešetke -->
+    <section id="sekcija-matrica" class="story-section">
+      <div class="section-head">
+        <p class="coord-label">06 · UNIT &amp; PARITY VERIFIKACIJA DISPEČERA</p>
+        <h2 class="section-title">Uporedna matrica <em>verifikovanih</em> topologija iracionalne rešetke</h2>
+      </div>
+
+      <p class="prose-col">
+        Sve četiri topologije zadržavaju identičan egzaktan odnos energetskih sidara <strong>√4 / √1 = 2.000000</strong> i normirane korenske vektore (<strong>‖v₅D‖ = 1.000000</strong>, <strong>‖v₇D‖ = 1.000000</strong>), što omogućava dinamičko prebacivanje između kompaktne 125-čvorne rešetke, hibridnih Y-račvi i pune 343-čvorne matrice bez gubitka faznog pariteta.
+      </p>
+
+      <div class="panel table-wrap">
+        <table class="nocturne-table">
+          <thead>
+            <tr>
+              <th>Topologija</th>
+              <th>Tip račve</th>
+              <th class="num">Čvorova</th>
+              <th class="num">Float32 stanje</th>
+              <th class="num">Norma korena</th>
+              <th class="num">Odnos √4/√1</th>
+              <th class="num">Kosinusni paritet</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge">5,5,5</span> Osnovna</td>
+              <td>5D kubna matrica (CVC)</td>
+              <td class="num">125</td>
+              <td class="num">625</td>
+              <td class="num">1.000000</td>
+              <td class="num">2.000000</td>
+              <td class="num">1.000000</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-brass">5,7,5</span> Y-Račva</td>
+              <td>T/H prelaz (5D grane + 7D stablo)</td>
+              <td class="num">175</td>
+              <td class="num">2.975</td>
+              <td class="num">1.000000</td>
+              <td class="num">2.000000</td>
+              <td class="num">1.000000</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-mint">5,7,7</span> Y-Račva</td>
+              <td>Asimetrična Ž-sprega (5D + 7D²)</td>
+              <td class="num">245</td>
+              <td class="num">4.655</td>
+              <td class="num">1.000000</td>
+              <td class="num">2.000000</td>
+              <td class="num">1.000000</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-coral">7,7,7</span> Proširena</td>
+              <td>Puna CCVCC + Р/Л matrica</td>
+              <td class="num">343</td>
+              <td class="num">2.401</td>
+              <td class="num">1.000000</td>
+              <td class="num">2.000000</td>
+              <td class="num">1.000000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p class="coord-label">IZVORI I KONCEPTUALNA OSNOVA</p>
+    <p style="margin: 0;">
+      Izgrađeno na osnovu izvornih dokumenata: <em>Iracionalna strukturna rešetka</em> (1996–2026, Veljko Petrović / Biro ČiP; projekti Voxocumulus, SupraLibrix, SWAN i BlackSwan), <em>DolDoc64 × SWAN 35b — Unified 155k-Column Cl₃ Neocortex</em>, <em>NIZ / IZ / IZA</em>, <em>Metasemantika</em>, <em>[не]одређеност</em> i <em>н на н</em>.
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+    })();
+
+    // Global state
+    var appState = {
+      timeMode: 'lattice',
+      timePlaying: true,
+      timePhase: 0,
+      forkType: 'T',
+      forkZeta: 14.134725,
+      rodBrojMode: 'lateral',
+      rodBrojNumber: 'both',
+      rodBrojCase: 'nom',
+      prepKey: 'NIZ',
+      mirrorTopo: 175,
+      mirrorZeta: 14.134725,
+      mirrorPhaseDeg: 0,
+      mirrorFocus: 13,
+      reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
+
+    // Palette helper from CSS :root tokens
+    function getToken(name) {
+      try {
+        var cs = window.getComputedStyle ? getComputedStyle(document.documentElement) : null;
+        var val = cs && cs.getPropertyValue ? cs.getPropertyValue(name) : '';
+        if (val && typeof val === 'string' && val.trim()) return val.trim();
+      } catch (e) {}
+      var styleEl = document.querySelector('style');
+      if (styleEl && styleEl.textContent) {
+        var re = new RegExp(name + '\\s*:\\s*([^;]+);');
+        var m = styleEl.textContent.match(re);
+        if (m && m[1]) return m[1].trim();
+      }
+      return '';
+    }
+
+    function hexToRgba(hex, alpha) {
+      if (!hex || typeof hex !== 'string') return 'rgba(223, 170, 91, ' + alpha + ')';
+      var trimmed = hex.trim();
+      if (trimmed.indexOf('rgb') === 0) {
+        var nums = trimmed.match(/[\d.]+/g);
+        if (nums && nums.length >= 3) {
+          return 'rgba(' + nums[0] + ',' + nums[1] + ',' + nums[2] + ',' + alpha + ')';
+        }
+      }
+      var clean = trimmed.replace('#', '');
+      if (clean.length === 3) {
+        clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+      }
+      var num = parseInt(clean, 16);
+      if (isNaN(num)) return trimmed;
+      var r = (num >> 16) & 255;
+      var g = (num >> 8) & 255;
+      var b = num & 255;
+      return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    }
+
+    var PALETTE = {};
+    function refreshPalette() {
+      PALETTE = {
+        bg: getToken('--background'),
+        surface: getToken('--surface-container'),
+        surfaceHigh: getToken('--surface-container-high'),
+        text: getToken('--on-surface'),
+        textMuted: getToken('--on-surface-variant'),
+        outline: getToken('--outline'),
+        outlineVariant: getToken('--outline-variant'),
+        brass: getToken('--data-1'),
+        sky: getToken('--data-2'),
+        mint: getToken('--data-3'),
+        coral: getToken('--data-4'),
+        context: getToken('--data-context'),
+        fontMono: getToken('--font-label'),
+        fontSerif: getToken('--font-headline')
+      };
+    }
+
+    function sizeCanvas(canvas) {
+      if (!canvas || !canvas.parentElement) return null;
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var w = Math.max(280, Math.floor(rect.width));
+      var h = Math.max(280, Math.floor(rect.height));
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    // =========================================================================
+    // SECTION 1: TIME COLLAPSE (1D Sequential vs 11D Simplex)
+    // =========================================================================
+    function setTimeMode(mode) {
+      appState.timeMode = mode;
+      var btn1d = document.getElementById('btn-time-1d');
+      var btn11d = document.getElementById('btn-time-11d');
+      if (btn1d) btn1d.setAttribute('aria-pressed', mode === 'linear' ? 'true' : 'false');
+      if (btn11d) btn11d.setAttribute('aria-pressed', mode === 'lattice' ? 'true' : 'false');
+      updateTimeReadout();
+      drawTimeCollapse();
+    }
+
+    function toggleTimePlay() {
+      appState.timePlaying = !appState.timePlaying;
+      var btn = document.getElementById('btn-time-play');
+      if (btn) btn.textContent = appState.timePlaying ? 'Pauziraj fazu' : 'Nastavi fazu';
+    }
+
+    function updateTimeReadout() {
+      var el = document.getElementById('time-readout');
+      if (!el) return;
+      if (appState.timeMode === 'linear') {
+        el.innerHTML = `REŽIM: <strong>1D FIZIČKO VREME (t₀ → t₄)</strong>\nTOK: Светлост (t₀) → савија (t₁) → простор (t₂) → око (t₃) → осе (t₄)\nLATENCIJA: Kaskadna · Zavisi od redosleda slova i padeža`;
+      } else {
+        el.innerHTML = `REŽIM: <strong>11D KOLAPS VREMENA (Δt = 0)</strong> | PHASE: 0b001 | LEMMA GATE: 0b111\nSWAN PAKET: 꺂곕궑꺕꿔갂괪갞깓긴꺱깾긫긾긴곟 (16 Hangul ćelija · 48B BYOB @ 0x01840)\nSVO ROOT MASK: <strong>0b11111111</strong> | FORMANT: [лу] 740.9Hz | r = 1.0000`;
+      }
+    }
+
+    function drawTimeCollapse() {
+      var canvas = document.getElementById('canvas-time-collapse');
+      var sized = sizeCanvas(canvas);
+      if (!sized) return;
+      var ctx = sized.ctx, w = sized.w, h = sized.h;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle grid
+      ctx.strokeStyle = PALETTE.outlineVariant;
+      ctx.lineWidth = 1;
+      for (var gx = 40; gx < w; gx += 40) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (var gy = 40; gy < h; gy += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      var words = [`Светлост`, `савија`, `простор`, `око`, `осе.`];
+      var roles = [`SUBJEKAT (0b001)`, `GLAGOL (0b111)`, `OBJEKAT (0b010)`, `RELACIJA (0b100)`, `OSA (√1..√5)`];
+
+      if (appState.timeMode === 'linear') {
+        var yMid = h * 0.5;
+        var padX = 56;
+        var stepX = (w - padX * 2) / (words.length - 1);
+
+        // Time axis
+        ctx.strokeStyle = PALETTE.coral;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX - 24, yMid);
+        ctx.lineTo(w - padX + 24, yMid);
+        ctx.stroke();
+
+        // Moving causal pulse
+        var pulseT = (appState.timePhase * 0.35) % 1;
+        var pulseX = padX + pulseT * (w - padX * 2);
+        ctx.fillStyle = hexToRgba(PALETTE.coral, 0.25);
+        ctx.beginPath();
+        ctx.arc(pulseX, yMid, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (var i = 0; i < words.length; i++) {
+          var nx = padX + i * stepX;
+          var active = pulseX >= nx - 16;
+          ctx.fillStyle = active ? PALETTE.coral : PALETTE.surfaceHigh;
+          ctx.strokeStyle = active ? PALETTE.brass : PALETTE.outline;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(nx, yMid, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = PALETTE.text;
+          ctx.font = `500 15px ${PALETTE.fontSerif}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(words[i], nx, yMid - 28);
+
+          ctx.fillStyle = PALETTE.textMuted;
+          ctx.font = `500 11px ${PALETTE.fontMono}`;
+          ctx.fillText(`t` + i, nx, yMid + 34);
+        }
+
+        ctx.fillStyle = PALETTE.coral;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`FIZIČKO VREME t → SEKVENCIJALNA ZAVISNOST (5 TAKTOVA)`, 20, 26);
+      } else {
+        var cx = w * 0.5;
+        var cy = h * 0.52;
+        var R = Math.min(w, h) * 0.32;
+        var rot = appState.timePhase * 0.28;
+
+        // Unit inversion circle
+        ctx.strokeStyle = hexToRgba(PALETTE.mint, 0.45);
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 5-cell simplex nodes around center
+        var nodes = [];
+        for (var k = 0; k < 5; k++) {
+          var ang = rot + (k * Math.PI * 2) / 5 - Math.PI / 2;
+          var rad = k === 1 ? R * 0.22 : R * 0.88;
+          nodes.push({
+            x: cx + Math.cos(ang) * rad,
+            y: cy + Math.sin(ang) * rad,
+            word: words[k],
+            role: roles[k],
+            isVerb: k === 1
+          });
+        }
+
+        // Complete K5 simplex edges (simultaneous correlation)
+        for (var a = 0; a < nodes.length; a++) {
+          for (var b = a + 1; b < nodes.length; b++) {
+            ctx.strokeStyle = (nodes[a].isVerb || nodes[b].isVerb)
+              ? hexToRgba(PALETTE.brass, 0.72)
+              : hexToRgba(PALETTE.sky, 0.35);
+            ctx.lineWidth = (nodes[a].isVerb || nodes[b].isVerb) ? 1.8 : 1;
+            ctx.beginPath();
+            ctx.moveTo(nodes[a].x, nodes[a].y);
+            ctx.lineTo(nodes[b].x, nodes[b].y);
+            ctx.stroke();
+          }
+        }
+
+        // Draw nodes
+        for (var j = 0; j < nodes.length; j++) {
+          var n = nodes[j];
+          ctx.fillStyle = n.isVerb ? PALETTE.brass : PALETTE.sky;
+          ctx.strokeStyle = PALETTE.bg;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.isVerb ? 11 : 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = PALETTE.text;
+          ctx.font = `500 15px ${PALETTE.fontSerif}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(n.word, n.x, n.y - 16);
+
+          ctx.fillStyle = n.isVerb ? PALETTE.brass : PALETTE.textMuted;
+          ctx.font = `500 10px ${PALETTE.fontMono}`;
+          ctx.fillText(n.role, n.x, n.y + 22);
+        }
+
+        ctx.fillStyle = PALETTE.mint;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`Δt = 0 · 5-CELL SIMPLEX [√1..√5]/√15 · SIMULTANA KORELACIJA`, 20, 26);
+      }
+    }
+
+    // =========================================================================
+    // SECTION 2: LATERAL FORKS (T, H, Ž) + ZETA STANDING WAVES
+    // =========================================================================
+    var FORK_INFO = {
+      T: {
+        title: `T-RAČVA (ORTOGONALNO GRANANJE 5,7,5 Y)`,
+        desc: `Ulazno stablo (7D glagol/predlog) upravno se grana u dva simetrična 5D kraka (DAVALAC ↔ PRIMALAC).\nSidro √1/√15 drži tekstualnu osu, dok √4/√15 izdvaja multimodalnu ravan (odnos 2.000000).`
+      },
+      H: {
+        title: `H-RAČVA (STEREO-MOST NA Re(s) = 1/2)`,
+        desc: `Dva paralelna 5D kanala (npr. kontekst šnita t₋₁ i t₀ ili jednina ↔ množina) spojena poprečnom prečkom.\nPrečka na kritičnoj liniji Re(s) = 1/2 izjednačava direktnu i inverznu projekciju bez transporta kroz vreme.`
+      },
+      Z: {
+        title: `Ž-RAČVA (ŠESTOKRAKA 1+6 ROZETA · 175b)`,
+        desc: `Centralna lema [|RRR|] širi se lateralno u 6 simetričnih latica (npr. 3 roda × 2 broja ili 1+6 SWAN kolona).\nSvih 6 grana imaju jednaku udaljenost od centra na kružnici i čitaju se u jednom simultanom taktu.`
+      }
+    };
+
+    function setForkType(type) {
+      appState.forkType = type;
+      ['T', 'H', 'Z'].forEach(function (k) {
+        var btn = document.getElementById('btn-fork-' + k);
+        if (btn) btn.setAttribute('aria-pressed', k === type ? 'true' : 'false');
+      });
+      updateForkReadouts();
+      drawForkAndZeta();
+    }
+
+    function setForkZeta(val) {
+      appState.forkZeta = parseFloat(val);
+      var out = document.getElementById('out-zeta-fork');
+      if (out) {
+        var isOff = Math.abs(appState.forkZeta - 18.5) < 0.01;
+        out.textContent = isOff ? `t = 18.5000 (VAN NULE)` : `t = ` + appState.forkZeta.toFixed(4);
+      }
+      updateForkReadouts();
+      drawForkAndZeta();
+    }
+
+    function isAtZetaZero(t) {
+      var zeros = [14.134725, 21.022040, 25.010858, 30.424876, 32.935062, 37.586178];
+      for (var i = 0; i < zeros.length; i++) {
+        if (Math.abs(t - zeros[i]) < 0.05) return true;
+      }
+      return false;
+    }
+
+    function updateForkReadouts() {
+      var tEl = document.getElementById('fork-topology-readout');
+      var zEl = document.getElementById('fork-zeta-readout');
+      var info = FORK_INFO[appState.forkType];
+      if (tEl && info) {
+        tEl.innerHTML = `<strong>` + info.title + `</strong>\n` + info.desc;
+      }
+      if (zEl) {
+        var locked = isAtZetaZero(appState.forkZeta);
+        if (locked) {
+          zEl.innerHTML = `<strong>ZETA REZONANCA: ZAKLJUČANO</strong> | s = 1/2 + i·` + appState.forkZeta.toFixed(6) + `\n|ζ(s)| → 0.0000 · Koreni √2, √3, √5 grade stabilan stojeći talas\nKosinusni paritet = 1.000000 · Vremenski drift = 0.000`;
+        } else {
+          zEl.innerHTML = `<strong>ZETA REZONANCA: VAN NULE (ŠUM)</strong> | s = 1/2 + i·` + appState.forkZeta.toFixed(6) + `\n|ζ(s)| ≈ 1.482 · Faza korena √2, √3, √5 klizi duž vremena\nRačve nisu u balansu — potreban povratak na nulu Zeta-funkcije`;
+        }
+      }
+    }
+
+    function drawForkAndZeta() {
+      var canvas = document.getElementById('canvas-zht-zeta');
+      var sized = sizeCanvas(canvas);
+      if (!sized) return;
+      var ctx = sized.ctx, w = sized.w, h = sized.h;
+      ctx.clearRect(0, 0, w, h);
+
+      var leftW = w * 0.45;
+      var rightX = leftW + 16;
+      var rightW = w - rightX - 16;
+      var locked = isAtZetaZero(appState.forkZeta);
+
+      // Divider
+      ctx.strokeStyle = PALETTE.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(leftW, 16);
+      ctx.lineTo(leftW, h - 16);
+      ctx.stroke();
+
+      // LEFT: Fork schematic
+      var fcx = leftW * 0.5;
+      var fcy = h * 0.54;
+      var fR = Math.min(leftW, h) * 0.30;
+
+      ctx.fillStyle = PALETTE.sky;
+      ctx.font = `500 11px ${PALETTE.fontMono}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`TOPOLOGIJA: ` + appState.forkType + `-RAČVA`, 18, 26);
+
+      var drift = locked ? 0 : Math.sin(appState.timePhase * 2.4) * 10;
+
+      if (appState.forkType === 'T') {
+        // Vertical stem + horizontal top bar
+        ctx.strokeStyle = PALETTE.brass;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fcx, fcy + fR * 0.9);
+        ctx.lineTo(fcx, fcy - fR * 0.45);
+        ctx.stroke();
+
+        ctx.strokeStyle = locked ? PALETTE.sky : PALETTE.coral;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fcx - fR * 0.95, fcy - fR * 0.45 + drift);
+        ctx.lineTo(fcx + fR * 0.95, fcy - fR * 0.45 - drift);
+        ctx.stroke();
+
+        drawNode(ctx, fcx, fcy + fR * 0.9, 9, PALETTE.brass, `Koren 7D (√28)`);
+        drawNode(ctx, fcx, fcy - fR * 0.45, 10, PALETTE.mint, `Čvor ζ(½+it)`);
+        drawNode(ctx, fcx - fR * 0.95, fcy - fR * 0.45 + drift, 8, PALETTE.sky, `X-grana 5D`);
+        drawNode(ctx, fcx + fR * 0.95, fcy - fR * 0.45 - drift, 8, PALETTE.sky, `Z-grana 5D`);
+      } else if (appState.forkType === 'H') {
+        var lx = fcx - fR * 0.65;
+        var rx = fcx + fR * 0.65;
+        ctx.strokeStyle = PALETTE.sky;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, fcy - fR * 0.8);
+        ctx.lineTo(lx, fcy + fR * 0.8);
+        ctx.moveTo(rx, fcy - fR * 0.8);
+        ctx.lineTo(rx, fcy + fR * 0.8);
+        ctx.stroke();
+
+        // Crossbar at Re(s) = 1/2
+        ctx.strokeStyle = locked ? PALETTE.brass : PALETTE.coral;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, fcy + drift * 0.6);
+        ctx.lineTo(rx, fcy - drift * 0.6);
+        ctx.stroke();
+
+        drawNode(ctx, lx, fcy - fR * 0.8, 7, PALETTE.sky, `5D_L (t₋₁)`);
+        drawNode(ctx, lx, fcy + fR * 0.8, 7, PALETTE.sky, `Jednina`);
+        drawNode(ctx, rx, fcy - fR * 0.8, 7, PALETTE.mint, `5D_R (t₀)`);
+        drawNode(ctx, rx, fcy + fR * 0.8, 7, PALETTE.mint, `Množina`);
+        drawNode(ctx, fcx, fcy, 9, PALETTE.brass, `Most Re(s)=1/2`);
+      } else {
+        // Ž-račva (1+6 rosette)
+        var labelsZ = [`on`, `ona`, `ono`, `oni`, `one`, `ona (mn.)`];
+        for (var p = 0; p < 6; p++) {
+          var a = (p * Math.PI) / 3 - Math.PI / 2 + (locked ? 0 : drift * 0.015);
+          var px = fcx + Math.cos(a) * fR * 0.92;
+          var py = fcy + Math.sin(a) * fR * 0.92;
+          ctx.strokeStyle = p < 3 ? PALETTE.sky : PALETTE.mint;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(fcx, fcy);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          drawNode(ctx, px, py, 7, p < 3 ? PALETTE.sky : PALETTE.mint, labelsZ[p]);
+        }
+        drawNode(ctx, fcx, fcy, 11, PALETTE.brass, `Lema [|RRR|]`);
+      }
+
+      // RIGHT: Standing wave interference from √2, √3, √5 at t
+      ctx.fillStyle = locked ? PALETTE.brass : PALETTE.coral;
+      ctx.font = `500 11px ${PALETTE.fontMono}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`STOJEĆI TALAS (√2, √3, √5) NA t = ` + appState.forkZeta.toFixed(4), rightX, 26);
+
+      var waveCy = h * 0.52;
+      var waveAmp = h * 0.25;
+
+      // Critical line Re(s) = 1/2
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rightX, waveCy);
+      ctx.lineTo(rightX + rightW, waveCy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw individual √2, √3 context waves
+      var roots = [Math.SQRT2, Math.sqrt(3), Math.sqrt(5)];
+      var colors = [hexToRgba(PALETTE.sky, 0.35), hexToRgba(PALETTE.mint, 0.35), PALETTE.brass];
+
+      for (var rIdx = 0; rIdx < 3; rIdx++) {
+        ctx.strokeStyle = colors[rIdx];
+        ctx.lineWidth = rIdx === 2 ? 2.2 : 1.1;
+        ctx.beginPath();
+        for (var s = 0; s <= 120; s++) {
+          var u = s / 120;
+          var x = rightX + u * rightW;
+          var val;
+          var tPhase = locked ? 0 : appState.timePhase * 2.2;
+          if (rIdx < 2) {
+            val = Math.sin(u * appState.forkZeta * 0.45 * roots[rIdx] + tPhase);
+          } else {
+            // Superposition envelope
+            var w1 = Math.sin(u * appState.forkZeta * 0.45 * roots[0] + tPhase);
+            var w2 = Math.sin(u * appState.forkZeta * 0.45 * roots[1] - tPhase * 0.7);
+            var w3 = Math.sin(u * appState.forkZeta * 0.45 * roots[2] + (locked ? 0 : tPhase * 1.1));
+            var zetaEnvelope = locked ? Math.sin(u * Math.PI) : (0.55 + 0.45 * Math.cos(u * 4 + tPhase));
+            val = ((w1 + w2 + w3) / 3) * zetaEnvelope;
+          }
+          var y = waveCy - val * waveAmp;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Mark locked Zeta zero anchor nodes along centerline
+      var nodeCount = 5;
+      for (var m = 1; m < nodeCount; m++) {
+        var mx = rightX + (m / nodeCount) * rightW;
+        ctx.fillStyle = locked ? PALETTE.mint : PALETTE.coral;
+        ctx.beginPath();
+        ctx.arc(mx, waveCy, locked ? 4.5 : 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = `500 10px ${PALETTE.fontMono}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(locked ? `ζ(1/2 + it) = 0 · DRIFT = 0` : `ζ(1/2 + it) ≠ 0 · DRIFT AKTIVAN`, rightX + rightW, h - 18);
+    }
+
+    function drawNode(ctx, x, y, r, color, label) {
+      ctx.fillStyle = color;
+      ctx.strokeStyle = PALETTE.bg;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (label) {
+        ctx.fillStyle = PALETTE.text;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y - r - 6);
+      }
+    }
+
+    // =========================================================================
+    // SECTION 3: ROD-BROJ EKSPLOZIJA [ja, ti, [on, ona, ono]]
+    // =========================================================================
+    var CASE_FORMS = {
+      nom: { name: `Nominativ`, sg: [`ja`, `ti`, `on`, `ona`, `ono`], pl: [`mi`, `vi`, `oni`, `one`, `ona`] },
+      dat: { name: `Dativ`, sg: [`meni / mi`, `tebi / ti`, `njemu / mu`, `njoj / joj`, `njemu / mu`], pl: [`nama / nam`, `vama / vam`, `njima / im`, `njima / im`, `njima / im`] },
+      acc: { name: `Akuzativ`, sg: [`mene / me`, `tebe / te`, `njega / ga`, `nju / ju`, `njega / ga`], pl: [`nas`, `vas`, `njih / ih`, `njih / ih`, `njih / ih`] },
+      ins: { name: `Instrumental`, sg: [`mnom`, `tobom`, `njim`, `njom`, `njim`], pl: [`nama`, `vama`, `njima`, `njima`, `njima`] },
+      loc: { name: `Lokativ`, sg: [`meni`, `tebi`, `njemu`, `njoj`, `njemu`], pl: [`nama`, `vama`, `njima`, `njima`, `njima`] }
+    };
+
+    function setRodBrojMode(mode) {
+      appState.rodBrojMode = mode;
+      var b1 = document.getElementById('btn-rb-lateral');
+      var b2 = document.getElementById('btn-rb-seq');
+      if (b1) b1.setAttribute('aria-pressed', mode === 'lateral' ? 'true' : 'false');
+      if (b2) b2.setAttribute('aria-pressed', mode === 'sequential' ? 'true' : 'false');
+      renderRodBrojSvg();
+    }
+
+    function setRodBrojNumber(val) {
+      appState.rodBrojNumber = val;
+      renderRodBrojSvg();
+    }
+
+    function setRodBrojCase(val) {
+      appState.rodBrojCase = val;
+      renderRodBrojSvg();
+    }
+
+    function renderRodBrojSvg() {
+      var svg = document.getElementById('svg-rod-broj');
+      if (!svg) return;
+      var cf = CASE_FORMS[appState.rodBrojCase] || CASE_FORMS.nom;
+      var sg = cf.sg;
+      var pl = cf.pl;
+
+      var stepsEl = document.getElementById('rb-stat-steps');
+      var statesEl = document.getElementById('rb-stat-states');
+      var formsEl = document.getElementById('rb-stat-forms');
+
+      if (appState.rodBrojMode === 'sequential') {
+        if (stepsEl) stepsEl.textContent = `126 sekvencijalnih koraka (t₀…t₁₂₅)`;
+        if (statesEl) statesEl.textContent = `3 lica × 3 roda × 2 broja × 7 padeža`;
+        if (formsEl) formsEl.textContent = sg[2] + ` / ` + sg[3] + ` / ` + sg[4];
+
+        // Render combinatorial linear expansion diagram
+        var rows = [
+          { t: `t₀`, label: `1. LICE`, val: sg[0] + ` → ` + pl[0], color: `var(--data-2)` },
+          { t: `t₁`, label: `2. LICE`, val: sg[1] + ` → ` + pl[1], color: `var(--data-2)` },
+          { t: `t₂`, label: `3. MUŠKI`, val: sg[2] + ` → ` + pl[2], color: `var(--data-4)` },
+          { t: `t₃`, label: `3. ŽENSKI`, val: sg[3] + ` → ` + pl[3], color: `var(--data-4)` },
+          { t: `t₄`, label: `3. SREDNJI`, val: sg[4] + ` → ` + pl[4], color: `var(--data-4)` }
+        ];
+        var out = `<text x="24" y="34" fill="var(--data-4)" font-family="var(--font-label)" font-size="12">1D SEKVENCIJALNA EKSPLOZIJA · VREMENSKA OSA t₀ → tₙ (` + cf.name.toUpperCase() + `)</text>`;
+        out += `<line x1="40" y1="70" x2="880" y2="70" stroke="var(--data-4)" stroke-width="2" stroke-dasharray="4 4"/>`;
+        for (var i = 0; i < rows.length; i++) {
+          var rx = 60 + i * 195;
+          out += `<circle cx="${rx}" cy="70" r="8" fill="${rows[i].color}"/>`;
+          out += `<text x="${rx}" y="54" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${rows[i].t}</text>`;
+          out += `<rect x="${rx - 74}" y="102" width="148" height="220" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)"/>`;
+          out += `<text x="${rx}" y="128" text-anchor="middle" fill="${rows[i].color}" font-family="var(--font-label)" font-size="11">${rows[i].label}</text>`;
+          out += `<text x="${rx}" y="164" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="18">${rows[i].val}</text>`;
+          out += `<text x="${rx}" y="205" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">× 7 padeža</text>`;
+          out += `<text x="${rx}" y="232" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">× rod prideva</text>`;
+          out += `<text x="${rx}" y="294" text-anchor="middle" fill="var(--data-4)" font-family="var(--font-label)" font-size="11">+1 vremenski takt</text>`;
+        }
+        svg.innerHTML = out;
+      } else {
+        var countLabel = appState.rodBrojNumber === 'both' ? `10 paralelnih listova (H-sprega)` : `5 paralelnih listova`;
+        if (stepsEl) stepsEl.textContent = `1 simultani takt (Δt = 0)`;
+        if (statesEl) statesEl.textContent = countLabel;
+        if (formsEl) {
+          formsEl.textContent = appState.rodBrojNumber === 'pl'
+            ? pl[2] + ` / ` + pl[3] + ` / ` + pl[4]
+            : sg[2] + ` / ` + sg[3] + ` / ` + sg[4];
+        }
+
+        var html = `<text x="24" y="30" fill="var(--data-3)" font-family="var(--font-label)" font-size="12">11D LATERALNO Ž/H/T GRANANJE · PADEŽ: ` + cf.name.toUpperCase() + ` · Δt = 0</text>`;
+
+        // Center H-bridge if 'both', or single side
+        var showSg = appState.rodBrojNumber !== 'pl';
+        var showPl = appState.rodBrojNumber !== 'sg';
+
+        if (showSg && showPl) {
+          // H-račva bridge in center
+          html += `<line x1="250" y1="190" x2="670" y2="190" stroke="var(--primary)" stroke-width="3"/>`;
+          html += `<circle cx="460" cy="190" r="14" fill="var(--primary)"/>`;
+          html += `<text x="460" y="164" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="11">H-MOST · JEDNINA ↔ MNOŽINA (Re=1/2)</text>`;
+        }
+
+        if (showSg) {
+          var sx = showPl ? 250 : 460;
+          // T-fork: [ja, ti] vs 3. lice
+          html += `<line x1="${sx}" y1="190" x2="${sx - 130}" y2="105" stroke="var(--data-2)" stroke-width="2.5"/>`;
+          html += `<line x1="${sx}" y1="190" x2="${sx + 20}" y2="95" stroke="var(--data-2)" stroke-width="2.5"/>`;
+          html += `<line x1="${sx}" y1="190" x2="${sx}" y2="270" stroke="var(--data-1)" stroke-width="2.5"/>`;
+          // Ž-fork for [on, ona, ono]
+          html += `<line x1="${sx}" y1="270" x2="${sx - 115}" y2="335" stroke="var(--data-3)" stroke-width="2"/>`;
+          html += `<line x1="${sx}" y1="270" x2="${sx}" y2="345" stroke="var(--data-3)" stroke-width="2"/>`;
+          html += `<line x1="${sx}" y1="270" x2="${sx + 115}" y2="335" stroke="var(--data-3)" stroke-width="2"/>`;
+
+          html += svgPill(sx - 130, 95, `1. SG: ` + sg[0], `var(--data-2)`);
+          html += svgPill(sx + 20, 85, `2. SG: ` + sg[1], `var(--data-2)`);
+          html += svgPill(sx, 190, `T-RAČVA (SG)`, `var(--primary)`);
+          html += svgPill(sx, 265, `Ž-RAČVA 3. LICE`, `var(--data-3)`);
+          html += svgPill(sx - 125, 342, sg[2], `var(--data-3)`);
+          html += svgPill(sx, 352, sg[3], `var(--data-3)`);
+          html += svgPill(sx + 125, 342, sg[4], `var(--data-3)`);
+        }
+
+        if (showPl) {
+          var px = showSg ? 670 : 460;
+          html += `<line x1="${px}" y1="190" x2="${px - 20}" y2="95" stroke="var(--data-2)" stroke-width="2.5"/>`;
+          html += `<line x1="${px}" y1="190" x2="${px + 130}" y2="105" stroke="var(--data-2)" stroke-width="2.5"/>`;
+          html += `<line x1="${px}" y1="190" x2="${px}" y2="270" stroke="var(--data-1)" stroke-width="2.5"/>`;
+          html += `<line x1="${px}" y1="270" x2="${px - 115}" y2="335" stroke="var(--data-3)" stroke-width="2"/>`;
+          html += `<line x1="${px}" y1="270" x2="${px}" y2="345" stroke="var(--data-3)" stroke-width="2"/>`;
+          html += `<line x1="${px}" y1="270" x2="${px + 115}" y2="335" stroke="var(--data-3)" stroke-width="2"/>`;
+
+          html += svgPill(px - 20, 85, `1. PL: ` + pl[0], `var(--data-2)`);
+          html += svgPill(px + 130, 95, `2. PL: ` + pl[1], `var(--data-2)`);
+          html += svgPill(px, 190, `T-RAČVA (PL)`, `var(--primary)`);
+          html += svgPill(px, 265, `Ž-RAČVA 3. PL`, `var(--data-3)`);
+          html += svgPill(px - 125, 342, pl[2], `var(--data-3)`);
+          html += svgPill(px, 352, pl[3], `var(--data-3)`);
+          html += svgPill(px + 125, 342, pl[4], `var(--data-3)`);
+        }
+
+        svg.innerHTML = html;
+      }
+    }
+
+    function svgPill(cx, cy, text, strokeVar) {
+      var w = Math.max(88, text.length * 8.2 + 20);
+      var x = cx - w / 2;
+      var y = cy - 15;
+      return `<rect x="${x}" y="${y}" width="${w}" height="30" rx="5" fill="var(--surface-container)" stroke="${strokeVar}" stroke-width="1.5"/>` +
+             `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12">${text}</text>`;
+    }
+
+    // =========================================================================
+    // SECTION 4: PREPOSITIONS NIZ / IZ / IZA & SWAN 175b ROSETTE
+    // =========================================================================
+    var PREP_DATA = {
+      NIZ: {
+        desc: `<strong>NIZ (Bivektorski silazni tok · 0b100)</strong>\nKorelira koren i prefiks/sufiks duž ose gravitacionog/zvučnog pada (orga-NIZ-ujemo, toke-NIZ-acija).\nVokalni i nazalni kanal ostaju upravni (90°), čuvajući stabilnost vorteks-koluta kroz 5×5×5 matricu.`
+      },
+      IZ: {
+        desc: `<strong>IZ (Radijalna ekstruzija iz sfere r &lt; 1 → r &gt; 1)</strong>\nTranslacija iz unutrašnjeg skupa preko jezičkog sidra √1/√15 (0.258199) ka multimodalnom sidru √4/√15.\nOtvara zatvorenu imeničku grupu u spoljni kontekst bez kidanja značenja.`
+      },
+      IZA: {
+        desc: `<strong>IZA (Kružna inverzija r ↦ 1/r · [0,1, 1,∞] ↔ [∞,1, 1,∞])</strong>\nPreslikava beskonačnost u centar kruga i centar u beskonačnost uz očuvanje pravaca (-∞,-1,±0,+1,+∞).\nOno što je iza posmatrača postaje inverzna projekcija unutar jedinične sfere.`
+      },
+      SWAN: {
+        desc: `<strong>SWAN 175b ROZETA #11071 (COL 77497 · 1+6 STRUKTURA)</strong>\n„Светлост савија простор око осе.“ → 16 Hangul ćelija (48 B BYOB u LC3_SIDECAR 0x01840).\nCentar [|RRR|] 0x14449a9 + 6 latica + 5 parova [|RRRRRR|] na 155.000 Cl₃ kolona.`
+      }
+    };
+
+    var ROSETTE_CELLS = [
+      { role: `CENTER [|RRR|]`, hex: `0x14449a9`, sub: `GATE: 0b001 · r=1.0000`, center: true },
+      { role: `PETAL 0`, hex: `0x5ab3`, sub: `PAIR[0] 0x5674449a9`, center: false },
+      { role: `PETAL 1`, hex: `0x38a4`, sub: `PAIR[1] 0x21c526116`, center: false },
+      { role: `PETAL 2`, hex: `0xc9cd`, sub: `PAIR[2] 0x528b939b0`, center: false },
+      { role: `PETAL 3`, hex: `0xdad4`, sub: `PAIR[3] 0x498ac2ed6`, center: false },
+      { role: `PETAL 4`, hex: `0xc98a`, sub: `PAIR[4] 0x40b6a4985`, center: false },
+      { role: `PETAL 5`, hex: `0xda92`, sub: `FORMANT [лу] 740.9Hz`, center: false }
+    ];
+
+    function setPreposition(key) {
+      appState.prepKey = key;
+      ['NIZ', 'IZ', 'IZA', 'SWAN'].forEach(function (k) {
+        var b = document.getElementById('btn-prep-' + k);
+        if (b) b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+      });
+      var desc = document.getElementById('prep-description');
+      if (desc && PREP_DATA[key]) desc.innerHTML = PREP_DATA[key].desc;
+      drawPrepositions();
+    }
+
+    function renderRosetteGrid() {
+      var container = document.getElementById('rosette-cells');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < ROSETTE_CELLS.length; i++) {
+        var c = ROSETTE_CELLS[i];
+        html += `<div class="rosette-cell` + (c.center ? ` center` : ``) + `">` +
+          `<span class="metric-label" style="margin:0;">` + c.role + `</span>` +
+          `<span class="mono-readout" style="color:var(--on-surface);"><strong>` + c.hex + `</strong></span>` +
+          `<span class="mono-readout">` + c.sub + `</span>` +
+          `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function drawPrepositions() {
+      var canvas = document.getElementById('canvas-prepositions');
+      var sized = sizeCanvas(canvas);
+      if (!sized) return;
+      var ctx = sized.ctx, w = sized.w, h = sized.h;
+      ctx.clearRect(0, 0, w, h);
+
+      var cx = w * 0.5;
+      var cy = h * 0.52;
+      var R = Math.min(w, h) * 0.30;
+      var t = appState.timePhase;
+
+      // Unit circle x^2 + y^2 = 1
+      ctx.strokeStyle = PALETTE.brass;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Orthogonal axes
+      ctx.strokeStyle = PALETTE.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - R * 1.45, cy);
+      ctx.lineTo(cx + R * 1.45, cy);
+      ctx.moveTo(cx, cy - R * 1.35);
+      ctx.lineTo(cx, cy + R * 1.35);
+      ctx.stroke();
+
+      // Coupled perpendicular vocal & nasal vortex rings
+      for (var v = 0; v < 2; v++) {
+        var phaseV = (t * 0.8 + v * 0.5) % 1;
+        var ringR = R * 0.32;
+        var vx = cx + (v === 0 ? -R * 0.75 : R * 0.75);
+        var vy = cy + Math.sin(t + v) * 14;
+        ctx.strokeStyle = v === 0 ? hexToRgba(PALETTE.sky, 0.75) : hexToRgba(PALETTE.mint, 0.75);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(vx, vy, ringR * 0.45, ringR, v === 0 ? 0.25 : -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = hexToRgba(v === 0 ? PALETTE.sky : PALETTE.mint, 0.28);
+        ctx.beginPath();
+        ctx.ellipse(vx, vy, ringR * (0.45 + phaseV * 0.3), ringR * (1 + phaseV * 0.15), v === 0 ? 0.25 : -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (appState.prepKey === 'NIZ') {
+        // Descending gradient arrows along vertical axis
+        for (var i = -1; i <= 1; i++) {
+          var ax = cx + i * 28;
+          var flow = ((t * 40) % 40) - 20;
+          drawArrow(ctx, ax, cy - R * 0.9 + flow, ax, cy + R * 0.9 + flow * 0.3, PALETTE.sky);
+        }
+        ctx.fillStyle = PALETTE.brass;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`NIZ · SILAZNI GRADIJENT DUŽ OSE (VOKALNI ⊥ NAZALNI VORTEKS)`, 18, 26);
+      } else if (appState.prepKey === 'IZ') {
+        // Radial outward vectors from interior across sphere r = 1
+        for (var k = 0; k < 8; k++) {
+          var ang = (k * Math.PI) / 4;
+          var r1 = R * 0.22;
+          var r2 = R * (1.05 + 0.18 * Math.sin(t * 2 + k));
+          drawArrow(ctx, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1,
+                    cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2, PALETTE.mint);
+        }
+        drawNode(ctx, cx, cy, 8, PALETTE.brass, `Unutra (r < 1)`);
+        ctx.fillStyle = PALETTE.mint;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`IZ · RADIJALNA EKSTRUZIJA KROZ SIDRO √1 → √4`, 18, 26);
+      } else if (appState.prepKey === 'IZA') {
+        // Circle inversion mapping r <-> 1/r
+        var pts = [0.38, 0.55, 0.72];
+        for (var m = 0; m < pts.length; m++) {
+          var rIn = R * pts[m];
+          var rOut = (R * R) / rIn;
+          var aIn = Math.PI * 0.8 + t * 0.4 + m * 0.4;
+          var aOut = aIn + Math.PI; // inverted through center infinity
+          var ix = cx + Math.cos(aIn) * rIn;
+          var iy = cy + Math.sin(aIn) * rIn;
+          var ox = cx + Math.cos(aOut) * Math.min(rOut, R * 1.45);
+          var oy = cy + Math.sin(aOut) * Math.min(rOut, R * 1.45);
+
+          ctx.strokeStyle = hexToRgba(PALETTE.coral, 0.65);
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ix, iy);
+          ctx.lineTo(ox, oy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawNode(ctx, ix, iy, 5, PALETTE.sky, m === 0 ? `r` : ``);
+          drawNode(ctx, ox, oy, 6, PALETTE.coral, m === 0 ? `1/r (IZA)` : ``);
+        }
+        drawNode(ctx, cx, cy, 9, PALETTE.brass, `±∞ ↔ ±0`);
+        ctx.fillStyle = PALETTE.coral;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`IZA · KRUŽNA INVERZIJA [0,1, 1,∞] ↔ [∞,1, 1,∞]`, 18, 26);
+      } else {
+        // SWAN 1+6 Rosette
+        for (var p = 0; p < 6; p++) {
+          var pa = (p * Math.PI) / 3 - Math.PI / 2 + t * 0.12;
+          var px = cx + Math.cos(pa) * R * 0.86;
+          var py = cy + Math.sin(pa) * R * 0.86;
+          ctx.strokeStyle = PALETTE.sky;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          drawNode(ctx, px, py, 10, p % 2 === 0 ? PALETTE.sky : PALETTE.mint, ROSETTE_CELLS[p + 1].hex);
+        }
+        drawNode(ctx, cx, cy, 14, PALETTE.brass, `0x14449a9`);
+        ctx.fillStyle = PALETTE.brass;
+        ctx.font = `500 11px ${PALETTE.fontMono}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`SWAN 175b ROZETA #11071 · 1+6 KOLONA Cl₃`, 18, 26);
+      }
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color) {
+      var head = 8;
+      var angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // SECTION 5: 10D + 1D STEREO-OGLEDALO & FAZNO PREKLAPANJE
+    // =========================================================================
+    function onMirrorPhaseInput(val) {
+      appState.mirrorPhaseDeg = parseInt(val, 10) || 0;
+      var out = document.getElementById('out-mirror-phase');
+      if (out) out.textContent = appState.mirrorPhaseDeg + `°`;
+      updateMirrorStats();
+      drawStereoMirror();
+    }
+
+    function onMirrorFocusInput(val) {
+      appState.mirrorFocus = parseInt(val, 10) || 0;
+      var out = document.getElementById('out-mirror-focus');
+      if (out) {
+        out.textContent = appState.mirrorFocus === 13
+          ? `L13 (Pupčano)`
+          : `L` + appState.mirrorFocus;
+      }
+      updateMirrorStats();
+      drawStereoMirror();
+    }
+
+    function updateMirrorParams() {
+      var topoSel = document.getElementById('select-mirror-topo');
+      var zetaSel = document.getElementById('select-mirror-zeta');
+      if (topoSel) appState.mirrorTopo = parseInt(topoSel.value, 10) || 175;
+      if (zetaSel) appState.mirrorZeta = parseFloat(zetaSel.value) || 14.134725;
+      updateMirrorStats();
+      drawStereoMirror();
+    }
+
+    function snapMirrorLock() {
+      appState.mirrorPhaseDeg = 0;
+      appState.mirrorFocus = 13;
+      var pSlider = document.getElementById('slider-mirror-phase');
+      var fSlider = document.getElementById('slider-mirror-focus');
+      var pOut = document.getElementById('out-mirror-phase');
+      var fOut = document.getElementById('out-mirror-focus');
+      if (pSlider) pSlider.value = '0';
+      if (fSlider) fSlider.value = '13';
+      if (pOut) pOut.textContent = `0°`;
+      if (fOut) fOut.textContent = `L13 (Pupčano)`;
+      updateMirrorStats();
+      drawStereoMirror();
+    }
+
+    function testMirrorDetune() {
+      appState.mirrorPhaseDeg = 47;
+      var pSlider = document.getElementById('slider-mirror-phase');
+      var pOut = document.getElementById('out-mirror-phase');
+      if (pSlider) pSlider.value = '47';
+      if (pOut) pOut.textContent = `47°`;
+      updateMirrorStats();
+      drawStereoMirror();
+    }
+
+    function computeCosineParity() {
+      var rad = (appState.mirrorPhaseDeg * Math.PI) / 180;
+      var focusPenalty = Math.abs(appState.mirrorFocus - 13) * 0.004;
+      var cosVal = Math.max(0, Math.cos(rad * 0.5)) * (1 - focusPenalty);
+      return Math.min(1, Math.max(0, cosVal));
+    }
+
+    function updateMirrorStats() {
+      var cosVal = computeCosineParity();
+      var cosEl = document.getElementById('mirror-stat-cos');
+      var planesEl = document.getElementById('mirror-stat-planes');
+      var vergEl = document.getElementById('mirror-stat-vergence');
+
+      if (cosEl) {
+        cosEl.textContent = cosVal.toFixed(6) + (cosVal >= 0.999 ? ` PASSED` : ` FAZNI POMAK`);
+        cosEl.style.color = cosVal >= 0.999 ? PALETTE.mint : PALETTE.coral;
+      }
+      if (planesEl) {
+        planesEl.textContent = appState.mirrorTopo + ` čv. · 5120-D (64×80)`;
+      }
+      if (vergEl) {
+        var vz = Math.round(appState.mirrorPhaseDeg * 0.35);
+        vergEl.textContent = `z = 1024 · L` + appState.mirrorFocus + ` · vz = ` + vz;
+      }
+    }
+
+    function drawStereoMirror() {
+      var canvas = document.getElementById('canvas-stereo-mirror');
+      var sized = sizeCanvas(canvas);
+      if (!sized) return;
+      var ctx = sized.ctx, w = sized.w, h = sized.h;
+      ctx.clearRect(0, 0, w, h);
+
+      var cx = w * 0.5;
+      var cy = h * 0.52;
+      var radPhase = (appState.mirrorPhaseDeg * Math.PI) / 180;
+      var focusNorm = (appState.mirrorFocus - 13) / 14;
+      var cosParity = computeCosineParity();
+      var halfW = w * 0.38;
+      var amp = h * 0.25;
+
+      // Pocket dimension +1D mirror plane (Re(s) = 1/2)
+      ctx.fillStyle = hexToRgba(PALETTE.brass, 0.08);
+      ctx.fillRect(cx - 18, 36, 36, h - 64);
+
+      ctx.strokeStyle = PALETTE.brass;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, 32);
+      ctx.lineTo(cx, h - 24);
+      ctx.stroke();
+
+      // Header labels
+      ctx.font = `500 11px ${PALETTE.fontMono}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = PALETTE.sky;
+      ctx.fillText(`5D_LEVO (L14) · [√1..√5]/√15`, 18, 26);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PALETTE.brass;
+      ctx.fillText(`+1D DŽEP-OGLEDALO (L32 / L` + appState.mirrorFocus + `)`, cx, 26);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = PALETTE.mint;
+      ctx.fillText(`5D_DESNO (L47) · Δφ = ` + appState.mirrorPhaseDeg + `°`, w - 18, 26);
+
+      // Left 5D wave projecting toward +1D mirror
+      ctx.strokeStyle = PALETTE.sky;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var i = 0; i <= 100; i++) {
+        var u = i / 100;
+        var x = (cx - halfW) + u * halfW;
+        var y = cy - Math.sin(u * appState.mirrorZeta * 0.42 + focusNorm * 1.4) *
+          Math.sin(u * Math.PI * 0.85) * amp;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Right 5D mirrored wave folded by +1D pocket phase Δφ
+      ctx.strokeStyle = PALETTE.mint;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var j = 0; j <= 100; j++) {
+        var v = j / 100;
+        var rx = (cx + halfW) - v * halfW;
+        var ry = cy - Math.sin(v * appState.mirrorZeta * 0.42 + focusNorm * 1.4 + radPhase) *
+          Math.sin(v * Math.PI * 0.85) * amp;
+        if (j === 0) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      ctx.stroke();
+
+      // Folded overlay inside the left region (showing stereo-mirror superposition)
+      ctx.strokeStyle = cosParity >= 0.999 ? hexToRgba(PALETTE.brass, 0.85) : hexToRgba(PALETTE.coral, 0.75);
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (var k = 0; k <= 100; k++) {
+        var q = k / 100;
+        var qx = (cx - halfW) + q * halfW;
+        var valL = Math.sin(q * appState.mirrorZeta * 0.42 + focusNorm * 1.4);
+        var valR = Math.sin(q * appState.mirrorZeta * 0.42 + focusNorm * 1.4 + radPhase);
+        var sumY = cy - ((valL + valR) * 0.5) * Math.sin(q * Math.PI * 0.85) * amp;
+        if (k === 0) ctx.moveTo(qx, sumY);
+        else ctx.lineTo(qx, sumY);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw topology lattice nodes along mirror ring
+      var ringCount = appState.mirrorTopo === 125 ? 5 : (appState.mirrorTopo === 175 ? 7 : (appState.mirrorTopo === 245 ? 9 : 11));
+      for (var n = 0; n < ringCount; n++) {
+        var a = (n * Math.PI * 2) / ringCount + radPhase * 0.5;
+        var nx = cx + Math.cos(a) * 52;
+        var ny = cy + Math.sin(a) * 52;
+        ctx.fillStyle = n % 2 === 0 ? PALETTE.brass : PALETTE.sky;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bottom status
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = `500 11px ${PALETTE.fontMono}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `TOPOLOGIJA: ` + appState.mirrorTopo + ` ČVOROVA · PARITET = ` + cosParity.toFixed(6) +
+        (cosParity >= 0.999 ? ` · FAZNO PREKLAPANJE ČISTO` : ` · FAZNI RAZMAK AKTIVAN`),
+        cx,
+        h - 16
+      );
+    }
+
+    // =========================================================================
+    // SINGLE ANIMATION LOOP OWNER
+    // =========================================================================
+    var rafId = 0;
+    var lastFrame = 0;
+    function tick(now) {
+      if (!lastFrame) lastFrame = now;
+      var dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (appState.timePlaying && !appState.reducedMotion) {
+        appState.timePhase += dt;
+        drawTimeCollapse();
+        drawForkAndZeta();
+        drawPrepositions();
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function initApp() {
+      refreshPalette();
+      updateTimeReadout();
+      updateForkReadouts();
+      renderRodBrojSvg();
+      renderRosetteGrid();
+      setPreposition('NIZ');
+      updateMirrorStats();
+
+      drawTimeCollapse();
+      drawForkAndZeta();
+      drawPrepositions();
+      drawStereoMirror();
+
+      if (rafId) cancelAnimationFrame(rafId);
+      if (!appState.reducedMotion) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    window.addEventListener('resize', function () {
+      if (!PALETTE.brass) refreshPalette();
+      drawTimeCollapse();
+      drawForkAndZeta();
+      drawPrepositions();
+      drawStereoMirror();
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

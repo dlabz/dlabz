@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>DolDoc64 × SWAN 35b — 11D Stereo-Hiperelipsoid</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Neon Noir palette */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --yellow-border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+      --glow-line: drop-shadow(0 0 4px currentColor);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+
+      /* Shared semantic & focus tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: var(--primary);
+
+      /* Focused Tool type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & HUD Telemetry */
+    .hud-header {
+      display: grid;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-lg);
+    }
+
+    .hud-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .lede {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      line-height: 1.5;
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .hud-telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Neon-edged panel */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .neon-panel.is-compact {
+      padding: var(--space-md);
+    }
+
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .metric-val {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+      line-height: 1.15;
+    }
+
+    .metric-val.is-cyan {
+      color: var(--secondary);
+    }
+
+    .metric-val.is-yellow {
+      color: var(--tertiary);
+    }
+
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--primary);
+      border: var(--neon-border-lit);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+
+    .btn-neon:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+    }
+
+    .btn-neon:active:not(:disabled) {
+      background: var(--surface-container-high);
+      transform: translateY(1px);
+    }
+
+    .btn-neon.is-cyan {
+      color: var(--secondary);
+      border: var(--cyan-border-lit);
+    }
+
+    .btn-neon.is-cyan:hover:not(:disabled) {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      text-shadow: var(--glow-text);
+    }
+
+    .btn-neon.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .btn-neon.is-cyan.is-active {
+      background: color-mix(in srgb, var(--secondary) 18%, var(--surface-container));
+      color: var(--secondary);
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-chip {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    .badge-neon {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--cyan-border-lit);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+    }
+
+    .badge-neon.is-pink {
+      border: var(--neon-border-lit);
+      color: var(--primary);
+    }
+
+    .badge-neon.is-yellow {
+      border: var(--yellow-border);
+      color: var(--tertiary);
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stack-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Canvas Viewports */
+    .canvas-shell {
+      position: relative;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .canvas-cymatic {
+      display: block;
+      width: 100%;
+      height: 460px;
+      min-height: 460px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-cymatic:active { cursor: grabbing; }
+
+    .canvas-haas {
+      display: block;
+      width: 100%;
+      height: 230px;
+      min-height: 230px;
+    }
+
+    .canvas-svo {
+      display: block;
+      width: 100%;
+      height: 330px;
+      min-height: 330px;
+    }
+
+    .canvas-overlay-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: color-mix(in srgb, var(--surface-container-low) 92%, transparent);
+      border-bottom: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .canvas-overlay-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Triad controls & forms */
+    .triad-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      align-items: end;
+    }
+
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    output {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      outline: none;
+    }
+
+    /* 11-Octave Mixer Matrix */
+    .octave-mixer {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+
+    .octave-row {
+      display: grid;
+      grid-template-columns: 76px 64px minmax(0, 1fr) 48px 44px;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .octave-root {
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .octave-freq {
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .octave-gain-txt {
+      text-align: right;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mute-btn {
+      min-height: 30px;
+      min-width: 40px;
+      padding: 2px var(--space-xs);
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+
+    .mute-btn.is-muted {
+      color: var(--error);
+      border-color: var(--error);
+      opacity: 0.75;
+    }
+
+    /* Secondary 2-column section: Neocortex SVO & Rosette Injector */
+    .neocortex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-wrapper { container-type: inline-size; }
+
+    .layer-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .layer-table th, .layer-table td {
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .layer-table th {
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--surface-container-low);
+    }
+
+    .layer-table tr.is-crown {
+      background: var(--surface-container-high);
+      border-left: 3px solid var(--primary);
+    }
+
+    .layer-table tr.is-crown td:first-child {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .topology-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    /* Syllable / Rosette readout */
+    .rosette-dump {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .syllable-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .syl-chip {
+      display: inline-flex;
+      flex-direction: column;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+    }
+
+    .syl-chip-cyr {
+      font-family: var(--font-body);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .syl-chip-code {
+      font-family: var(--font-label);
+      color: var(--secondary);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .input-action-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .input-action-row .control-field {
+      flex: 1;
+    }
+
+    /* Reference foundations strip */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .prose-card p {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .inline-status {
+      min-height: 1.4em;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+    }
+
+    @container (max-width: 460px) {
+      .octave-row {
+        grid-template-columns: 64px 56px minmax(0, 1fr) 42px;
+      }
+      .octave-freq { display: none; }
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .canvas-cymatic {
+        height: 320px;
+        min-height: 320px;
+      }
+      .input-action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HUD HEADER -->
+    <header class="hud-header">
+      <div class="hud-title-row">
+        <div>
+          <p class="kicker">DOLDOC64 // RING-0 1.00 MB ARENA × SWAN 35b (155.000 KOLONA Cl₃)</p>
+          <h1>DolDoc64 × SWAN 35b — 11D Stereo-Hiperelipsoid</h1>
+          <p class="lede">Interaktivna neokortikalna radna stanica: 11-oktavni AudioWorklet sa Haas fuzijom i zeta-nulama, 7-slojna SVO mreža 155.000 rozeta i WebGPU cimatički šejder sa sfernom inverzijom.</p>
+        </div>
+        <div class="hud-actions">
+          <button type="button" id="btn-audio-toggle" class="btn-neon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span id="audio-btn-label">Pokreni 11-Oktavni AudioWorklet</span>
+          </button>
+          <button type="button" id="btn-export-telemetry" class="btn-neon is-cyan">Izvezi telemetriju</button>
+          <button type="button" id="btn-reset-all" class="btn-neon btn-chip" data-armed="false">Resetuj parametre</button>
+        </div>
+      </div>
+
+      <div class="hud-telemetry-grid" role="region" aria-label="DolDoc64 telemetrija">
+        <div class="neon-panel is-compact">
+          <div class="metric-label">Neokorteks &amp; Rozete</div>
+          <div class="metric-val" id="hud-cols">155.000 Cl₃</div>
+          <div class="metric-sub" id="hud-rosettes">22.142 × (1+6) @ 175b · Arena 1.00 MB</div>
+        </div>
+        <div class="neon-panel is-cyan is-compact">
+          <div class="metric-label">SVO Čvorovi &amp; Rešetka</div>
+          <div class="metric-val is-cyan" id="hud-svo-nodes">161 / 8192</div>
+          <div class="metric-sub" id="hud-topology-sub">Topologija: 7×7×7 (343) · Maska 0b11111111</div>
+        </div>
+        <div class="neon-panel is-compact">
+          <div class="metric-label">GPU Cimatički Motor</div>
+          <div class="metric-val is-cyan" id="hud-gpu-mode">INICIJALIZACIJA…</div>
+          <div class="metric-sub" id="hud-gpu-sub">6 suseda · sferna inverzija r → 1/r</div>
+        </div>
+        <div class="neon-panel is-cyan is-compact">
+          <div class="metric-label">Haas Fuzija &amp; AudioWorklet</div>
+          <div class="metric-val is-yellow" id="hud-haas-regime">FUZIJA (28 ms)</div>
+          <div class="metric-sub" id="hud-audio-sub">AudioWorklet u pripravnosti · [лу] 740.9 Hz</div>
+        </div>
+        <div class="neon-panel is-compact">
+          <div class="metric-label">Glasanje na Nula-Prelazima</div>
+          <div class="metric-val" id="hud-consensus-r">r = 1.0000</div>
+          <div class="metric-sub" id="hud-phase-gate">FAZA: 0b001 (Zel/Mag) · LEMA: 0b111</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace-grid">
+
+      <!-- LEFT COLUMN: WebGPU Cymatic 11D Hyperellipsoid + Haas Zeta Analyzer -->
+      <div class="stack-col">
+
+        <!-- 3. WebGPU Cimatički Šejder i 3D Vizuelna Trijada -->
+        <section class="neon-panel" aria-labelledby="sec-cymatic-title">
+          <div class="hud-title-row">
+            <div>
+              <h2 id="sec-cymatic-title">WebGPU Cimatički Šejder — 11D Stereo-Hiperelipsoid</h2>
+              <p class="lede">Elastična mreža od 6 lokalnih suseda (emergentno heksagonalno pakovanje) uz konformnu sfernu inverziju (r → 1/r) i distribuirano glasanje na nula-prelazima. Prevuci po platnu za rotaciju 11D projekcije.</p>
+            </div>
+            <span class="badge-neon" id="badge-gpu-backend">PROVERA WEBGPU…</span>
+          </div>
+
+          <div class="canvas-shell" style="margin-top: var(--space-md);">
+            <div class="canvas-overlay-top">
+              <span id="cymatic-readout-left">PROJEKCIJA: 11D → 3D STEREO · INVERZIJA: 0%</span>
+              <span id="cymatic-readout-right">NULA-PRELAZI: 0 · FAZNO VREME τ = 0.00 s</span>
+            </div>
+            <canvas id="cymatic-canvas" class="canvas-cymatic" aria-label="Interaktivna 11D Stereo-Hiperelipsoid WebGPU vizuelizacija"></canvas>
+            <div class="canvas-overlay-bottom">
+              <span id="cymatic-vote-status">GLASANJE ROZETA: KOHERENTNA INTERFERENCIJA · SIDRO √4/√1 = 2.000000</span>
+              <button type="button" id="btn-phase-pause" class="btn-neon btn-chip is-cyan">Pauziraj fazu</button>
+            </div>
+          </div>
+
+          <!-- 3D Vizuelna Trijada -->
+          <div class="triad-row" role="group" aria-label="3D Vizuelna Trijada podsistemi">
+            <button type="button" id="btn-triad-diff" class="btn-neon is-active">
+              1. Diferencijalno-geometrijski (f', f'')
+            </button>
+            <button type="button" id="btn-triad-stereo" class="btn-neon is-cyan is-active">
+              2. Binokularni Stereo + Hromatska Aberacija
+            </button>
+            <button type="button" id="btn-triad-kinematic" class="btn-neon is-active">
+              3. Kinematički Motor-Senzor Klasteri
+            </button>
+          </div>
+
+          <!-- Stereo & Inversion Controls -->
+          <div class="controls-grid">
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-inversion">Sferna inverzija (r → 1/r)</label>
+                <output id="out-inversion" for="slider-inversion">0.35</output>
+              </div>
+              <input type="range" id="slider-inversion" min="0" max="1" step="0.01" value="0.35">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-vergence">Konvergencija stereo-ogledala (z)</label>
+                <output id="out-vergence" for="slider-vergence">1024</output>
+              </div>
+              <input type="range" id="slider-vergence" min="256" max="2048" step="16" value="1024">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-chromatic">Hromatska aberacija (disperzija)</label>
+                <output id="out-chromatic" for="slider-chromatic">0.45</output>
+              </div>
+              <input type="range" id="slider-chromatic" min="0" max="1" step="0.01" value="0.45">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-elastic">Elastičnost 6 suseda (k)</label>
+                <output id="out-elastic" for="slider-elastic">0.68</output>
+              </div>
+              <input type="range" id="slider-elastic" min="0.1" max="1" step="0.01" value="0.68">
+            </div>
+          </div>
+        </section>
+
+        <!-- 1b. Haas Effect & Zeta Zeros Acoustic/Semantic Differentiator -->
+        <section class="neon-panel is-cyan" aria-labelledby="sec-haas-title">
+          <div class="hud-title-row">
+            <div>
+              <h2 id="sec-haas-title">Haas Efekat Diferencijacija &amp; Nule Zeta-Funkcije</h2>
+              <p class="lede">Rane refleksije (&lt; 30–40 ms) stapaju se u jedinstveni rezonantni vektor amplitude i boje tona; kasne refleksije (&gt; 40 ms) razdvajaju se na Rimanovim zeta-nulama kao posebni akustički i semantički događaji.</p>
+            </div>
+            <span class="badge-neon is-yellow" id="badge-haas-zone">RANA REZONANTNA FUZIJA</span>
+          </div>
+
+          <div class="canvas-shell" style="margin-top: var(--space-md);">
+            <div class="canvas-overlay-top">
+              <span id="haas-vector-readout">VEKTOR FUZIJE: A = 0.84 · BOJA TONA: 740.9 Hz</span>
+              <span id="haas-zeta-readout">ZETA NULE (γ₁..γ₆): 14.13 · 21.02 · 25.01 · 30.42 · 32.94 · 37.59</span>
+            </div>
+            <canvas id="haas-canvas" class="canvas-haas" aria-label="Prikaz Haas vremenskog prozora i separacije na nulama zeta-funkcije"></canvas>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-haas-window">Haas vremenski prozor (ms)</label>
+                <output id="out-haas-window" for="slider-haas-window">28 ms</output>
+              </div>
+              <input type="range" id="slider-haas-window" min="5" max="80" step="1" value="28">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-base-freq">Osnovna frekvencija f₀ (Hz)</label>
+                <output id="out-base-freq" for="slider-base-freq">27.5 Hz</output>
+              </div>
+              <input type="range" id="slider-base-freq" min="16.35" max="55" step="0.25" value="27.5">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-doppler">LC3 Doplerova brzina (vz)</label>
+                <output id="out-doppler" for="slider-doppler">0</output>
+              </div>
+              <input type="range" id="slider-doppler" min="-100" max="100" step="1" value="0">
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: 11-Octave AudioWorklet Mixer & Controls -->
+      <aside class="stack-col" aria-label="Kontrolni pult sintisajzera">
+        <section class="neon-panel is-cyan card-wrapper" aria-labelledby="sec-mixer-title">
+          <div class="hud-title-row">
+            <div>
+              <h2 id="sec-mixer-title">11-Oktavni AudioWorklet Mikser</h2>
+              <p class="lede">Sinteza 11 iracionalnih korena (√1 do √11) kroz 11 oktava u realnom vremenu.</p>
+            </div>
+            <span class="badge-neon is-pink" id="badge-audio-state">STANDBY</span>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-master-vol">Izlazna jačina zvuka</label>
+                <output id="out-master-vol" for="slider-master-vol">42%</output>
+              </div>
+              <input type="range" id="slider-master-vol" min="0" max="1" step="0.01" value="0.42">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label for="slider-focus-layer">Akustičko-vizuelni fokus (L0–27)</label>
+                <output id="out-focus-layer" for="slider-focus-layer">13 (Umbilikalni)</output>
+              </div>
+              <input type="range" id="slider-focus-layer" min="0" max="27" step="1" value="13">
+            </div>
+          </div>
+
+          <div class="preset-bar" role="group" aria-label="Brzi profili iracionalnih korena">
+            <button type="button" class="btn-neon btn-chip is-cyan" data-root-preset="all">Svih 11 korena</button>
+            <button type="button" class="btn-neon btn-chip" data-root-preset="anchors">5D Sidra (√1, √4)</button>
+            <button type="button" class="btn-neon btn-chip is-cyan" data-root-preset="standing">Stojeći talasi (√2, √3, √5)</button>
+            <button type="button" class="btn-neon btn-chip" data-root-preset="zeta">Zeta Harmonici (√7, √11)</button>
+          </div>
+
+          <div id="octave-mixer-list" class="octave-mixer" aria-label="Kanali 11 oktava"></div>
+          <div id="audio-status-msg" class="inline-status" aria-live="polite"></div>
+        </section>
+      </aside>
+
+    </main>
+
+    <!-- SECTION 2: 7th Neocortical Layer, L1-L6 SVO Rosettes & Serbian Syllable Injector -->
+    <section class="neocortex-grid" aria-label="Neokortikalna SVO mreža i lingvistički injektor">
+
+      <!-- 2. 7. Sloj Neokorteksa i SVO Lateralna Mreža Rozeta -->
+      <article class="neon-panel" aria-labelledby="sec-svo-title">
+        <div class="hud-title-row">
+          <div>
+            <h2 id="sec-svo-title">7. Sloj Neokorteksa &amp; SVO Mreža Rozeta (L1–L6 → L7)</h2>
+            <p class="lede">Šest podslojeva (L1–L6) funkcionišu kao Sparse Voxel Octree za lateralno povezivanje 155.000 kortikalnih rozeta, dok 7. krovni sloj objedinjuje sve diferencijale u 11D stereo-hiperelipsoid.</p>
+          </div>
+          <span class="badge-neon" id="badge-svo-depth">SVO DUBINA: 5</span>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-svo-depth">SVO dubina subdivizije (1–8)</label>
+              <output id="out-svo-depth" for="slider-svo-depth">5 (161 čvor)</output>
+            </div>
+            <input type="range" id="slider-svo-depth" min="1" max="8" step="1" value="5">
+          </div>
+        </div>
+
+        <div class="topology-pills" role="group" aria-label="Topologija iracionalne rešetke">
+          <button type="button" class="btn-neon btn-chip" data-topo="125">5×5×5 (125 · 5D)</button>
+          <button type="button" class="btn-neon btn-chip is-cyan is-active" data-topo="343">7×7×7 (343 · 7D)</button>
+          <button type="button" class="btn-neon btn-chip" data-topo="175">Y-račva 5,7,5 (175)</button>
+          <button type="button" class="btn-neon btn-chip is-cyan" data-topo="245">Y-račva 5,7,7 (245)</button>
+        </div>
+
+        <div class="canvas-shell" style="margin-top: var(--space-md);">
+          <canvas id="svo-canvas" class="canvas-svo" aria-label="Vizuelizacija L1-L6 SVO lateralne mreže i 7. krovnog sloja fuzije"></canvas>
+        </div>
+
+        <table class="layer-table" aria-label="Pregled slojeva L1 do L7">
+          <thead>
+            <tr>
+              <th>Sloj</th>
+              <th>Uloga u SVO / 11D</th>
+              <th>Aktivne Rozete</th>
+              <th>Diferencijal Δ</th>
+            </tr>
+          </thead>
+          <tbody id="svo-layer-tbody"></tbody>
+        </table>
+      </article>
+
+      <!-- 4b. Serbian Syllable Tokenizer & 175b Rosette Inspector -->
+      <article class="neon-panel is-cyan" aria-labelledby="sec-injector-title">
+        <div class="hud-title-row">
+          <div>
+            <h2 id="sec-injector-title">DolDoc64 Srpski Slogovni Injektor &amp; 175b Rozeta</h2>
+            <p class="lede">Jedan glas → jedno слово. Grupiše tekst u CVC/CCVCC slogove (5×5×5 i 7×7×7 matrice) i kodira ih kroz dva upravna rezonantna kanala: vokalni i nazalni.</p>
+          </div>
+          <span class="badge-neon is-pink" id="badge-byob-bytes">BYOB7B: 48 B</span>
+        </div>
+
+        <div class="input-action-row" style="margin-top: var(--space-md);">
+          <div class="control-field">
+            <label for="input-serbian-stream">DolDoc64 Ulazni Tok (Ćirilica ili Latinica)</label>
+            <input type="text" id="input-serbian-stream" value="Светлост савија простор око осе." maxlength="140">
+          </div>
+          <button type="button" id="btn-inject-stream" class="btn-neon is-cyan">Ubrizgaj u 155k mrežu</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="Primeri iz izvora">
+          <button type="button" class="btn-neon btn-chip" data-text-preset="Светлост савија простор око осе.">Светлост савија простор</button>
+          <button type="button" class="btn-neon btn-chip is-cyan" data-text-preset="NIZ / IZ / IZA — organizacija slogova">NIZ / IZ / IZA</button>
+          <button type="button" class="btn-neon btn-chip" data-text-preset="Један глас — једно слово у 5×5×5 матрици.">Један глас — једно слово</button>
+          <button type="button" class="btn-neon btn-chip is-cyan" data-text-preset="Глагол као трансформација континуума.">Глагол &amp; континуум</button>
+        </div>
+
+        <div id="syllable-chips" class="syllable-chips" aria-label="Tokenizovani slogovi"></div>
+
+        <div class="rosette-dump" id="rosette-inspector" aria-live="polite"></div>
+      </article>
+
+    </section>
+
+    <!-- SECTION 3: Mathematical & Conceptual Grounding -->
+    <section class="card-grid" aria-label="Matematičke i konceptualne osnove">
+      <div class="neon-panel prose-card">
+        <h3>Iracionalna Rešetka &amp; Sferna Inverzija</h3>
+        <p>Normirani korenski vektori u 5D i 7D održavaju L2 normu 1.000000 i egzaktan odnos sidara √4 / √1 = 2.000000 između tekstualnog i multimodalnog kanala. Sferna inverzija r → 1/r projektuje beskonačnost u centar kružnice uz očuvanje pravaca.</p>
+      </div>
+      <div class="neon-panel is-cyan prose-card">
+        <h3>Haas Prag &amp; Nule Zeta-Funkcije</h3>
+        <p>Unutar Haas prozora (&lt; 30–40 ms), faza stojećeg talasa spaja rane refleksije u jedinstven formantni vektor. Iznad 40 ms, refleksije se razlažu na nule analogne Rimanovoj zeta-funkciji, gradeći diskretne događaje za glasanje na nula-prelazima.</p>
+      </div>
+      <div class="neon-panel prose-card">
+        <h3>Kveonov 11D Prostor &amp; Srpski Slog</h3>
+        <p>Sve strukture iskustva pakuju se u 11 dimenzija (3 racionalne ose x, y, z, 3 kvaternionske poludimenzije i, j, k i 5D korenski prostor) sa granicama na L14–L47 i centrom ortogonalnosti u L32, dok 5 samoglasnika i 25 suglasnika grade slogovne celine.</p>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>Izvori: DolDoc64 × SWAN 35b specifikacija · Iracionalna Strukturna Rešetka (125 / 343 / Y-račve) · NIZ/IZ/IZA &amp; Metasemantika beleške</span>
+      <span id="footer-persistence-note">Stanje parametara se čuva automatski.</span>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. CORE CONSTANTS & DEFAULT STATE
+         ============================================================ */
+      const ZETA_ZEROS = [14.1347, 21.0220, 25.0109, 30.4249, 32.9351, 37.5862, 40.9187, 43.3271, 48.0052, 49.7738, 52.9703];
+      const SQRT_ROOTS = Array.from({ length: 11 }, function (_, i) { return Math.sqrt(i + 1); });
+
+      const TOPOLOGIES = {
+        '125': { label: `5×5×5 (125 · 5D)`, nodes: 125, dims: 5, floatsPerNode: 5, norm: `1.000000`, anchorRatio: `2.000000`, parity: `1.000000` },
+        '343': { label: `7×7×7 (343 · 7D)`, nodes: 343, dims: 7, floatsPerNode: 7, norm: `1.000000`, anchorRatio: `2.000000`, parity: `1.000000` },
+        '175': { label: `Y-račva 5,7,5 (175)`, nodes: 175, dims: 7, floatsPerNode: 17, norm: `1.000000`, anchorRatio: `2.000000`, parity: `1.000000` },
+        '245': { label: `Y-račva 5,7,7 (245)`, nodes: 245, dims: 7, floatsPerNode: 19, norm: `1.000000`, anchorRatio: `2.000000`, parity: `1.000000` }
+      };
+
+      const LAYER_DEFS = [
+        { id: `L1`, name: `Molekularni SVO krov`, baseWeight: 0.14 },
+        { id: `L2`, name: `Lateralna 1+6 asocijacija`, baseWeight: 0.22 },
+        { id: `L3`, name: `Kortiko-kortikalna rozeta`, baseWeight: 0.25 },
+        { id: `L4`, name: `CVC slogovni talamički ulaz`, baseWeight: 0.30 },
+        { id: `L5`, name: `Bivektor piramidalni izlaz`, baseWeight: 0.19 },
+        { id: `L6`, name: `Kortikotalamička inverzija`, baseWeight: 0.16 },
+        { id: `L7`, name: `Krovna 11D Stereo Fuzija`, baseWeight: 1.00, crown: true }
+      ];
+
+      const DEFAULT_STATE = {
+        octaveGains: [0.85, 0.72, 0.64, 0.78, 0.56, 0.44, 0.40, 0.32, 0.25, 0.20, 0.16],
+        octaveMuted: [false, false, false, false, false, false, false, false, false, false, false],
+        masterVol: 0.42,
+        baseFreq: 27.5,
+        haasMs: 28,
+        dopplerVz: 0,
+        svoDepth: 5,
+        topology: `343`,
+        focusLayer: 13,
+        inversion: 0.35,
+        vergenceZ: 1024,
+        chromaticAb: 0.45,
+        elasticK: 0.68,
+        triadDiff: true,
+        triadStereo: true,
+        triadKinematic: true,
+        streamText: `Светлост савија простор око осе.`
+      };
+
+      let appState = cloneState(DEFAULT_STATE);
+
+      function cloneState(src) {
+        return {
+          octaveGains: src.octaveGains.slice(),
+          octaveMuted: src.octaveMuted.slice(),
+          masterVol: src.masterVol,
+          baseFreq: src.baseFreq,
+          haasMs: src.haasMs,
+          dopplerVz: src.dopplerVz,
+          svoDepth: src.svoDepth,
+          topology: src.topology,
+          focusLayer: src.focusLayer,
+          inversion: src.inversion,
+          vergenceZ: src.vergenceZ,
+          chromaticAb: src.chromaticAb,
+          elasticK: src.elasticK,
+          triadDiff: src.triadDiff,
+          triadStereo: src.triadStereo,
+          triadKinematic: src.triadKinematic,
+          streamText: src.streamText
+        };
+      }
+
+      /* Runtime telemetry & interaction state */
+      let phaseTime = 0;
+      let isPaused = false;
+      let rotX = 0.42;
+      let rotY = 0.65;
+      let isDragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let gpuBackend = `2D CANVAS FALLBACK`;
+      let webgpuContext = null;
+      let webgpuDevice = null;
+      let webgpuPipeline = null;
+      let webgpuUniformBuffer = null;
+      let webgpuBindGroup = null;
+
+      let audioCtx = null;
+      let workletNode = null;
+      let fallbackOscs = null;
+      let fallbackMasterGain = null;
+      let audioRunning = false;
+      let audioModeLabel = `STANDBY`;
+      let audioTelemetry = {
+        rmsL: 0,
+        rmsR: 0,
+        earlyCoherence: 0.96,
+        lateZetaEnergy: 0.04,
+        zeroCrossings: 12,
+        waveform: new Float32Array(64)
+      };
+
+      let currentTokens = [];
+      let currentFormantHz = 740.9;
+      let currentSyllableLabel = `лу`;
+      let consensusR = 1.0;
+      let zeroCrossingCount = 0;
+      let saveTimer = null;
+      let mainRafId = 0;
+      let lastFrameTs = 0;
+
+      /* Palette extracted dynamically from :root tokens */
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          bg: cs.getPropertyValue('--background').trim() || '#0a0a12',
+          surface: cs.getPropertyValue('--surface-container').trim() || '#141422',
+          surfaceLow: cs.getPropertyValue('--surface-container-low').trim() || '#111118',
+          onSurface: cs.getPropertyValue('--on-surface').trim() || '#e8e0f0',
+          onSurfaceVar: cs.getPropertyValue('--on-surface-variant').trim() || '#a098b0',
+          outline: cs.getPropertyValue('--outline').trim() || '#5a5068',
+          outlineVar: cs.getPropertyValue('--outline-variant').trim() || '#302840',
+          primary: cs.getPropertyValue('--primary').trim() || '#ff2d78',
+          secondary: cs.getPropertyValue('--secondary').trim() || '#00ffcc',
+          tertiary: cs.getPropertyValue('--tertiary').trim() || '#ffe04a',
+          violet: cs.getPropertyValue('--data-4').trim() || '#b388ff'
+        };
+      }
+
+      function hexToRgbNorm(hex) {
+        const clean = hex.replace('#', '');
+        if (clean.length !== 6) return [1, 0.2, 0.5];
+        const n = parseInt(clean, 16);
+        return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+      }
+
+      /* ============================================================
+         2. STATE PERSISTENCE (notebookAppApi)
+         ============================================================ */
+      function scheduleSaveState() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(async function () {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            try {
+              await window.notebookAppApi.setAppState(appState);
+            } catch (e) {
+              /* Ignore transient persistence error */
+            }
+          }
+        }, 180);
+      }
+
+      async function loadPersistedState() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          try {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              if (Array.isArray(saved.octaveGains) && saved.octaveGains.length === 11) {
+                appState.octaveGains = saved.octaveGains.map(Number);
+              }
+              if (Array.isArray(saved.octaveMuted) && saved.octaveMuted.length === 11) {
+                appState.octaveMuted = saved.octaveMuted.map(Boolean);
+              }
+              const numKeys = ['masterVol', 'baseFreq', 'haasMs', 'dopplerVz', 'svoDepth', 'focusLayer', 'inversion', 'vergenceZ', 'chromaticAb', 'elasticK'];
+              numKeys.forEach(function (k) {
+                if (typeof saved[k] === 'number' && Number.isFinite(saved[k])) {
+                  appState[k] = saved[k];
+                }
+              });
+              const boolKeys = ['triadDiff', 'triadStereo', 'triadKinematic'];
+              boolKeys.forEach(function (k) {
+                if (typeof saved[k] === 'boolean') appState[k] = saved[k];
+              });
+              if (typeof saved.topology === 'string' && TOPOLOGIES[saved.topology]) {
+                appState.topology = saved.topology;
+              }
+              if (typeof saved.streamText === 'string' && saved.streamText.trim().length > 0) {
+                appState.streamText = saved.streamText;
+              }
+            }
+          } catch (e) {
+            /* Use defaults */
+          }
+        }
+      }
+
+      /* ============================================================
+         3. SERBIAN SYLLABLE TOKENIZER & 175b ROSETTE CODEC
+         ============================================================ */
+      const LAT_TO_CYR = {
+        'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'đ': 'ђ', 'e': 'е',
+        'ž': 'ж', 'z': 'з', 'i': 'и', 'j': 'ј', 'k': 'к', 'l': 'л', 'm': 'м',
+        'n': 'н', 'o': 'о', 'p': 'п', 'r': 'р', 's': 'с', 't': 'т', 'ć': 'ћ',
+        'u': 'у', 'f': 'ф', 'h': 'х', 'c': 'ц', 'č': 'ч', 'š': 'ш'
+      };
+      const VOWELS = new Set(['а', 'е', 'и', 'о', 'у']);
+      const NASALS = new Set(['м', 'н', 'њ']);
+
+      function normalizeToCyrillic(str) {
+        let s = (str || '').toLowerCase();
+        s = s.replace(/lj/g, 'љ').replace(/nj/g, 'њ').replace(/dž/g, 'џ');
+        let out = '';
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          out += LAT_TO_CYR[ch] ? LAT_TO_CYR[ch] : ch;
+        }
+        return out;
+      }
+
+      function syllabifySerbianWord(word) {
+        const chars = Array.from(word).filter(function (c) {
+          return /[а-яђјљњћџ]/.test(c);
+        });
+        if (chars.length === 0) return [];
+        const nuclei = [];
+        for (let i = 0; i < chars.length; i++) {
+          const c = chars[i];
+          const prevV = i > 0 && VOWELS.has(chars[i - 1]);
+          const nextV = i + 1 < chars.length && VOWELS.has(chars[i + 1]);
+          if (VOWELS.has(c) || (c === 'р' && !prevV && !nextV)) {
+            nuclei.push(i);
+          }
+        }
+        if (nuclei.length === 0) return [chars.join('')];
+        const syllables = [];
+        let start = 0;
+        for (let n = 0; n < nuclei.length; n++) {
+          if (n === nuclei.length - 1) {
+            syllables.push(chars.slice(start).join(''));
+          } else {
+            const gap = nuclei[n + 1] - nuclei[n] - 1;
+            const splitAt = gap <= 1 ? nuclei[n] + 1 : nuclei[n] + Math.ceil(gap / 2);
+            syllables.push(chars.slice(start, splitAt).join(''));
+            start = splitAt;
+          }
+        }
+        return syllables;
+      }
+
+      function tokenizeStream(text) {
+        const cyr = normalizeToCyrillic(text);
+        const words = cyr.split(/[^а-яђјљњћџ]+/).filter(Boolean);
+        const tokens = [];
+        words.forEach(function (w, wIdx) {
+          const syls = syllabifySerbianWord(w);
+          syls.forEach(function (s, sIdx) {
+            let hash = 2166136261;
+            for (let i = 0; i < s.length; i++) {
+              hash ^= s.charCodeAt(i);
+              hash = Math.imul(hash, 16777619) >>> 0;
+            }
+            const hasNasal = Array.from(s).some(function (ch) { return NASALS.has(ch); });
+            const hangulCode = 0xAC00 + (hash % 11172);
+            const matrixDim = s.length <= 3 ? `5×5×5` : `7×7×7`;
+            tokens.push({
+              syllable: s,
+              wordIndex: wIdx,
+              sylIndex: sIdx,
+              hangul: String.fromCharCode(hangulCode),
+              hash: hash,
+              nasalWeight: hasNasal ? 0.88 : 0.28,
+              vocalFreq: 320 + (hash % 620),
+              matrixDim: matrixDim
+            });
+          });
+        });
+        return tokens;
+      }
+
+      function hex35(seed, idx) {
+        const v = (Math.imul(seed ^ (idx * 2654435761), 2246822519) >>> 0);
+        const hi = (seed >>> (idx + 1)) & 0x7;
+        return `0x` + hi.toString(16) + v.toString(16).padStart(8, '0');
+      }
+
+      function updateRosetteDisplay() {
+        currentTokens = tokenizeStream(appState.streamText);
+        const chipsEl = document.getElementById('syllable-chips');
+        const dumpEl = document.getElementById('rosette-inspector');
+        const badgeByob = document.getElementById('badge-byob-bytes');
+
+        const byteLen = Math.max(3, currentTokens.length * 3);
+        if (badgeByob) badgeByob.textContent = `BYOB7B: ${byteLen} B`;
+
+        if (currentTokens.length > 0) {
+          const focusTok = currentTokens[Math.min(currentTokens.length - 1, Math.floor(appState.focusLayer % currentTokens.length))];
+          currentFormantHz = focusTok.vocalFreq;
+          currentSyllableLabel = focusTok.syllable;
+        } else {
+          currentFormantHz = 740.9;
+          currentSyllableLabel = `лу`;
+        }
+
+        if (chipsEl) {
+          chipsEl.innerHTML = '';
+          const showTokens = currentTokens.slice(0, 18);
+          showTokens.forEach(function (tok) {
+            const chip = document.createElement('div');
+            chip.className = 'syl-chip';
+            const cyrSpan = document.createElement('span');
+            cyrSpan.className = 'syl-chip-cyr';
+            cyrSpan.textContent = `${tok.syllable} → ${tok.hangul}`;
+            const codeSpan = document.createElement('span');
+            codeSpan.className = 'syl-chip-code';
+            codeSpan.textContent = `${tok.matrixDim} · ${Math.round(tok.vocalFreq)}Hz · N:${tok.nasalWeight.toFixed(2)}`;
+            chip.appendChild(cyrSpan);
+            chip.appendChild(codeSpan);
+            chipsEl.appendChild(chip);
+          });
+          if (currentTokens.length === 0) {
+            const empty = document.createElement('span');
+            empty.className = 'metric-sub';
+            empty.textContent = `Unesite srpski tekst za slogovnu 5×5×5 / 7×7×7 tokenizaciju.`;
+            chipsEl.appendChild(empty);
+          }
+        }
+
+        if (dumpEl) {
+          const seed = currentTokens.reduce(function (acc, t) { return (acc ^ t.hash) >>> 0; }, 0x14449a9);
+          const rosetteId = 11000 + (seed % 11142);
+          const colId = rosetteId * 7;
+          const petals = Array.from({ length: 6 }, function (_, i) {
+            const p = ((seed >>> (i * 4)) ^ (i * 0x38a4 + 0x5ab3)) & 0xffff;
+            return `0x` + p.toString(16).padStart(4, '0');
+          }).join(' ');
+          const pairs = Array.from({ length: 5 }, function (_, i) {
+            return `PAIR[${i}] 35b -> [|RRRRRR|] ${hex35(seed, i)}`;
+          }).join('\n');
+
+          const hangulStr = currentTokens.map(function (t) { return t.hangul; }).join('') || '∅';
+          const cyrStr = normalizeToCyrillic(appState.streamText);
+
+          dumpEl.innerHTML =
+            `<div><strong>CYR-30:</strong> ${escapeHtml(cyrStr)}</div>` +
+            `<div><strong>SJM HANGUL-30 (${currentTokens.length} ćelija):</strong> ${escapeHtml(hangulStr)}</div>` +
+            `<div><strong>BYOB7B:</strong> ${byteLen} B spakovano u LC3_SIDECAR (0x01840) · 674 ROTORA</div>` +
+            `<div style="margin-top: var(--space-xs); color: var(--secondary);">[SJM 35b -> 175b ROZETA #${rosetteId} (KOL ${colId}) | KAPIJA: 0b001 | r=${consensusR.toFixed(4)}]</div>` +
+            `<div>CENTER [|RRR|] 0x${(seed & 0xfffffff).toString(16).padStart(7, '0')} | PETALS: ${petals}</div>` +
+            `<pre style="margin: var(--space-xs) 0 0 0; font-family: inherit; white-space: pre-wrap;">${pairs}</pre>`;
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ============================================================
+         4. 11-OCTAVE AUDIOWORKLET WITH HAAS EFFECT & ZETA ZEROS
+         ============================================================ */
+      const WORKLET_CODE = `
+        class Swan11OctaveHaasProcessor extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.phases = new Float64Array(11);
+            this.gains = new Float32Array([0.85,0.72,0.64,0.78,0.56,0.44,0.40,0.32,0.25,0.20,0.16]);
+            this.muted = new Uint8Array(11);
+            this.baseFreq = 27.5;
+            this.haasMs = 28.0;
+            this.masterVol = 0.42;
+            this.dopplerVz = 0.0;
+            this.formantHz = 740.9;
+            this.formantEnv = 0.0;
+
+            this.delayLen = 8192;
+            this.delayBufL = new Float32Array(this.delayLen);
+            this.delayBufR = new Float32Array(this.delayLen);
+            this.writeIdx = 0;
+
+            this.roots = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => Math.sqrt(n));
+            this.zetaZeros = [14.1347, 21.0220, 25.0109, 30.4249, 32.9351, 37.5862];
+            this.blockCounter = 0;
+            this.prevSign = 1;
+            this.zeroCrossAcc = 0;
+            this.waveSlice = new Float32Array(64);
+
+            this.port.onmessage = (e) => {
+              const d = e.data;
+              if (!d) return;
+              if (d.type === 'params') {
+                if (d.gains) for (let i = 0; i < 11; i++) this.gains[i] = d.gains[i];
+                if (d.muted) for (let i = 0; i < 11; i++) this.muted[i] = d.muted[i] ? 1 : 0;
+                if (typeof d.baseFreq === 'number') this.baseFreq = d.baseFreq;
+                if (typeof d.haasMs === 'number') this.haasMs = d.haasMs;
+                if (typeof d.masterVol === 'number') this.masterVol = d.masterVol;
+                if (typeof d.dopplerVz === 'number') this.dopplerVz = d.dopplerVz;
+                if (typeof d.formantHz === 'number') this.formantHz = d.formantHz;
+              } else if (d.type === 'pulse') {
+                this.formantEnv = 1.0;
+                if (typeof d.formantHz === 'number') this.formantHz = d.formantHz;
+              }
+            };
+          }
+
+          process(inputs, outputs) {
+            const output = outputs[0];
+            if (!output || output.length === 0) return true;
+            const outL = output[0];
+            const outR = output[1] || output[0];
+            const n = outL.length;
+            const sr = sampleRate;
+            const nyquistLimit = sr * 0.43;
+
+            const dopplerScale = 1.0 + this.dopplerVz * 0.0012;
+            const haasSamples = Math.max(1, Math.min(this.delayLen - 2, Math.floor((this.haasMs * 0.001) * sr)));
+            const isEarlyFusion = this.haasMs <= 38.0;
+            const fusionMix = isEarlyFusion ? (1.0 - (this.haasMs / 40.0) * 0.35) : 0.18;
+            const zetaMix = isEarlyFusion ? 0.08 : Math.min(0.85, (this.haasMs - 36.0) / 42.0);
+
+            let sumSqL = 0;
+            let sumSqR = 0;
+            let activeWeightSum = 0;
+            for (let k = 0; k < 11; k++) {
+              if (!this.muted[k]) activeWeightSum += this.gains[k];
+            }
+            const normFactor = 0.22 / Math.max(0.8, activeWeightSum);
+
+            for (let i = 0; i < n; i++) {
+              let dryL = 0;
+              let dryR = 0;
+
+              for (let k = 0; k < 11; k++) {
+                if (this.muted[k] || this.gains[k] <= 0.001) continue;
+                const irrFrac = this.roots[k] - Math.floor(this.roots[k]);
+                let freq = this.baseFreq * Math.pow(2, k * 0.92) * (1.0 + irrFrac * 0.18) * dopplerScale;
+                if (freq > nyquistLimit) freq = nyquistLimit * (0.85 + 0.01 * k);
+
+                this.phases[k] += (2.0 * Math.PI * freq) / sr;
+                if (this.phases[k] > 6.283185307179586) this.phases[k] -= 6.283185307179586;
+
+                const s = Math.sin(this.phases[k]);
+                const panAngle = ((k - 5) / 5.0) * 0.45;
+                const g = this.gains[k] * normFactor;
+                dryL += s * g * (0.75 - panAngle * 0.35);
+                dryR += s * g * (0.75 + panAngle * 0.35);
+              }
+
+              if (this.formantEnv > 0.001) {
+                const fSig = Math.sin(this.phases[3] * (this.formantHz / Math.max(40, this.baseFreq * 8))) * this.formantEnv * 0.14;
+                dryL += fSig;
+                dryR += fSig * 0.92;
+                this.formantEnv *= 0.9992;
+              }
+
+              this.delayBufL[this.writeIdx] = dryL;
+              this.delayBufR[this.writeIdx] = dryR;
+
+              const readIdxHaas = (this.writeIdx - haasSamples + this.delayLen) & (this.delayLen - 1);
+              const delayedR = this.delayBufR[readIdxHaas];
+              const delayedL = this.delayBufL[readIdxHaas];
+
+              let zetaEchoL = 0;
+              let zetaEchoR = 0;
+              if (zetaMix > 0.09) {
+                for (let z = 0; z < 4; z++) {
+                  const zMs = 40.0 + (this.zetaZeros[z] / 52.97) * (this.haasMs - 30.0);
+                  const zSamp = Math.max(1, Math.min(this.delayLen - 2, Math.floor(zMs * 0.001 * sr)));
+                  const zIdx = (this.writeIdx - zSamp + this.delayLen) & (this.delayLen - 1);
+                  const w = 0.22 / (z + 1);
+                  if (z % 2 === 0) zetaEchoL += this.delayBufL[zIdx] * w;
+                  else zetaEchoR += this.delayBufR[zIdx] * w;
+                }
+              }
+
+              let finalL = (dryL + delayedL * 0.45 * fusionMix + zetaEchoL * zetaMix) * this.masterVol;
+              let finalR = (dryR + delayedR * 0.62 * fusionMix + zetaEchoR * zetaMix) * this.masterVol;
+
+              finalL = Math.tanh(finalL);
+              finalR = Math.tanh(finalR);
+
+              outL[i] = finalL;
+              outR[i] = finalR;
+
+              sumSqL += finalL * finalL;
+              sumSqR += finalR * finalR;
+
+              const signNow = finalL >= 0 ? 1 : -1;
+              if (signNow !== this.prevSign) {
+                this.zeroCrossAcc++;
+                this.prevSign = signNow;
+              }
+              if (i < 64) this.waveSlice[i] = finalL;
+
+              this.writeIdx = (this.writeIdx + 1) & (this.delayLen - 1);
+            }
+
+            this.blockCounter++;
+            if (this.blockCounter >= 14) {
+              this.blockCounter = 0;
+              this.port.postMessage({
+                rmsL: Math.sqrt(sumSqL / n),
+                rmsR: Math.sqrt(sumSqR / n),
+                earlyCoherence: fusionMix,
+                lateZetaEnergy: zetaMix,
+                zeroCrossings: this.zeroCrossAcc,
+                waveform: Array.from(this.waveSlice)
+              });
+              this.zeroCrossAcc = 0;
+            }
+            return true;
+          }
+        }
+        registerProcessor('swan-11octave-haas', Swan11OctaveHaasProcessor);
+      `;
+
+      async function toggleAudioEngine() {
+        const btn = document.getElementById('btn-audio-toggle');
+        const btnLabel = document.getElementById('audio-btn-label');
+        const badge = document.getElementById('badge-audio-state');
+        const statusMsg = document.getElementById('audio-status-msg');
+
+        if (audioRunning) {
+          if (audioCtx) {
+            try { await audioCtx.suspend(); } catch (e) {}
+          }
+          audioRunning = false;
+          audioModeLabel = `PAUZIRAN`;
+          if (btn) btn.classList.remove('is-active');
+          if (btnLabel) btnLabel.textContent = `Pokreni 11-Oktavni AudioWorklet`;
+          if (badge) badge.textContent = `PAUZIRAN`;
+          if (statusMsg) statusMsg.textContent = `AudioWorklet pauziran.`;
+          updateHudTelemetry();
+          return;
+        }
+
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) throw new Error(`Web Audio API nije podržan u ovom pregledaču.`);
+            audioCtx = new Ctx();
+
+            if (audioCtx.audioWorklet && typeof Blob !== 'undefined') {
+              const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+              const blobUrl = URL.createObjectURL(blob);
+              await audioCtx.audioWorklet.addModule(blobUrl);
+              URL.revokeObjectURL(blobUrl);
+
+              workletNode = new AudioWorkletNode(audioCtx, 'swan-11octave-haas', {
+                numberOfInputs: 0,
+                numberOfOutputs: 1,
+                outputChannelCount: [2]
+              });
+              workletNode.port.onmessage = function (ev) {
+                if (ev.data) {
+                  audioTelemetry.rmsL = ev.data.rmsL || 0;
+                  audioTelemetry.rmsR = ev.data.rmsR || 0;
+                  audioTelemetry.earlyCoherence = ev.data.earlyCoherence || 0.9;
+                  audioTelemetry.lateZetaEnergy = ev.data.lateZetaEnergy || 0.05;
+                  audioTelemetry.zeroCrossings = ev.data.zeroCrossings || 0;
+                  if (Array.isArray(ev.data.waveform)) {
+                    for (let i = 0; i < 64; i++) audioTelemetry.waveform[i] = ev.data.waveform[i] || 0;
+                  }
+                }
+              };
+              workletNode.connect(audioCtx.destination);
+              audioModeLabel = `WORKLET AKTIVAN`;
+            } else {
+              /* Fallback oscillator bank if AudioWorklet unavailable */
+              fallbackMasterGain = audioCtx.createGain();
+              fallbackMasterGain.gain.value = appState.masterVol * 0.25;
+              fallbackMasterGain.connect(audioCtx.destination);
+              fallbackOscs = SQRT_ROOTS.map(function (root, k) {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = computeOctaveFreq(k);
+                g.gain.value = appState.octaveMuted[k] ? 0 : appState.octaveGains[k] * 0.1;
+                osc.connect(g);
+                g.connect(fallbackMasterGain);
+                osc.start();
+                return { osc: osc, gain: g };
+              });
+              audioModeLabel = `OSCILLATOR FALLBACK`;
+            }
+          }
+
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+          audioRunning = true;
+          syncAudioParams();
+          if (btn) btn.classList.add('is-active');
+          if (btnLabel) btnLabel.textContent = `Zaustavi AudioWorklet`;
+          if (badge) badge.textContent = audioModeLabel;
+          if (statusMsg) statusMsg.textContent = `${audioModeLabel} · ${audioCtx.sampleRate} Hz · 11 korena aktivno.`;
+          updateHudTelemetry();
+        } catch (err) {
+          audioRunning = false;
+          audioModeLabel = `GREŠKA`;
+          if (badge) badge.textContent = `NIJE DOSTUPAN`;
+          if (statusMsg) statusMsg.textContent = `Audio inicijalizacija nije uspela: ${err.message}`;
+        }
+      }
+
+      function computeOctaveFreq(k) {
+        const root = SQRT_ROOTS[k];
+        const irrFrac = root - Math.floor(root);
+        const dopplerScale = 1 + appState.dopplerVz * 0.0012;
+        return appState.baseFreq * Math.pow(2, k * 0.92) * (1 + irrFrac * 0.18) * dopplerScale;
+      }
+
+      function syncAudioParams() {
+        if (workletNode) {
+          workletNode.port.postMessage({
+            type: 'params',
+            gains: appState.octaveGains,
+            muted: appState.octaveMuted,
+            baseFreq: appState.baseFreq,
+            haasMs: appState.haasMs,
+            masterVol: appState.masterVol,
+            dopplerVz: appState.dopplerVz,
+            formantHz: currentFormantHz
+          });
+        } else if (fallbackOscs && fallbackMasterGain && audioCtx) {
+          fallbackMasterGain.gain.setTargetAtTime(appState.masterVol * 0.25, audioCtx.currentTime, 0.03);
+          fallbackOscs.forEach(function (node, k) {
+            const f = Math.min(audioCtx.sampleRate * 0.42, computeOctaveFreq(k));
+            node.osc.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.03);
+            node.gain.gain.setTargetAtTime(appState.octaveMuted[k] ? 0 : appState.octaveGains[k] * 0.1, audioCtx.currentTime, 0.03);
+          });
+        }
+      }
+
+      function triggerFormantPulse() {
+        if (workletNode && audioRunning) {
+          workletNode.port.postMessage({ type: 'pulse', formantHz: currentFormantHz });
+        }
+      }
+
+      /* ============================================================
+         5. WEBGPU CYMATIC SHADER + 2D CANVAS FALLBACK
+         ============================================================ */
+      const CYMATIC_WGSL = `
+        struct Uniforms {
+          time: f32,
+          aspect: f32,
+          vergenceZ: f32,
+          chromaticAb: f32,
+          inversionBlend: f32,
+          haasMs: f32,
+          elasticK: f32,
+          triadMask: f32,
+          rotX: f32,
+          rotY: f32,
+          svoDepth: f32,
+          zeroBoost: f32,
+          oct0: vec4<f32>,
+          oct1: vec4<f32>,
+          oct2: vec4<f32>,
+          colPrimary: vec4<f32>,
+          colSecondary: vec4<f32>,
+          colTertiary: vec4<f32>,
+          colBg: vec4<f32>
+        };
+        @group(0) @binding(0) var<uniform> u: Uniforms;
+
+        struct VSOut {
+          @builtin(position) pos: vec4<f32>,
+          @location(0) uv: vec2<f32>
+        };
+
+        @vertex
+        fn vs_main(@builtin(vertex_index) vid: u32) -> VSOut {
+          var pts = array<vec2<f32>, 6>(
+            vec2<f32>(-1.0, -1.0), vec2<f32>(1.0, -1.0), vec2<f32>(-1.0, 1.0),
+            vec2<f32>(-1.0, 1.0), vec2<f32>(1.0, -1.0), vec2<f32>(1.0, 1.0)
+          );
+          var out: VSOut;
+          let p = pts[vid];
+          out.pos = vec4<f32>(p, 0.0, 1.0);
+          out.uv = p;
+          return out;
+        }
+
+        fn getOctave(idx: i32) -> f32 {
+          if (idx < 4) { return u.oct0[idx]; }
+          if (idx < 8) { return u.oct1[idx - 4]; }
+          return u.oct2[idx - 8];
+        }
+
+        fn evalHyperField(pIn: vec2<f32>, eyeShift: f32) -> f32 {
+          var p = vec2<f32>(pIn.x + eyeShift, pIn.y);
+          let r2 = dot(p, p) + 0.045;
+          let pInv = p / r2;
+          let q = mix(p, pInv * 0.72, u.inversionBlend);
+
+          let cRx = cos(u.rotX);
+          let sRx = sin(u.rotX);
+          let cRy = cos(u.rotY);
+          let sRy = sin(u.rotY);
+
+          var sum = 0.0;
+          /* 6-neighbor hexagonal elastic coupling + 11 irrational roots */
+          for (var k = 0; k < 11; k++) {
+            let root = sqrt(f32(k + 1));
+            let gain = getOctave(k);
+            let ang = f32(k) * 1.04719755 + u.rotY * 0.7;
+            let dir = vec2<f32>(cos(ang) * cRx - sin(ang) * sRy, sin(ang) * cRy + cos(ang) * sRx);
+            let freq = root * (2.6 + u.svoDepth * 0.28);
+            let phase = dot(q, dir) * freq - u.time * (0.85 + 0.14 * root);
+            sum += gain * cos(phase);
+          }
+
+          /* 6 local hexagonal neighbors elastic coupling */
+          var hexSum = 0.0;
+          for (var m = 0; m < 6; m++) {
+            let a = f32(m) * 1.04719755 + u.rotX * 0.35;
+            let nDir = vec2<f32>(cos(a), sin(a));
+            hexSum += cos(dot(q, nDir) * (4.5 + u.elasticK * 4.0) - u.time * 1.2);
+          }
+          return (sum * 0.14) + (hexSum * 0.08 * u.elasticK);
+        }
+
+        @fragment
+        fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
+          let p = vec2<f32>(in.uv.x * u.aspect, in.uv.y) * 1.35;
+          let mask = i32(u.triadMask + 0.5);
+          let doDiff = (mask & 1) != 0;
+          let doStereo = (mask & 2) != 0;
+          let doKin = (mask & 4) != 0;
+
+          let eps = 0.014;
+          let f0 = evalHyperField(p, 0.0);
+          let fx1 = evalHyperField(p + vec2<f32>(eps, 0.0), 0.0);
+          let fx2 = evalHyperField(p - vec2<f32>(eps, 0.0), 0.0);
+          let fy1 = evalHyperField(p + vec2<f32>(0.0, eps), 0.0);
+          let fy2 = evalHyperField(p - vec2<f32>(0.0, eps), 0.0);
+
+          let grad = vec2<f32>(fx1 - fx2, fy1 - fy2) / (2.0 * eps);
+          let laplacian = (fx1 + fx2 + fy1 + fy2 - 4.0 * f0) / (eps * eps);
+
+          /* Zero-crossing voting contour */
+          let zeroLine = smoothstep(0.065, 0.0, abs(f0));
+          var col = u.colBg.rgb;
+
+          if (doDiff) {
+            let curv = clamp(abs(laplacian) * 0.018, 0.0, 1.0);
+            let slope = clamp(length(grad) * 0.18, 0.0, 1.0);
+            col += u.colSecondary.rgb * (slope * 0.38);
+            col += u.colPrimary.rgb * (zeroLine * 0.85 + curv * 0.22);
+          } else {
+            col += u.colPrimary.rgb * (zeroLine * 0.45);
+          }
+
+          if (doStereo) {
+            let disp = (1024.0 / max(256.0, u.vergenceZ)) * 0.045 * (0.25 + u.chromaticAb);
+            let fL = evalHyperField(p, -disp);
+            let fR = evalHyperField(p, disp);
+            let zL = smoothstep(0.06, 0.0, abs(fL));
+            let zR = smoothstep(0.06, 0.0, abs(fR));
+            col.r += zL * (0.55 * u.chromaticAb + 0.15);
+            col.g += zeroLine * 0.25;
+            col.b += zR * (0.65 * u.chromaticAb + 0.2);
+          }
+
+          if (doKin) {
+            let rDist = length(p);
+            let hexRing = smoothstep(0.04, 0.0, abs(fract(rDist * 2.4 - u.time * 0.25) - 0.5));
+            let flow = clamp(dot(normalize(grad + vec2<f32>(0.001)), vec2<f32>(cos(u.time), sin(u.time))) * 0.5 + 0.5, 0.0, 1.0);
+            col += u.colTertiary.rgb * (hexRing * flow * 0.38);
+          }
+
+          /* Hyperellipsoid boundary & spherical inversion circle */
+          let rEll = length(vec2<f32>(p.x * 0.82, p.y * 1.05));
+          let rim = smoothstep(0.025, 0.0, abs(rEll - 1.0));
+          col += u.colSecondary.rgb * rim * 0.65;
+
+          return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+        }
+      `;
+
+      async function initCymaticBackend() {
+        const canvas = document.getElementById('cymatic-canvas');
+        const badge = document.getElementById('badge-gpu-backend');
+        const hudGpu = document.getElementById('hud-gpu-mode');
+        if (!canvas) return;
+
+        let webgpuOk = false;
+        if (navigator.gpu) {
+          try {
+            const adapter = await navigator.gpu.requestAdapter();
+            if (adapter) {
+              const device = await adapter.requestDevice();
+              if (device) {
+                const format = navigator.gpu.getPreferredCanvasFormat();
+                const module = device.createShaderModule({ code: CYMATIC_WGSL });
+                const pipeline = device.createRenderPipeline({
+                  layout: 'auto',
+                  vertex: { module: module, entryPoint: 'vs_main' },
+                  fragment: { module: module, entryPoint: 'fs_main', targets: [{ format: format }] },
+                  primitive: { topology: 'triangle-list' }
+                });
+                const uniformBuffer = device.createBuffer({
+                  size: 160,
+                  usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+                });
+                const bindGroup = device.createBindGroup({
+                  layout: pipeline.getBindGroupLayout(0),
+                  entries: [{ binding: 0, resource: { buffer: uniformBuffer } }]
+                });
+                const ctx = canvas.getContext('webgpu');
+                if (ctx) {
+                  ctx.configure({ device: device, format: format, alphaMode: 'opaque' });
+                  webgpuContext = ctx;
+                  webgpuDevice = device;
+                  webgpuPipeline = pipeline;
+                  webgpuUniformBuffer = uniformBuffer;
+                  webgpuBindGroup = bindGroup;
+                  webgpuOk = true;
+                }
+              }
+            }
+          } catch (e) {
+            webgpuOk = false;
+          }
+        }
+
+        if (webgpuOk) {
+          gpuBackend = `WEBGPU WGSL`;
+          if (badge) badge.textContent = `WEBGPU WGSL AKTIVAN`;
+          if (hudGpu) hudGpu.textContent = `WEBGPU WGSL`;
+        } else {
+          gpuBackend = `2D CANVAS FALLBACK`;
+          if (badge) badge.textContent = `2D CANVAS FALLBACK`;
+          if (hudGpu) hudGpu.textContent = `2D CANVAS FALLBACK`;
+        }
+      }
+
+      function syncCanvasSize(canvas) {
+        if (!canvas) return false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(240, Math.floor(canvas.clientWidth * dpr));
+        const h = Math.max(160, Math.floor(canvas.clientHeight * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          return true;
+        }
+        return false;
+      }
+
+      /* Shared analytic field evaluator for voting & 2D Canvas fallback */
+      function evalAnalytic11D(x, y, t, eyeShift) {
+        const px = x + eyeShift;
+        const py = y;
+        const r2 = px * px + py * py + 0.05;
+        const invX = (px / r2) * 0.72;
+        const invY = (py / r2) * 0.72;
+        const qx = px + (invX - px) * appState.inversion;
+        const qy = py + (invY - py) * appState.inversion;
+
+        const cRx = Math.cos(rotX);
+        const sRx = Math.sin(rotX);
+        const cRy = Math.cos(rotY);
+        const sRy = Math.sin(rotY);
+
+        let sum = 0;
+        for (let k = 0; k < 11; k++) {
+          if (appState.octaveMuted[k]) continue;
+          const root = SQRT_ROOTS[k];
+          const ang = k * 1.04719755 + rotY * 0.7;
+          const dx = Math.cos(ang) * cRx - Math.sin(ang) * sRy;
+          const dy = Math.sin(ang) * cRy + Math.cos(ang) * sRx;
+          const freq = root * (2.6 + appState.svoDepth * 0.26);
+          sum += appState.octaveGains[k] * Math.cos((qx * dx + qy * dy) * freq - t * (0.85 + 0.14 * root));
+        }
+
+        let hexSum = 0;
+        for (let m = 0; m < 6; m++) {
+          const a = m * 1.04719755 + rotX * 0.35;
+          hexSum += Math.cos((qx * Math.cos(a) + qy * Math.sin(a)) * (4.2 + appState.elasticK * 3.8) - t * 1.2);
+        }
+        return sum * 0.14 + hexSum * 0.08 * appState.elasticK;
+      }
+
+      function renderCymaticFrame(theme) {
+        const canvas = document.getElementById('cymatic-canvas');
+        if (!canvas) return;
+        syncCanvasSize(canvas);
+        const w = canvas.width;
+        const h = canvas.height;
+        const aspect = w / h;
+
+        /* Compute zero-crossing distributed neocortical voting */
+        let zCross = 0;
+        let prevV = evalAnalytic11D(-1.0, 0, phaseTime, 0);
+        let sumSin = 0;
+        let sumCos = 0;
+        const sampleCount = 32;
+        for (let i = 1; i <= sampleCount; i++) {
+          const sx = -1.0 + (2.0 * i) / sampleCount;
+          const sy = Math.sin(i * 0.618) * 0.55;
+          const v = evalAnalytic11D(sx, sy, phaseTime, 0);
+          if ((v >= 0 && prevV < 0) || (v < 0 && prevV >= 0)) zCross++;
+          prevV = v;
+          const ph = v * Math.PI;
+          sumCos += Math.cos(ph);
+          sumSin += Math.sin(ph);
+        }
+        zeroCrossingCount = zCross + audioTelemetry.zeroCrossings;
+        consensusR = Math.min(1.0, 0.72 + 0.28 * (Math.hypot(sumCos, sumSin) / sampleCount));
+
+        if (webgpuDevice && webgpuContext && webgpuPipeline) {
+          const uData = new Float32Array(40);
+          uData[0] = phaseTime;
+          uData[1] = aspect;
+          uData[2] = appState.vergenceZ;
+          uData[3] = appState.chromaticAb;
+          uData[4] = appState.inversion;
+          uData[5] = appState.haasMs;
+          uData[6] = appState.elasticK;
+          uData[7] = (appState.triadDiff ? 1 : 0) | (appState.triadStereo ? 2 : 0) | (appState.triadKinematic ? 4 : 0);
+          uData[8] = rotX;
+          uData[9] = rotY;
+          uData[10] = appState.svoDepth;
+          uData[11] = audioTelemetry.earlyCoherence;
+          for (let k = 0; k < 11; k++) {
+            uData[12 + k] = appState.octaveMuted[k] ? 0 : appState.octaveGains[k];
+          }
+          const cP = hexToRgbNorm(theme.primary);
+          const cS = hexToRgbNorm(theme.secondary);
+          const cT = hexToRgbNorm(theme.tertiary);
+          const cB = hexToRgbNorm(theme.bg);
+          uData[24] = cP[0]; uData[25] = cP[1]; uData[26] = cP[2]; uData[27] = 1;
+          uData[28] = cS[0]; uData[29] = cS[1]; uData[30] = cS[2]; uData[31] = 1;
+          uData[32] = cT[0]; uData[33] = cT[1]; uData[34] = cT[2]; uData[35] = 1;
+          uData[36] = cB[0]; uData[37] = cB[1]; uData[38] = cB[2]; uData[39] = 1;
+          webgpuDevice.queue.writeBuffer(webgpuUniformBuffer, 0, uData);
+          const encoder = webgpuDevice.createCommandEncoder();
+          const pass = encoder.beginRenderPass({
+            colorAttachments: [{
+              view: webgpuContext.getCurrentTexture().createView(),
+              clearValue: { r: cB[0], g: cB[1], b: cB[2], a: 1.0 },
+              loadOp: 'clear',
+              storeOp: 'store'
+            }]
+          });
+          pass.setPipeline(webgpuPipeline);
+          pass.setBindGroup(0, webgpuBindGroup);
+          pass.draw(6);
+          pass.end();
+          webgpuDevice.queue.submit([encoder.finish()]);
+          return;
+        }
+
+        /* 2D Canvas Fallback: 6-Neighbor Hexagonal Elastic Lattice + Spherical Inversion + Triad */
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const scale = Math.min(w, h) * 0.34;
+
+        /* Draw outer 11D Hyperellipsoid coordinate rings */
+        ctx.save();
+        ctx.strokeStyle = theme.outlineVar;
+        ctx.lineWidth = 1;
+        for (let rIdx = 1; rIdx <= 3; rIdx++) {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, scale * 0.38 * rIdx * 1.15, scale * 0.38 * rIdx * 0.92, rotX * 0.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        /* Generate 1+6 Hexagonal Rings (radius R = 6 -> 127 hex rosettes) */
+        const hexRadius = 5;
+        const nodes = [];
+        const nodeMap = new Map();
+        const hexSpacing = 0.21;
+
+        for (let q = -hexRadius; q <= hexRadius; q++) {
+          const r1 = Math.max(-hexRadius, -q - hexRadius);
+          const r2 = Math.min(hexRadius, -q + hexRadius);
+          for (let r = r1; r <= r2; r++) {
+            const x0 = hexSpacing * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r);
+            const y0 = hexSpacing * (1.5 * r);
+
+            /* Apply 11D analytic displacement & spherical inversion r -> 1/r */
+            const val = evalAnalytic11D(x0, y0, phaseTime, 0);
+            const eps = 0.04;
+            const dfdx = (evalAnalytic11D(x0 + eps, y0, phaseTime, 0) - evalAnalytic11D(x0 - eps, y0, phaseTime, 0)) / (2 * eps);
+            const dfdy = (evalAnalytic11D(x0, y0 + eps, phaseTime, 0) - evalAnalytic11D(x0, y0 - eps, phaseTime, 0)) / (2 * eps);
+            const lap = (evalAnalytic11D(x0 + eps, y0, phaseTime, 0) + evalAnalytic11D(x0 - eps, y0, phaseTime, 0) +
+                         evalAnalytic11D(x0, y0 + eps, phaseTime, 0) + evalAnalytic11D(x0, y0 - eps, phaseTime, 0) - 4 * val) / (eps * eps);
+
+            const rad2 = x0 * x0 + y0 * y0 + 0.09;
+            const invX = (x0 / rad2) * 0.42;
+            const invY = (y0 / rad2) * 0.42;
+            const mx = x0 + (invX - x0) * appState.inversion;
+            const my = y0 + (invY - y0) * appState.inversion;
+            const mz = val * (1.4 + appState.elasticK * 0.8);
+
+            /* 3D perspective rotation */
+            const x1 = mx * Math.cos(rotY) - mz * Math.sin(rotY);
+            const z1 = mx * Math.sin(rotY) + mz * Math.cos(rotY);
+            const y2 = my * Math.cos(rotX) - z1 * Math.sin(rotX);
+            const z2 = my * Math.sin(rotX) + z1 * Math.cos(rotX);
+
+            const persp = 2.6 / (2.6 + z2 * 0.45);
+            const sx = cx + x1 * scale * persp;
+            const sy = cy + y2 * scale * persp;
+
+            const nObj = { q: q, r: r, sx: sx, sy: sy, val: val, dfdx: dfdx, dfdy: dfdy, lap: lap, persp: persp };
+            nodes.push(nObj);
+            nodeMap.set(`${q},${r}`, nObj);
+          }
+        }
+
+        const neighborDirs = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+        const stereoDisp = appState.triadStereo ? (1024 / Math.max(256, appState.vergenceZ)) * 14 * (0.2 + appState.chromaticAb) : 0;
+
+        /* Subsystem 2: Binocular Refractive Stereo + Chromatic Aberration */
+        if (appState.triadStereo && stereoDisp > 0.5) {
+          ctx.save();
+          ctx.lineWidth = 1.1;
+          for (let pass = 0; pass < 2; pass++) {
+            const shift = pass === 0 ? -stereoDisp : stereoDisp;
+            ctx.strokeStyle = pass === 0 ? theme.primary : theme.secondary;
+            ctx.globalAlpha = 0.28 + appState.chromaticAb * 0.25;
+            ctx.beginPath();
+            nodes.forEach(function (n) {
+              for (let d = 0; d < 3; d++) {
+                const nb = nodeMap.get(`${n.q + neighborDirs[d][0]},${n.r + neighborDirs[d][1]}`);
+                if (nb) {
+                  ctx.moveTo(n.sx + shift, n.sy);
+                  ctx.lineTo(nb.sx + shift, nb.sy);
+                }
+              }
+            });
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        /* Subsystem 1: Differential-Geometric Elastic 6-Neighbor Mesh (f', f'') */
+        ctx.save();
+        nodes.forEach(function (n) {
+          for (let d = 0; d < 3; d++) {
+            const nb = nodeMap.get(`${n.q + neighborDirs[d][0]},${n.r + neighborDirs[d][1]}`);
+            if (!nb) continue;
+            const zeroCross = (n.val >= 0 && nb.val < 0) || (n.val < 0 && nb.val >= 0);
+            ctx.beginPath();
+            ctx.moveTo(n.sx, n.sy);
+            ctx.lineTo(nb.sx, nb.sy);
+            if (zeroCross) {
+              ctx.strokeStyle = theme.primary;
+              ctx.lineWidth = 1.9;
+              ctx.globalAlpha = 0.9;
+            } else if (appState.triadDiff) {
+              const curv = Math.min(1, Math.abs(n.lap + nb.lap) * 0.04);
+              ctx.strokeStyle = curv > 0.45 ? theme.tertiary : theme.secondary;
+              ctx.lineWidth = 1.1;
+              ctx.globalAlpha = 0.3 + curv * 0.45;
+            } else {
+              ctx.strokeStyle = theme.outline;
+              ctx.lineWidth = 0.9;
+              ctx.globalAlpha = 0.35;
+            }
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+
+        /* Subsystem 3: Kinematic Motor-Sensor Clusters & Zero-Crossing Voting Nodes */
+        nodes.forEach(function (n) {
+          const nearZero = Math.abs(n.val) < 0.11;
+          if (nearZero) {
+            ctx.beginPath();
+            ctx.arc(n.sx, n.sy, 3.6 * n.persp, 0, Math.PI * 2);
+            ctx.fillStyle = theme.primary;
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(n.sx, n.sy, 2.0 * n.persp, 0, Math.PI * 2);
+            ctx.fillStyle = theme.secondary;
+            ctx.fill();
+          }
+
+          if (appState.triadKinematic) {
+            const vLen = Math.min(14, Math.hypot(n.dfdx, n.dfdy) * 3.5);
+            if (vLen > 1.5) {
+              const ang = Math.atan2(n.dfdy, n.dfdx);
+              ctx.beginPath();
+              ctx.moveTo(n.sx, n.sy);
+              ctx.lineTo(n.sx + Math.cos(ang) * vLen, n.sy + Math.sin(ang) * vLen);
+              ctx.strokeStyle = theme.tertiary;
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+        });
+      }
+
+      /* ============================================================
+         6. HAAS & ZETA-ZEROS CANVAS RENDERER
+         ============================================================ */
+      function renderHaasCanvas(theme) {
+        const canvas = document.getElementById('haas-canvas');
+        if (!canvas) return;
+        syncCanvasSize(canvas);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const padL = 44;
+        const padR = 20;
+        const padT = 22;
+        const padB = 30;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxMs = 80;
+
+        ctx.fillStyle = theme.surfaceLow;
+        ctx.fillRect(0, 0, w, h);
+
+        function msToX(ms) { return padL + (ms / maxMs) * plotW; }
+
+        /* Early Fusion Zone (< 38ms) */
+        const xHaasLimit = msToX(38);
+        ctx.save();
+        ctx.fillStyle = theme.secondary;
+        ctx.globalAlpha = 0.08;
+        ctx.fillRect(padL, padT, xHaasLimit - padL, plotH);
+        ctx.fillStyle = theme.primary;
+        ctx.globalAlpha = 0.06;
+        ctx.fillRect(xHaasLimit, padT, padL + plotW - xHaasLimit, plotH);
+        ctx.restore();
+
+        /* Grid & axis */
+        ctx.strokeStyle = theme.outlineVar;
+        ctx.lineWidth = 1;
+        ctx.font = `11px "Space Mono", monospace`;
+        ctx.fillStyle = theme.onSurfaceVar;
+        for (let ms = 0; ms <= 80; ms += 10) {
+          const x = msToX(ms);
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+          ctx.fillText(`${ms}ms`, x - 12, padT + plotH + 18);
+        }
+
+        /* 38ms Haas threshold line */
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = theme.tertiary;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(xHaasLimit, padT);
+        ctx.lineTo(xHaasLimit, padT + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        /* Standing-wave phase waveform inside inner window */
+        ctx.save();
+        ctx.beginPath();
+        const wavePts = 64;
+        for (let i = 0; i < wavePts; i++) {
+          const tNorm = i / (wavePts - 1);
+          const x = padL + tNorm * plotW;
+          const liveSamp = audioRunning ? audioTelemetry.waveform[i] : 0;
+          const synWave = Math.sin(tNorm * Math.PI * 6 - phaseTime * 3.5) * 0.35 +
+                          Math.cos(tNorm * Math.PI * 10 * SQRT_ROOTS[1] - phaseTime * 2.1) * 0.2;
+          const y = padT + plotH * 0.52 - (liveSamp * 0.9 + synWave * 0.55) * (plotH * 0.34);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = theme.secondary;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        /* Plot Early Fusion Resonant Vector vs Late Zeta-Zero Impulses */
+        const xCur = msToX(appState.haasMs);
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xCur, padT);
+        ctx.lineTo(xCur, padT + plotH);
+        ctx.stroke();
+
+        /* Zeta-zero spikes in > 38ms region */
+        ZETA_ZEROS.forEach(function (zVal, idx) {
+          const zMs = 40 + ((zVal - 14.13) / 39.0) * 38;
+          const zx = msToX(zMs);
+          const active = appState.haasMs > 38 && zMs <= appState.haasMs + 6;
+          const amp = active ? (0.45 + 0.45 * Math.abs(Math.sin(phaseTime * 2 + idx))) : 0.22;
+          ctx.strokeStyle = active ? theme.tertiary : theme.outline;
+          ctx.lineWidth = active ? 2.6 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(zx, padT + plotH);
+          ctx.lineTo(zx, padT + plotH * (1 - amp));
+          ctx.stroke();
+
+          ctx.fillStyle = active ? theme.tertiary : theme.onSurfaceVar;
+          ctx.beginPath();
+          ctx.arc(zx, padT + plotH * (1 - amp), active ? 4 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        /* Labels */
+        ctx.fillStyle = theme.secondary;
+        ctx.fillText(`RANA FUZIJA (<38ms)`, padL + 8, padT + 14);
+        ctx.fillStyle = theme.tertiary;
+        ctx.fillText(`ZETA NULE (>40ms)`, xHaasLimit + 8, padT + 14);
+      }
+
+      /* ============================================================
+         7. 7th NEOCORTICAL LAYER & SVO L1-L6 ROSETTE NETWORK
+         ============================================================ */
+      function renderSvoCanvas(theme) {
+        const canvas = document.getElementById('svo-canvas');
+        if (!canvas) return;
+        syncCanvasSize(canvas);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = theme.surfaceLow;
+        ctx.fillRect(0, 0, w, h);
+
+        const padX = 28;
+        const crownY = 44;
+        const bottomY = h - 26;
+        const spanY = bottomY - crownY;
+
+        /* Draw L7 Crown Fusion Node at top */
+        const crownX = w * 0.5;
+        ctx.save();
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(crownX, crownY, 94, 20, 0, 0, Math.PI * 2);
+        ctx.fillStyle = theme.surface;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = theme.primary;
+        ctx.font = `bold 12px "Space Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`L7 KROVNA 11D FUZIJA`, crownX, crownY + 4);
+        ctx.restore();
+
+        /* Draw L1 to L6 horizontal SVO lateral strata with 1+6 Rosette clusters */
+        const strataCount = 6;
+        const depthNodes = Math.min(18, 2 + appState.svoDepth * 2);
+
+        for (let l = 0; l < strataCount; l++) {
+          const y = crownY + 48 + (l / (strataCount - 1)) * (spanY - 58);
+
+          /* Hairline stratum band */
+          ctx.strokeStyle = theme.outlineVar;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padX, y);
+          ctx.lineTo(w - padX, y);
+          ctx.stroke();
+
+          ctx.fillStyle = theme.onSurfaceVar;
+          ctx.font = `11px "Space Mono", monospace`;
+          ctx.textAlign = 'left';
+          ctx.fillText(`L${l + 1}`, 8, y + 4);
+
+          /* Lateral SVO Rosette Nodes along layer */
+          const availW = w - padX * 2 - 20;
+          for (let n = 0; n < depthNodes; n++) {
+            const nx = padX + 22 + (n / Math.max(1, depthNodes - 1)) * availW;
+            const pulse = 0.5 + 0.5 * Math.sin(phaseTime * 2.2 + l * 0.9 + n * 0.6);
+
+            /* Lateral link to adjacent SVO node */
+            if (n < depthNodes - 1) {
+              const nxNext = padX + 22 + ((n + 1) / Math.max(1, depthNodes - 1)) * availW;
+              ctx.strokeStyle = theme.secondary;
+              ctx.globalAlpha = 0.18 + pulse * 0.25;
+              ctx.beginPath();
+              ctx.moveTo(nx, y);
+              ctx.lineTo(nxNext, y);
+              ctx.stroke();
+            }
+
+            /* Differential feed up to L7 crown */
+            if (n % 2 === 0) {
+              ctx.strokeStyle = l % 2 === 0 ? theme.primary : theme.secondary;
+              ctx.globalAlpha = 0.12 + pulse * 0.22;
+              ctx.beginPath();
+              ctx.moveTo(nx, y);
+              ctx.lineTo(crownX + (nx - crownX) * 0.25, crownY + 20);
+              ctx.stroke();
+            }
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = pulse > 0.65 ? theme.primary : theme.secondary;
+            ctx.beginPath();
+            ctx.arc(nx, y, 2.5 + pulse * 2.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function updateSvoTable() {
+        const tbody = document.getElementById('svo-layer-tbody');
+        if (!tbody) return;
+        const topo = TOPOLOGIES[appState.topology] || TOPOLOGIES['343'];
+        const activeSvoNodes = Math.min(8192, Math.round(Math.pow(2, appState.svoDepth) * 5 + 1));
+        const activeRosettes = Math.round((155000 / 8) * appState.svoDepth);
+
+        tbody.innerHTML = '';
+        let sumDiff = 0;
+        LAYER_DEFS.forEach(function (ld, idx) {
+          const tr = document.createElement('tr');
+          if (ld.crown) tr.className = 'is-crown';
+          const layerRos = ld.crown ? activeRosettes : Math.round((activeRosettes * ld.baseWeight) / 1.26);
+          const diffVal = ld.crown
+            ? sumDiff
+            : (0.12 + 0.08 * Math.sin(phaseTime * 1.1 + idx) + appState.elasticK * 0.15) * ld.baseWeight;
+          if (!ld.crown) sumDiff += diffVal;
+
+          tr.innerHTML =
+            `<td>${ld.id}</td>` +
+            `<td>${ld.name}</td>` +
+            `<td>${layerRos.toLocaleString('sr-RS')}</td>` +
+            `<td>${ld.crown ? `ΣΔ = ${sumDiff.toFixed(4)} → 11D (${topo.nodes}čv)` : diffVal.toFixed(4)}</td>`;
+          tbody.appendChild(tr);
+        });
+
+        const svoBadge = document.getElementById('badge-svo-depth');
+        if (svoBadge) svoBadge.textContent = `SVO DUBINA: ${appState.svoDepth}`;
+        const hudSvo = document.getElementById('hud-svo-nodes');
+        if (hudSvo) hudSvo.textContent = `${activeSvoNodes} / 8192`;
+        const hudTopoSub = document.getElementById('hud-topology-sub');
+        if (hudTopoSub) hudTopoSub.textContent = `Topologija: ${topo.label} · Norma ${topo.norm}`;
+      }
+
+      /* ============================================================
+         8. BUILD 11-OCTAVE MIXER UI & SYNC CONTROLS
+         ============================================================ */
+      function buildOctaveMixerUI() {
+        const list = document.getElementById('octave-mixer-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        for (let k = 0; k < 11; k++) {
+          const row = document.createElement('div');
+          row.className = 'octave-row';
+
+          const rootSpan = document.createElement('span');
+          rootSpan.className = 'octave-root';
+          rootSpan.textContent = `O${k + 1} · √${k + 1}`;
+
+          const freqSpan = document.createElement('span');
+          freqSpan.className = 'octave-freq';
+          freqSpan.id = `oct-freq-${k}`;
+          freqSpan.textContent = `${Math.round(computeOctaveFreq(k))} Hz`;
+
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.min = '0';
+          slider.max = '1';
+          slider.step = '0.01';
+          slider.value = String(appState.octaveGains[k]);
+          slider.id = `oct-slider-${k}`;
+          slider.setAttribute('aria-label', `Oktava ${k + 1} koren iz ${k + 1}`);
+
+          const gainOut = document.createElement('span');
+          gainOut.className = 'octave-gain-txt';
+          gainOut.id = `oct-out-${k}`;
+          gainOut.textContent = `${Math.round(appState.octaveGains[k] * 100)}%`;
+
+          const muteBtn = document.createElement('button');
+          muteBtn.type = 'button';
+          muteBtn.className = 'mute-btn' + (appState.octaveMuted[k] ? ' is-muted' : '');
+          muteBtn.id = `oct-mute-${k}`;
+          muteBtn.textContent = appState.octaveMuted[k] ? `OFF` : `ON`;
+
+          (function (idx, sl, gEl, mBtn) {
+            sl.addEventListener('input', function () {
+              const v = parseFloat(sl.value);
+              appState.octaveGains[idx] = v;
+              gEl.textContent = `${Math.round(v * 100)}%`;
+              syncAudioParams();
+              scheduleSaveState();
+            });
+            mBtn.addEventListener('click', function () {
+              appState.octaveMuted[idx] = !appState.octaveMuted[idx];
+              mBtn.classList.toggle('is-muted', appState.octaveMuted[idx]);
+              mBtn.textContent = appState.octaveMuted[idx] ? `OFF` : `ON`;
+              syncAudioParams();
+              scheduleSaveState();
+            });
+          })(k, slider, gainOut, muteBtn);
+
+          row.appendChild(rootSpan);
+          row.appendChild(freqSpan);
+          row.appendChild(slider);
+          row.appendChild(gainOut);
+          row.appendChild(muteBtn);
+          list.appendChild(row);
+        }
+      }
+
+      function refreshOctaveFreqLabels() {
+        for (let k = 0; k < 11; k++) {
+          const fEl = document.getElementById(`oct-freq-${k}`);
+          if (fEl) fEl.textContent = `${Math.round(computeOctaveFreq(k))} Hz`;
+          const sl = document.getElementById(`oct-slider-${k}`);
+          if (sl) sl.value = String(appState.octaveGains[k]);
+          const gEl = document.getElementById(`oct-out-${k}`);
+          if (gEl) gEl.textContent = `${Math.round(appState.octaveGains[k] * 100)}%`;
+          const mBtn = document.getElementById(`oct-mute-${k}`);
+          if (mBtn) {
+            mBtn.classList.toggle('is-muted', appState.octaveMuted[k]);
+            mBtn.textContent = appState.octaveMuted[k] ? `OFF` : `ON`;
+          }
+        }
+      }
+
+      function applyRootPreset(name) {
+        if (name === 'all') {
+          appState.octaveGains = [0.85, 0.72, 0.64, 0.78, 0.56, 0.44, 0.40, 0.32, 0.25, 0.20, 0.16];
+          appState.octaveMuted = appState.octaveMuted.map(function () { return false; });
+        } else if (name === 'anchors') {
+          appState.octaveGains = [0.95, 0.12, 0.12, 0.95, 0.10, 0.08, 0.08, 0.05, 0.05, 0.04, 0.04];
+          appState.octaveMuted = [false, true, true, false, true, true, true, true, true, true, true];
+        } else if (name === 'standing') {
+          appState.octaveGains = [0.15, 0.90, 0.85, 0.15, 0.82, 0.10, 0.10, 0.08, 0.05, 0.04, 0.04];
+          appState.octaveMuted = [true, false, false, true, false, true, true, true, true, true, true];
+        } else if (name === 'zeta') {
+          appState.octaveGains = [0.25, 0.20, 0.35, 0.25, 0.30, 0.15, 0.88, 0.20, 0.15, 0.15, 0.82];
+          appState.octaveMuted = [false, true, false, true, false, true, false, true, true, true, false];
+        }
+        refreshOctaveFreqLabels();
+        syncAudioParams();
+        scheduleSaveState();
+      }
+
+      function syncAllControlsFromState() {
+        const pairs = [
+          ['slider-inversion', 'out-inversion', appState.inversion, function (v) { return v.toFixed(2); }],
+          ['slider-vergence', 'out-vergence', appState.vergenceZ, function (v) { return String(Math.round(v)); }],
+          ['slider-chromatic', 'out-chromatic', appState.chromaticAb, function (v) { return v.toFixed(2); }],
+          ['slider-elastic', 'out-elastic', appState.elasticK, function (v) { return v.toFixed(2); }],
+          ['slider-haas-window', 'out-haas-window', appState.haasMs, function (v) { return `${Math.round(v)} ms`; }],
+          ['slider-base-freq', 'out-base-freq', appState.baseFreq, function (v) { return `${v.toFixed(2)} Hz`; }],
+          ['slider-doppler', 'out-doppler', appState.dopplerVz, function (v) { return String(Math.round(v)); }],
+          ['slider-master-vol', 'out-master-vol', appState.masterVol, function (v) { return `${Math.round(v * 100)}%`; }],
+          ['slider-focus-layer', 'out-focus-layer', appState.focusLayer, function (v) {
+            return v === 13 ? `13 (Umbilikalni)` : v === 32 ? `32 (Ortogonalni)` : `L${Math.round(v)}`;
+          }],
+          ['slider-svo-depth', 'out-svo-depth', appState.svoDepth, function (v) {
+            const nodes = Math.min(8192, Math.round(Math.pow(2, v) * 5 + 1));
+            return `${Math.round(v)} (${nodes} čvor)`;
+          }]
+        ];
+        pairs.forEach(function (p) {
+          const sl = document.getElementById(p[0]);
+          const out = document.getElementById(p[1]);
+          if (sl) sl.value = String(p[2]);
+          if (out) out.textContent = p[3](p[2]);
+        });
+
+        const inp = document.getElementById('input-serbian-stream');
+        if (inp) inp.value = appState.streamText;
+
+        const btnDiff = document.getElementById('btn-triad-diff');
+        const btnSter = document.getElementById('btn-triad-stereo');
+        const btnKin = document.getElementById('btn-triad-kinematic');
+        if (btnDiff) btnDiff.classList.toggle('is-active', appState.triadDiff);
+        if (btnSter) btnSter.classList.toggle('is-active', appState.triadStereo);
+        if (btnKin) btnKin.classList.toggle('is-active', appState.triadKinematic);
+
+        document.querySelectorAll('[data-topo]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.dataset.topo === appState.topology);
+        });
+
+        refreshOctaveFreqLabels();
+        updateRosetteDisplay();
+        updateSvoTable();
+        updateHudTelemetry();
+      }
+
+      function updateHudTelemetry() {
+        const isFusion = appState.haasMs <= 38;
+        const hudHaas = document.getElementById('hud-haas-regime');
+        const badgeHaas = document.getElementById('badge-haas-zone');
+        const hudAudioSub = document.getElementById('hud-audio-sub');
+        const haasVec = document.getElementById('haas-vector-readout');
+        const hudConsensus = document.getElementById('hud-consensus-r');
+        const cymLeft = document.getElementById('cymatic-readout-left');
+        const cymRight = document.getElementById('cymatic-readout-right');
+
+        if (hudHaas) {
+          hudHaas.textContent = isFusion ? `FUZIJA (${appState.haasMs} ms)` : `ZETA SEP (${appState.haasMs} ms)`;
+        }
+        if (badgeHaas) {
+          badgeHaas.textContent = isFusion ? `RANA REZONANTNA FUZIJA` : `KASNA SEPARACIJA NA ZETA NULAMA`;
+        }
+        if (hudAudioSub) {
+          hudAudioSub.textContent = `${audioModeLabel} · [${currentSyllableLabel}] ${currentFormantHz.toFixed(1)} Hz`;
+        }
+        if (haasVec) {
+          const amp = (0.65 + audioTelemetry.rmsL * 0.8 + appState.masterVol * 0.3).toFixed(2);
+          haasVec.textContent = isFusion
+            ? `VEKTOR FUZIJE: A = ${amp} · BOJA TONA: ${currentFormantHz.toFixed(1)} Hz`
+            : `ZETA DOGAĐAJI AKTIVNI · KOHERENCIJA: ${audioTelemetry.earlyCoherence.toFixed(2)}`;
+        }
+        if (hudConsensus) {
+          hudConsensus.textContent = `r = ${consensusR.toFixed(4)}`;
+        }
+        if (cymLeft) {
+          cymLeft.textContent = `PROJEKCIJA: 11D → 3D STEREO · INVERZIJA: ${Math.round(appState.inversion * 100)}%`;
+        }
+        if (cymRight) {
+          cymRight.textContent = `NULA-PRELAZI: ${zeroCrossingCount} · FAZNO VREME τ = ${phaseTime.toFixed(2)} s`;
+        }
+      }
+
+      /* ============================================================
+         9. EVENT LISTENERS & MAIN ANIMATION LOOP
+         ============================================================ */
+      function bindRange(id, outId, key, fmt) {
+        const el = document.getElementById(id);
+        const out = document.getElementById(outId);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          const val = parseFloat(el.value);
+          appState[key] = val;
+          if (out) out.textContent = fmt(val);
+          if (key === 'baseFreq' || key === 'dopplerVz') refreshOctaveFreqLabels();
+          if (key === 'svoDepth') updateSvoTable();
+          if (key === 'focusLayer') updateRosetteDisplay();
+          syncAudioParams();
+          updateHudTelemetry();
+          scheduleSaveState();
+        });
+      }
+
+      function initEventListeners() {
+        bindRange('slider-inversion', 'out-inversion', 'inversion', function (v) { return v.toFixed(2); });
+        bindRange('slider-vergence', 'out-vergence', 'vergenceZ', function (v) { return String(Math.round(v)); });
+        bindRange('slider-chromatic', 'out-chromatic', 'chromaticAb', function (v) { return v.toFixed(2); });
+        bindRange('slider-elastic', 'out-elastic', 'elasticK', function (v) { return v.toFixed(2); });
+        bindRange('slider-haas-window', 'out-haas-window', 'haasMs', function (v) { return `${Math.round(v)} ms`; });
+        bindRange('slider-base-freq', 'out-base-freq', 'baseFreq', function (v) { return `${v.toFixed(2)} Hz`; });
+        bindRange('slider-doppler', 'out-doppler', 'dopplerVz', function (v) { return String(Math.round(v)); });
+        bindRange('slider-master-vol', 'out-master-vol', 'masterVol', function (v) { return `${Math.round(v * 100)}%`; });
+        bindRange('slider-focus-layer', 'out-focus-layer', 'focusLayer', function (v) {
+          return v === 13 ? `13 (Umbilikalni)` : `L${Math.round(v)}`;
+        });
+        bindRange('slider-svo-depth', 'out-svo-depth', 'svoDepth', function (v) {
+          const nodes = Math.min(8192, Math.round(Math.pow(2, v) * 5 + 1));
+          return `${Math.round(v)} (${nodes} čvor)`;
+        });
+
+        const btnAudio = document.getElementById('btn-audio-toggle');
+        if (btnAudio) btnAudio.addEventListener('click', toggleAudioEngine);
+
+        const btnPause = document.getElementById('btn-phase-pause');
+        if (btnPause) {
+          btnPause.addEventListener('click', function () {
+            isPaused = !isPaused;
+            btnPause.textContent = isPaused ? `Nastavi fazu` : `Pauziraj fazu`;
+          });
+        }
+
+        const triadMap = [
+          ['btn-triad-diff', 'triadDiff'],
+          ['btn-triad-stereo', 'triadStereo'],
+          ['btn-triad-kinematic', 'triadKinematic']
+        ];
+        triadMap.forEach(function (pair) {
+          const btn = document.getElementById(pair[0]);
+          if (!btn) return;
+          btn.addEventListener('click', function () {
+            appState[pair[1]] = !appState[pair[1]];
+            btn.classList.toggle('is-active', appState[pair[1]]);
+            scheduleSaveState();
+          });
+        });
+
+        document.querySelectorAll('[data-root-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyRootPreset(btn.dataset.rootPreset);
+          });
+        });
+
+        document.querySelectorAll('[data-topo]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            appState.topology = btn.dataset.topo;
+            document.querySelectorAll('[data-topo]').forEach(function (b) {
+              b.classList.toggle('is-active', b.dataset.topo === appState.topology);
+            });
+            updateSvoTable();
+            updateHudTelemetry();
+            scheduleSaveState();
+          });
+        });
+
+        const btnInject = document.getElementById('btn-inject-stream');
+        const inpStream = document.getElementById('input-serbian-stream');
+        if (btnInject && inpStream) {
+          btnInject.addEventListener('click', function () {
+            appState.streamText = inpStream.value.trim() || `Светлост савија простор око осе.`;
+            updateRosetteDisplay();
+            syncAudioParams();
+            triggerFormantPulse();
+            updateHudTelemetry();
+            scheduleSaveState();
+          });
+        }
+
+        document.querySelectorAll('[data-text-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            appState.streamText = btn.dataset.textPreset;
+            if (inpStream) inpStream.value = appState.streamText;
+            updateRosetteDisplay();
+            syncAudioParams();
+            triggerFormantPulse();
+            updateHudTelemetry();
+            scheduleSaveState();
+          });
+        });
+
+        /* Pointer drag to rotate 11D projection */
+        const cymCanvas = document.getElementById('cymatic-canvas');
+        if (cymCanvas) {
+          cymCanvas.addEventListener('pointerdown', function (e) {
+            isDragging = true;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+            cymCanvas.setPointerCapture(e.pointerId);
+          });
+          cymCanvas.addEventListener('pointermove', function (e) {
+            if (!isDragging) return;
+            const dx = e.clientX - lastPointerX;
+            const dy = e.clientY - lastPointerY;
+            rotY += dx * 0.008;
+            rotX += dy * 0.008;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+          });
+          cymCanvas.addEventListener('pointerup', function (e) {
+            isDragging = false;
+            try { cymCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+          });
+        }
+
+        /* Export telemetry */
+        const btnExport = document.getElementById('btn-export-telemetry');
+        if (btnExport) {
+          btnExport.addEventListener('click', function () {
+            const payload = JSON.stringify({
+              system: `DolDoc64 x SWAN 35b 11D Stereo-Hyperellipsoid`,
+              gpuBackend: gpuBackend,
+              consensusR: consensusR,
+              zeroCrossings: zeroCrossingCount,
+              state: appState,
+              tokens: currentTokens
+            }, null, 2);
+            if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+              window.notebookAppApi.triggerFileDownload({
+                content: payload,
+                contentType: 'text/plain',
+                encoding: 'UTF-8',
+                filename: 'doldoc64_swan_11d_telemetrija.json'
+              });
+            }
+          });
+        }
+
+        /* Two-step inline Reset */
+        const btnReset = document.getElementById('btn-reset-all');
+        if (btnReset) {
+          btnReset.addEventListener('click', function () {
+            if (btnReset.dataset.armed !== 'true') {
+              btnReset.dataset.armed = 'true';
+              btnReset.textContent = `Potvrdi reset`;
+              setTimeout(function () {
+                if (btnReset.dataset.armed === 'true') {
+                  btnReset.dataset.armed = 'false';
+                  btnReset.textContent = `Resetuj parametre`;
+                }
+              }, 3500);
+              return;
+            }
+            btnReset.dataset.armed = 'false';
+            btnReset.textContent = `Resetuj parametre`;
+            appState = cloneState(DEFAULT_STATE);
+            syncAllControlsFromState();
+            syncAudioParams();
+            scheduleSaveState();
+          });
+        }
+      }
+
+      let uiTick = 0;
+      function mainRenderLoop(ts) {
+        if (!lastFrameTs) lastFrameTs = ts;
+        const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+        lastFrameTs = ts;
+
+        if (!isPaused) {
+          phaseTime += dt;
+          if (!isDragging) rotY += dt * 0.14;
+        }
+
+        const theme = getThemeColors();
+        renderCymaticFrame(theme);
+        renderHaasCanvas(theme);
+        renderSvoCanvas(theme);
+
+        uiTick++;
+        if (uiTick % 8 === 0) {
+          updateHudTelemetry();
+          updateSvoTable();
+        }
+
+        mainRafId = requestAnimationFrame(mainRenderLoop);
+      }
+
+      /* ============================================================
+         10. BOOTSTRAP
+         ============================================================ */
+      async function bootstrap() {
+        await loadPersistedState();
+        buildOctaveMixerUI();
+        initEventListeners();
+        syncAllControlsFromState();
+        await initCymaticBackend();
+        updateHudTelemetry();
+
+        cancelAnimationFrame(mainRafId);
+        mainRafId = requestAnimationFrame(mainRenderLoop);
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
