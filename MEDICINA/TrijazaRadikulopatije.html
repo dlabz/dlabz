@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Клиничка тријажа цервикалне радикулопатије — Диференцијални протокол</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Vitals palette */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      --primary: #0f7c8a;
+      --primary-hover: #0b636e;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Semantic & data tokens */
+      --positive: #2e7d4f;
+      --positive-tint: #eaf5ee;
+      --warning: #b86e00;
+      --warning-tint: #fdf4e6;
+      --error-tint: #fbeeed;
+      --focus: #0f7c8a;
+
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Typography */
+      --font-headline: 'Noto Sans', 'Figtree', sans-serif;
+      --font-body: 'Noto Sans', 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Noto Sans', 'Figtree', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      --display-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.4vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Shape & effects */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px var(--outline-variant), 0 6px 16px var(--surface-container-high);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    header {
+      position: static !important;
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .header-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    h1.title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-low);
+    }
+
+    .btn-danger-ghost {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--outline-variant);
+    }
+    .btn-danger-ghost:hover {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+    .btn-danger-ghost[data-armed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    /* Presets strip */
+    .presets-bar {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .presets-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .preset-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Main Layout */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .page-grid * { min-width: 0; }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Cards */
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .panel-subtitle {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Vitals Status Card */
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      transition: border-left-color var(--dur-short) var(--ease-out);
+    }
+    .status-card[data-status="ok"]    { border-left-color: var(--tertiary); }
+    .status-card[data-status="info"]  { border-left-color: var(--primary); }
+    .status-card[data-status="warn"]  { border-left-color: var(--warning); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--positive-tint);
+      color: var(--secondary);
+    }
+    .chip[data-status="info"]  { background: var(--primary-container); color: var(--on-primary-container); }
+    .chip[data-status="warn"]  { background: var(--warning-tint); color: var(--on-surface); }
+    .chip[data-status="alert"] { background: var(--error-tint); color: var(--error); }
+
+    /* Checkbox items */
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .check-item:hover {
+      background: var(--surface-container-low);
+    }
+
+    .check-item.is-checked {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .check-item.is-redflag.is-checked {
+      background: var(--error-tint);
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item.is-redflag input[type="checkbox"] {
+      accent-color: var(--error);
+    }
+
+    .check-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .check-main {
+      font-weight: 600;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      color: var(--on-surface);
+    }
+
+    .check-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+
+    /* Subsections inside input cards */
+    .sub-group {
+      margin-top: var(--space-md);
+    }
+    .sub-group:first-child {
+      margin-top: 0;
+    }
+
+    .group-label {
+      display: block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Segmented controls (Reflexes & Provocative Tests) */
+    .control-rows {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+    }
+
+    .control-info {
+      flex: 1 1 220px;
+    }
+
+    .control-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    .control-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      padding: 4px var(--space-sm);
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .seg-btn.state-neg[aria-pressed="true"] {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .seg-btn.state-warn[aria-pressed="true"] {
+      background: var(--warning);
+      color: var(--on-primary);
+    }
+
+    .seg-btn.state-alert[aria-pressed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Select input */
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .select-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Verdict section */
+    .verdict-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .verdict-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .verdict-summary {
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+      line-height: 1.55;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.2rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    /* Differential Probability Bars */
+    .diff-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .diff-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diff-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.88rem;
+    }
+
+    .diff-name {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .diff-pct {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .bar-fill.is-top { background: var(--data-1); }
+    .bar-fill.is-peripheral { background: var(--data-4); }
+    .bar-fill.is-alert { background: var(--error); }
+    .bar-fill.is-secondary { background: var(--data-context); }
+
+    .reasoning-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+    }
+
+    .reasoning-title {
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .reasoning-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .reasoning-list li + li { margin-top: 4px; }
+
+    /* Anatomical SVG Panel */
+    .anatomy-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .anatomy-svg-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      overflow: hidden;
+    }
+
+    .anatomy-svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .svg-node {
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-primary-container);
+      font-size: 0.92rem;
+    }
+
+    .callout.is-alert {
+      background: var(--error-tint);
+      border-left-color: var(--error);
+      color: var(--error);
+    }
+
+    .callout.is-ok {
+      background: var(--positive-tint);
+      border-left-color: var(--tertiary);
+      color: var(--secondary);
+    }
+
+    /* Guidance Lists */
+    .guidance-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .guidance-section h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .guidance-section ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+    .guidance-section li + li { margin-top: 4px; }
+
+    /* Reference Section below the main tool */
+    .reference-section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+
+    table.clinical-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--background);
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    table.clinical-table th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+    }
+
+    table.clinical-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    table.clinical-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.clinical-table tr.is-highlighted td {
+      background: var(--primary-container);
+    }
+
+    .num-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+    }
+
+    .ref-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .analogy-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--data-4);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    footer {
+      background: var(--background);
+      border-top: var(--card-border);
+      padding: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: var(--space-md); }
+      .page-grid { padding: var(--space-md); gap: var(--space-md); }
+      .panel, .status-card { padding: var(--space-md); }
+      .reference-section { padding: 0 var(--space-md) var(--space-xl); }
+      .control-row { flex-direction: column; align-items: stretch; }
+      .seg-group { width: 100%; justify-content: space-between; }
+      .seg-btn { flex: 1 1 auto; text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header>
+      <div class="container">
+        <div class="header-top">
+          <div>
+            <span class="header-kicker">Клинички алгоритам диференцијалне дијагностике и тријаже</span>
+            <h1 class="title">Цервикална радикулопатија и периферне неуропатије горњег екстремитета</h1>
+            <p class="lede">
+              Интерактивни протокол за разликовање предње/високе цервикалне радикулопатије (Ц5–Ц6 / мускулокутани нерв — аналог феморалном нерву Л2–Л4), класичне/ниже радикулопатије (Ц7–Ц8) и периферних тунелских синдрома (карпални и кубитални тунел), са тријажом за конзервативно лечење, МРИ/ЕМГ и неурохирургију.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" onclick="exportClinicalReport()">Преузми извештај (.txt)</button>
+            <button type="button" id="reset-btn" class="btn btn-danger-ghost" data-armed="false" onclick="handleResetClick(this)">Очисти све налазе</button>
+          </div>
+        </div>
+
+        <div class="presets-bar" aria-label="Клинички сценарији">
+          <span class="presets-label">Референтни примери:</span>
+          <button type="button" class="preset-btn is-active" id="preset-c5c6" onclick="loadPreset('c5c6')">Ц5–Ц6 (Мускулокутани модел)</button>
+          <button type="button" class="preset-btn" id="preset-c7" onclick="loadPreset('c7')">Ц7 класична радикулопатија</button>
+          <button type="button" class="preset-btn" id="preset-c8_vs_cubital" onclick="loadPreset('c8')">Ц8 vs. Кубитални тунел</button>
+          <button type="button" class="preset-btn" id="preset-cts" onclick="loadPreset('cts')">Карпални тунел (n. medianus)</button>
+          <button type="button" class="preset-btn" id="preset-myelopathy" onclick="loadPreset('myelopathy')">Мијелопатија (Црвена заставица)</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-grid">
+      <!-- LEFT COLUMN: STRUCTURED CLINICAL INPUTS -->
+      <div class="col-stack">
+        <!-- Section 1: Symptoms & Dermatomes -->
+        <section class="panel" aria-labelledby="sec-sym-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-sym-title">1. Симптоми и дерматомска дистрибуција бола</h2>
+              <p class="panel-subtitle">Одаберите локализацију бола, трњења (парестезија) и провокативне факторе из анамнезе.</p>
+            </div>
+            <span class="chip" data-status="info" id="sym-count-chip">0 одабрано</span>
+          </div>
+
+          <div class="check-list" id="symptoms-container">
+            <label class="check-item" for="sym_neck_suprascap">
+              <input type="checkbox" id="sym_neck_suprascap" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Бол у врату и супраскапуларној регији</span>
+                <span class="check-meta">Указује на више коренове Ц5 или Ц6</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_lat_arm">
+              <input type="checkbox" id="sym_lat_arm" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Спољашња страна надлактице до лакта</span>
+                <span class="check-meta">Дерматом Ц5 (делтоидна регија)</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_lat_forearm_thumb">
+              <input type="checkbox" id="sym_lat_forearm_thumb" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Дорзорадијална подлактица и палац / кажипрст</span>
+                <span class="check-meta">Дерматом Ц6 / латерална подлактица (n. musculocutaneus)</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_interscap_middle">
+              <input type="checkbox" id="sym_interscap_middle" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Интерскапуларни бол, задња рука и средњи прст</span>
+                <span class="check-meta">Типично за корен Ц7 (најчешћа радикулопатија)</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_infrascap_ulnar">
+              <input type="checkbox" id="sym_infrascap_ulnar" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Инфраскапуларни бол, медијална подлактица, 4. и 5. прст</span>
+                <span class="check-meta">Преклапање Ц8 радикулопатије и n. ulnaris</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_volar_digits">
+              <input type="checkbox" id="sym_volar_digits" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Воларна страна палца, 2., 3. и половине 4. прста</span>
+                <span class="check-meta">Инервација n. medianus (Карпални тунел)</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_neck_provoke">
+              <input type="checkbox" id="sym_neck_provoke" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Бол се појачава покретима врата или кашљањем</span>
+                <span class="check-meta">Механичка иритација корена (против периферног тунела)</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_nocturnal_hand">
+              <input type="checkbox" id="sym_nocturnal_hand" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Ноћно трњење шаке и буђење без бола у врату</span>
+                <span class="check-meta">Типично за дисталну компресију (карпални/кубитални тунел)</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="sym_shoulder_passive">
+              <input type="checkbox" id="sym_shoulder_passive" onchange="onFindingChange()">
+              <span class="check-text">
+                <span class="check-main">Локална осетљивост рамена и бол при пасивном покрету</span>
+                <span class="check-meta">Диференцијално говори за патологију ротаторне манжетне</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 2: Neurological Deficit (Reflexes & Motor) -->
+        <section class="panel" aria-labelledby="sec-neuro-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-neuro-title">2. Неуролошки дефицит: Рефлекси и моторика</h2>
+              <p class="panel-subtitle">Процените дубоке тетивне рефлексе и специфичну мишићну слабост по миотомима и периферним живцима.</p>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <span class="group-label">Дубоки тетивни рефлекси (ДТР)</span>
+            <div class="control-rows">
+              <div class="control-row">
+                <div class="control-info">
+                  <div class="control-name">Рефлекс бицепса (Ц5–Ц6)</div>
+                  <div class="control-hint">Функционални аналог пателарном рефлексу (Л2–Л4)</div>
+                </div>
+                <div class="seg-group" role="group" aria-label="Рефлекс бицепса">
+                  <button type="button" class="seg-btn state-neg" data-group="ref_biceps" data-val="normal" aria-pressed="true" onclick="setSeg('ref_biceps','normal')">Нормалан</button>
+                  <button type="button" class="seg-btn" data-group="ref_biceps" data-val="diminished" aria-pressed="false" onclick="setSeg('ref_biceps','diminished')">Смањен / Угашен</button>
+                  <button type="button" class="seg-btn state-alert" data-group="ref_biceps" data-val="hyper" aria-pressed="false" onclick="setSeg('ref_biceps','hyper')">Појачан</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div class="control-info">
+                  <div class="control-name">Рефлекс брахиорадијалиса (Ц6)</div>
+                  <div class="control-hint">Типично ослабљен код Ц6 радикулопатије; очуван у карпалном тунелу</div>
+                </div>
+                <div class="seg-group" role="group" aria-label="Рефлекс брахиорадијалиса">
+                  <button type="button" class="seg-btn state-neg" data-group="ref_brachiorad" data-val="normal" aria-pressed="true" onclick="setSeg('ref_brachiorad','normal')">Нормалан</button>
+                  <button type="button" class="seg-btn" data-group="ref_brachiorad" data-val="diminished" aria-pressed="false" onclick="setSeg('ref_brachiorad','diminished')">Смањен / Угашен</button>
+                  <button type="button" class="seg-btn state-alert" data-group="ref_brachiorad" data-val="hyper" aria-pressed="false" onclick="setSeg('ref_brachiorad','hyper')">Појачан</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div class="control-info">
+                  <div class="control-name">Рефлекс трицепса (Ц7)</div>
+                  <div class="control-hint">Кључни маркер за корен Ц7 (диск Ц6–Ц7)</div>
+                </div>
+                <div class="seg-group" role="group" aria-label="Рефлекс трицепса">
+                  <button type="button" class="seg-btn state-neg" data-group="ref_triceps" data-val="normal" aria-pressed="true" onclick="setSeg('ref_triceps','normal')">Нормалан</button>
+                  <button type="button" class="seg-btn" data-group="ref_triceps" data-val="diminished" aria-pressed="false" onclick="setSeg('ref_triceps','diminished')">Смањен / Угашен</button>
+                  <button type="button" class="seg-btn state-alert" data-group="ref_triceps" data-val="hyper" aria-pressed="false" onclick="setSeg('ref_triceps','hyper')">Појачан</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div class="control-info">
+                  <div class="control-name">Дуги трактови (ноге / Babinski / Hoffmann)</div>
+                  <div class="control-hint">Хиперрефлексија ногу, клонус или патолошки знаци говоре за мијелопатију</div>
+                </div>
+                <div class="seg-group" role="group" aria-label="Дуги трактови">
+                  <button type="button" class="seg-btn state-neg" data-group="ref_long_tract" data-val="normal" aria-pressed="true" onclick="setSeg('ref_long_tract','normal')">Уредни</button>
+                  <button type="button" class="seg-btn state-alert" data-group="ref_long_tract" data-val="hyper" aria-pressed="false" onclick="setSeg('ref_long_tract','hyper')">Позитивни / Хипер</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <span class="group-label">Моторни дефицит (слабост мишићних група)</span>
+            <div class="check-list">
+              <label class="check-item" for="mot_deltoid">
+                <input type="checkbox" id="mot_deltoid" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Делтоид — абдукција рамена (Ц5)</span>
+                  <span class="check-meta">Без пасивног ограничења зглоба рамена</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_biceps">
+                <input type="checkbox" id="mot_biceps" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Бицепс / брахијалис — флексија лакта</span>
+                  <span class="check-meta">Ц5–Ц6 / n. musculocutaneus (аналог m. quadriceps)</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_wrist_ext">
+                <input type="checkbox" id="mot_wrist_ext" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Екстензори ручног зглоба (Ц6)</span>
+                  <span class="check-meta">Одсутно код синдрома карпалног тунела</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_triceps_wristflex">
+                <input type="checkbox" id="mot_triceps_wristflex" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Трицепс и флексори шаке (Ц7)</span>
+                  <span class="check-meta">Екстензија лакта; очувано код ПИН синдрома</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_finger_flex">
+                <input type="checkbox" id="mot_finger_flex" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Дубоки флексори прстију / ИП флексија палца (Ц8)</span>
+                  <span class="check-meta">Одсутно код синдрома кубиталног тунела</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_thenar">
+                <input type="checkbox" id="mot_thenar" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Атрофија тенара / слабост абдукције палца</span>
+                  <span class="check-meta">Карактеристично за узнапредовали карпални тунел</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_adductor_pollicis">
+                <input type="checkbox" id="mot_adductor_pollicis" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Слабост m. adductor pollicis и хипотенара</span>
+                  <span class="check-meta">Упућује на кубитални тунел (често очувано код Ц8)</span>
+                </span>
+              </label>
+
+              <label class="check-item" for="mot_hand_intrinsic">
+                <input type="checkbox" id="mot_hand_intrinsic" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Општа слабост интринзичних мишића шаке</span>
+                  <span class="check-meta">Ц8/Т1 или улнарна неуропатија</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Provocative Tests -->
+        <section class="panel" aria-labelledby="sec-prov-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-prov-title">3. Провокативни и специјални тестови</h2>
+              <p class="panel-subtitle">Комбинација радикуларних (Wainner кластер) и периферних тунелских тестова.</p>
+            </div>
+            <span class="chip" data-status="info" id="wainner-chip">Wainner: 0/4</span>
+          </div>
+
+          <div class="control-rows">
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Spurling-ов тест (екстензија + латерофлексија + притисак)</div>
+                <div class="control-hint">Висока специфичност (74–93%), нижа сензитивност (30–50%) за потврду корена</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Spurling тест">
+                <button type="button" class="seg-btn state-neg" data-group="spurling" data-val="nt" aria-pressed="true" onclick="setSeg('spurling','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="spurling" data-val="neg" aria-pressed="false" onclick="setSeg('spurling','neg')">Негативан</button>
+                <button type="button" class="seg-btn" data-group="spurling" data-val="pos" aria-pressed="false" onclick="setSeg('spurling','pos')">Позитиван</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Bakody знак (тест абдукције рамена)</div>
+                <div class="control-hint">Смањење бола стављањем шаке на теме главе; специфичност 75–92%</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Bakody знак">
+                <button type="button" class="seg-btn state-neg" data-group="bakody" data-val="nt" aria-pressed="true" onclick="setSeg('bakody','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="bakody" data-val="neg" aria-pressed="false" onclick="setSeg('bakody','neg')">Негативан</button>
+                <button type="button" class="seg-btn" data-group="bakody" data-val="pos" aria-pressed="false" onclick="setSeg('bakody','pos')">Позитиван</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Тест цервикалне дистракције</div>
+                <div class="control-hint">Олакшање бола при благој аксијалној тракцији врата; специфичност 90–97%</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Тест дистракције">
+                <button type="button" class="seg-btn state-neg" data-group="distraction" data-val="nt" aria-pressed="true" onclick="setSeg('distraction','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="distraction" data-val="neg" aria-pressed="false" onclick="setSeg('distraction','neg')">Негативан</button>
+                <button type="button" class="seg-btn" data-group="distraction" data-val="pos" aria-pressed="false" onclick="setSeg('distraction','pos')">Позитиван</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">ULTT 1 (неуроднамички тест за n. medianus)</div>
+                <div class="control-hint">Висока сензитивност (72–97%) — негативан налаз помаже искључивању</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="ULTT 1 тест">
+                <button type="button" class="seg-btn state-neg" data-group="ultt1" data-val="nt" aria-pressed="true" onclick="setSeg('ultt1','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="ultt1" data-val="neg" aria-pressed="false" onclick="setSeg('ultt1','neg')">Негативан</button>
+                <button type="button" class="seg-btn" data-group="ultt1" data-val="pos" aria-pressed="false" onclick="setSeg('ultt1','pos')">Позитиван</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Ротација врата &lt; 60° ка болној страни</div>
+                <div class="control-hint">Четврта компонента Wainner кластера (4/4 = 90% вероватноће)</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Ограничена ротација врата">
+                <button type="button" class="seg-btn state-neg" data-group="rot60" data-val="nt" aria-pressed="true" onclick="setSeg('rot60','nt')">Није мерено</button>
+                <button type="button" class="seg-btn state-neg" data-group="rot60" data-val="neg" aria-pressed="false" onclick="setSeg('rot60','neg')">≥ 60° (Уредно)</button>
+                <button type="button" class="seg-btn" data-group="rot60" data-val="pos" aria-pressed="false" onclick="setSeg('rot60','pos')">&lt; 60° (Позитивно)</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Arm Squeeze тест (Gumina)</div>
+                <div class="control-hint">Стисак средине надлактице (ВАС ≥3 више него АЦ/субакромијално) — разликује врат од рамена</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Arm Squeeze тест">
+                <button type="button" class="seg-btn state-neg" data-group="armsqueeze" data-val="nt" aria-pressed="true" onclick="setSeg('armsqueeze','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="armsqueeze" data-val="neg" aria-pressed="false" onclick="setSeg('armsqueeze','neg')">Негативан</button>
+                <button type="button" class="seg-btn" data-group="armsqueeze" data-val="pos" aria-pressed="false" onclick="setSeg('armsqueeze','pos')">Позитиван</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Tinel / Phalen маневар на ручном зглобу</div>
+                <div class="control-hint">Провокација парестезија у прва 3,5 прста (Синдром карпалног тунела)</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Tinel и Phalen на ручном зглобу">
+                <button type="button" class="seg-btn state-neg" data-group="tinel_phalen" data-val="nt" aria-pressed="true" onclick="setSeg('tinel_phalen','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="tinel_phalen" data-val="neg" aria-pressed="false" onclick="setSeg('tinel_phalen','neg')">Негативан</button>
+                <button type="button" class="seg-btn state-warn" data-group="tinel_phalen" data-val="pos" aria-pressed="false" onclick="setSeg('tinel_phalen','pos')">Позитиван</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-info">
+                <div class="control-name">Tinel знак у кубиталном каналу (медијални лакат)</div>
+                <div class="control-hint">Болна осетљивост сулкуса улнарног нерва и трњење 4–5. прста</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Tinel у кубиталном каналу">
+                <button type="button" class="seg-btn state-neg" data-group="tinel_elbow" data-val="nt" aria-pressed="true" onclick="setSeg('tinel_elbow','nt')">Није рађен</button>
+                <button type="button" class="seg-btn state-neg" data-group="tinel_elbow" data-val="neg" aria-pressed="false" onclick="setSeg('tinel_elbow','neg')">Негативан</button>
+                <button type="button" class="seg-btn state-warn" data-group="tinel_elbow" data-val="pos" aria-pressed="false" onclick="setSeg('tinel_elbow','pos')">Позитиван</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Duration & Red Flags -->
+        <section class="panel" aria-labelledby="sec-rf-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-rf-title">4. Трајање тегоба и алармни знаци („Црвене заставице”)</h2>
+              <p class="panel-subtitle">Кључно за одлуку између конзервативног лечења (6–12 недеља) и хитне неурохируршке тријаже.</p>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <div class="field-wrap">
+              <label class="field-label" for="symptom-duration">Трајање симптома и одговор на досадашњу терапију</label>
+              <select id="symptom-duration" class="select-input" onchange="onFindingChange()">
+                <option value="acute">&lt; 6 недеља (акутна фаза — иницијални конзервативни третман)</option>
+                <option value="subacute">6–12 недеља (субакутна — перзистира упркос терапији)</option>
+                <option value="chronic">&gt; 12 недеља (хронична — онеспособљавајући бол упркос терапији)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <span class="group-label">Знаци компресије кичмене мождине (мијелопатије) или хитног стања</span>
+            <div class="check-list">
+              <label class="check-item is-redflag" for="rf_prog_weakness">
+                <input type="checkbox" id="rf_prog_weakness" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Прогресивна или изражена моторна слабост</span>
+                  <span class="check-meta">Не чекати 6 недеља конзервативног лечења</span>
+                </span>
+              </label>
+
+              <label class="check-item is-redflag" for="rf_gait_clumsy">
+                <input type="checkbox" id="rf_gait_clumsy" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Неспретност шака (закопчавање дугмади) и нестабилан ход</span>
+                  <span class="check-meta">Класични знаци цервикалне мијелопатије</span>
+                </span>
+              </label>
+
+              <label class="check-item is-redflag" for="rf_sphincter_lhermitte">
+                <input type="checkbox" id="rf_sphincter_lhermitte" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Сметње сфинктера или Lhermitte-ов знак</span>
+                  <span class="check-meta">Ургентна/ретенција урина или струјни удар при флексији врата</span>
+                </span>
+              </label>
+
+              <label class="check-item is-redflag" for="rf_systemic">
+                <input type="checkbox" id="rf_systemic" onchange="onFindingChange()">
+                <span class="check-text">
+                  <span class="check-main">Значајна траума, фебрилност или онколошка анамнеза</span>
+                  <span class="check-meta">Потребно искључити прелом, инфекцију, тумор (Pancoast)</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: OUTPUTS, ANATOMY & MANAGEMENT GUIDELINES -->
+      <div class="col-stack">
+        <!-- Output 1: Primary Triage Verdict -->
+        <section class="status-card" id="verdict-card" data-status="info" aria-live="polite">
+          <div class="verdict-top">
+            <span class="chip" data-status="info" id="urgency-chip">Тријажни статус</span>
+            <span class="num-mono" id="wainner-readout">Wainner: 0/4</span>
+          </div>
+          <h2 class="verdict-title" id="verdict-title">Учитавање тријажне процене…</h2>
+          <p class="verdict-summary" id="verdict-summary"></p>
+
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <div class="kpi-label">Водећи анатомски ниво</div>
+              <div class="kpi-val" id="kpi-level">—</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Примарна тријажа</div>
+              <div class="kpi-val" id="kpi-pathway">—</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Индикација за МРИ</div>
+              <div class="kpi-val" id="kpi-mri">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Output 2: Differential Probability Profile -->
+        <section class="panel" aria-labelledby="sec-diff-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-diff-title">Диференцијални профил подударања</h2>
+              <p class="panel-subtitle">Релативна клиничка сагласност између корена Ц5–Ц8, тунелских синдрома и мијелопатије.</p>
+            </div>
+          </div>
+
+          <div class="diff-bars" id="diff-bars-container"></div>
+
+          <div class="reasoning-box">
+            <h3 class="reasoning-title">Клиничко образложење („Зашто ова процена?”)</h3>
+            <ul class="reasoning-list" id="reasoning-list"></ul>
+          </div>
+        </section>
+
+        <!-- Output 3: Interactive Anatomical & Analogy Schematic -->
+        <section class="panel" aria-labelledby="sec-anat-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-anat-title">Анатомска шема и модел Ц5–Ц6 ↔ Л2–Л4</h2>
+              <p class="panel-subtitle">Визуелни приказ активног неуролошког пута и аналогије са феморалним нервом.</p>
+            </div>
+          </div>
+
+          <div class="anatomy-wrap">
+            <div class="anatomy-svg-box">
+              <svg viewBox="0 0 640 310" role="img" aria-label="Шема цервикалних коренова Ц5 до Ц8, мускулокутаног, медијалног и улнарног нерва и поређење са Л2–Л4 феморалним нервом" xmlns="http://www.w3.org/2000/svg">
+                <!-- Background region panels -->
+                <rect x="8" y="8" width="380" height="294" rx="10" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"/>
+                <rect x="400" y="8" width="232" height="294" rx="10" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"/>
+
+                <text x="24" y="30" font-family="Noto Sans, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface-variant)">ЦЕРВИКАЛНИ КОРЕНИ И ПЕРИФЕРНИ ТУНЕЛИ</text>
+                <text x="414" y="30" font-family="Noto Sans, sans-serif" font-size="12" font-weight="700" fill="var(--data-4)">АНАЛОГНИ МОДЕЛ (Ц5–Ц6 ↔ Л2–Л4)</text>
+
+                <!-- Spinal column stylized box -->
+                <rect x="24" y="48" width="54" height="226" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="51" y="68" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)">Кичма</text>
+
+                <!-- Vertebral root pills -->
+                <g id="svg-root-c5" class="svg-node">
+                  <rect x="30" y="80" width="42" height="26" rx="5" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="51" y="97" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">C5</text>
+                  <path d="M 72 93 C 125 93, 145 93, 195 93" fill="none" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+
+                <g id="svg-root-c6" class="svg-node">
+                  <rect x="30" y="122" width="42" height="26" rx="5" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="51" y="139" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">C6</text>
+                  <path d="M 72 135 C 125 135, 145 120, 195 108" fill="none" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+
+                <g id="svg-root-c7" class="svg-node">
+                  <rect x="30" y="176" width="42" height="26" rx="5" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="51" y="193" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">C7</text>
+                  <path d="M 72 189 L 195 189" fill="none" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+
+                <g id="svg-root-c8" class="svg-node">
+                  <rect x="30" y="230" width="42" height="26" rx="5" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="51" y="247" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">C8</text>
+                  <path d="M 72 243 L 195 243" fill="none" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Cord / Myelopathy indicator -->
+                <g id="svg-cord" class="svg-node">
+                  <line x1="20" y1="76" x2="20" y2="262" stroke="var(--data-context)" stroke-width="4" stroke-linecap="round"/>
+                </g>
+
+                <!-- Target clinical stations -->
+                <g id="svg-target-musculo" class="svg-node">
+                  <rect x="195" y="74" width="178" height="46" rx="7" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="206" y="93" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">N. musculocutaneus (Ц5–Ц6)</text>
+                  <text x="206" y="110" font-family="Noto Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Бицепс, лат. подлактица, ДТР бицепса</text>
+                </g>
+
+                <g id="svg-target-cts" class="svg-node">
+                  <rect x="195" y="128" width="178" height="40" rx="7" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="206" y="146" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Карпални тунел (N. medianus)</text>
+                  <text x="206" y="160" font-family="Noto Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Тенар, воларни 1–3,5 прст, Tinel/Phalen</text>
+                </g>
+
+                <g id="svg-target-c7" class="svg-node">
+                  <rect x="195" y="175" width="178" height="40" rx="7" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="206" y="193" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Ц7 / Задњи ланац</text>
+                  <text x="206" y="207" font-family="Noto Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Трицепс, средњи прст, ДТР трицепса</text>
+                </g>
+
+                <g id="svg-target-cubital" class="svg-node">
+                  <rect x="195" y="224" width="178" height="46" rx="7" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.2"/>
+                  <text x="206" y="242" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Ц8 vs. Кубитални тунел</text>
+                  <text x="206" y="257" font-family="Noto Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">4–5. прст; флексори (Ц8) / add. poll. (у.) </text>
+                </g>
+
+                <!-- Analogy Panel (Right inside SVG) -->
+                <rect x="414" y="48" width="204" height="106" rx="8" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.2"/>
+                <text x="426" y="69" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-primary-container)">Горњи екстремитет: Ц5–Ц6</text>
+                <text x="426" y="87" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Живац: N. musculocutaneus</text>
+                <text x="426" y="104" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Моторика: Предњи флексори (бицепс)</text>
+                <text x="426" y="121" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Рефлекс: Бицепс (Ц5–Ц6)</text>
+                <text x="426" y="138" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Сензибилитет: Лат. подлактица</text>
+
+                <line x1="516" y1="158" x2="516" y2="180" stroke="var(--data-4)" stroke-width="2" stroke-dasharray="3 3"/>
+                <text x="516" y="173" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="var(--data-4)">АНАЛОГ</text>
+
+                <rect x="414" y="184" width="204" height="104" rx="8" fill="var(--surface-container-low)" stroke="var(--data-4)" stroke-width="1.2"/>
+                <text x="426" y="205" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--data-4)">Доњи екстремитет: Л2–Л4</text>
+                <text x="426" y="223" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Живац: N. femoralis</text>
+                <text x="426" y="240" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Моторика: Предњи екстензор (квадриц.)</text>
+                <text x="426" y="257" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Рефлекс: Пателарни рефлекс</text>
+                <text x="426" y="274" font-family="Noto Sans, sans-serif" font-size="10.5" fill="var(--on-surface)">• Сензибилитет: Предње-мед. натколеница</text>
+              </svg>
+            </div>
+            <div class="callout" id="anatomy-note">
+              Одабрани налаз прати дистрибуцију корена.
+            </div>
+          </div>
+        </section>
+
+        <!-- Output 4: Actionable Guidelines (Conservative, MRI/EMG, Neurosurgery) -->
+        <section class="panel" aria-labelledby="sec-guide-title">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="sec-guide-title">Смернице за лечење и дијагностичку тријажу</h2>
+              <p class="panel-subtitle">Прилагођене трајању тегоба, неуролошком дефициту и алармним знацима.</p>
+            </div>
+          </div>
+
+          <div class="guidance-block">
+            <div class="guidance-section">
+              <h4>1. Тријажа за МРИ, ЦТ, ЕМГ и неурохирургију</h4>
+              <ul id="guide-diagnostics"></ul>
+            </div>
+
+            <div class="guidance-section">
+              <h4>2. Протокол конзервативног третмана (75–90% опоравка без операције)</h4>
+              <ul id="guide-conservative"></ul>
+            </div>
+
+            <div class="guidance-section">
+              <h4>3. Хируршке опције (када су индиковане)</h4>
+              <ul id="guide-surgery"></ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- REFERENCE TABLES BELOW WORKSPACE -->
+    <section class="reference-section" aria-label="Клиничке референтне табеле">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Диференцијално-дијагностичка матрица и аналогија Ц5–Ц6 ↔ Л2–Л4</h2>
+            <p class="panel-subtitle">Упоредни клинички приказ радикуларних синдрома, тунелских неуропатија и дијагностичке тачности тестова.</p>
+          </div>
+        </div>
+
+        <div class="ref-two-col">
+          <div class="analogy-card">
+            <h3 style="margin:0 0 var(--space-xs); font-size:1rem;">Предња/висока радикулопатија: Ц5–Ц6 / N. musculocutaneus ↔ Л2–Л4 / N. femoralis</h3>
+            <p style="margin:0; font-size:0.9rem; color:var(--on-surface);">
+              Анатомска еквиваленција олакшава клиничку оријентацију: као што висока лумбална радикулопатија (Л2–Л4) захвата феморални нерв, предњи компартман натколенице и пателарни рефлекс, тако и предња/висока цервикална радикулопатија (Ц5–Ц6) преко мускулокутаног нерва захвата предње флексоре надлактице (m. biceps brachii, m. brachialis), рефлекс бицепса и сензибилитет латералне стране подлактице. У диференцијалној дијагностици потребно је искључити изоловано укљештење мускулокутаног нерва у коракобрахијалном тунелу, патологију ротаторне манжетне и Parsonage-Turner синдром (акутни брахијални неуритис који почиње наглим болом без везе са покретима врата).
+            </p>
+          </div>
+
+          <div class="analogy-card" style="border-left-color: var(--primary);">
+            <h3 style="margin:0 0 var(--space-xs); font-size:1rem;">„Мека” vs. „Тврда” дискус хернија и процена МРИ</h3>
+            <p style="margin:0; font-size:0.9rem; color:var(--on-surface);">
+              Код млађих од 45–50 година доминирају меке дискус херније које се у значајном проценту спонтано ресорбују. Код старијих од 50 година чешћи је спондилотични комплекс диск–остеофит („тврди диск”) уз фораминалну стенозу или централну компресију мождине. Налаз МРИ никада се не лечи изоловано — ниво и страна протрузије морају одговарати клиничком дерматому, миотому и рефлексима.
+            </p>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="group-label">Неуролошки образац по кореновима и главне диференцијалне замке (PMC7788378 / Physiopedia)</span>
+          <div class="table-scroll">
+            <table class="clinical-table" id="matrix-table">
+              <thead>
+                <tr>
+                  <th>Ниво / Синдром</th>
+                  <th>Бол и дерматом</th>
+                  <th>Моторни дефицит</th>
+                  <th>Рефлекс</th>
+                  <th>Кључна диференцијална дијагноза</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-row="c5">
+                  <td><strong>Ц5 корен</strong></td>
+                  <td>Врат, супраскапуларно, латерална надлактица до лакта</td>
+                  <td>Делтоид (абдукција рамена), флексија лакта</td>
+                  <td>Бицепс</td>
+                  <td>Руптура ротаторне манжетне (бол при пасивном покрету рамена, уредан бицепс рефлекс; Arm Squeeze тест)</td>
+                </tr>
+                <tr data-row="c6">
+                  <td><strong>Ц6 корен / Мускулокутани</strong></td>
+                  <td>Супраскапуларно, дорзорадијална подлактица, палац</td>
+                  <td>Бицепс, екстензори ручног зглоба</td>
+                  <td>Брахиорадијалис (и бицепс)</td>
+                  <td>Карпални тунел (нема слабости екстензора зглоба нити промене рефлекса; воларни 1–3,5 прст)</td>
+                </tr>
+                <tr data-row="c7">
+                  <td><strong>Ц7 корен (најчешћи)</strong></td>
+                  <td>Интерскапуларно, задња подлактица, средњи прст</td>
+                  <td>Трицепс, флексија ручног зглоба, пронација</td>
+                  <td>Трицепс</td>
+                  <td>Синдром задњег интеросеалног нерва (ПИН) — очуван сензибилитет, нормална снага трицепса и флексора зглоба</td>
+                </tr>
+                <tr data-row="c8">
+                  <td><strong>Ц8 корен</strong></td>
+                  <td>Инфраскапуларно, медијална подлактица, 4. и 5. прст</td>
+                  <td>Флексори прстију, ИП флексија палца, интринзици</td>
+                  <td>Без типичног ДТР</td>
+                  <td>Кубитални тунел — осетљивост медијалног лакта, слабост m. adductor pollicis и хипотенара (код Ц8 аддуктор је често очуван)</td>
+                </tr>
+                <tr data-row="cts">
+                  <td><strong>Карпални тунел</strong></td>
+                  <td>Воларни палац, 2., 3. и радијални 4. прст; ноћно трњење</td>
+                  <td>Абдукција палца / атрофија тенара</td>
+                  <td>Сви вратни ДТР уредни</td>
+                  <td>Позитивни Tinel, Phalen, Durkan; без бола при покрету врата; ЕМГ/НЦС потврђује дистално кашњење</td>
+                </tr>
+                <tr data-row="cubital">
+                  <td><strong>Кубитални тунел</strong></td>
+                  <td>Медијални лакат, хипотенар, 4. и 5. прст</td>
+                  <td>M. adductor pollicis, хипотенар, интерoсеи</td>
+                  <td>Сви вратни ДТР уредни</td>
+                  <td>Позитиван Tinel у кубиталном сулкусу; очувани флексори палца/прстију проксимално</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="group-label">Дијагностичка тачност клиничких провокативних тестова (ASJ 2020 / NASS)</span>
+          <div class="table-scroll">
+            <table class="clinical-table">
+              <thead>
+                <tr>
+                  <th>Тест / Кластер</th>
+                  <th>Сензитивност</th>
+                  <th>Специфичност</th>
+                  <th>Клиничка употреба</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Spurling-ов тест</strong></td>
+                  <td class="num-mono">30–50%</td>
+                  <td class="num-mono">74–93%</td>
+                  <td>Није за скрининг, али позитиван налаз снажно потврђује компресију корена</td>
+                </tr>
+                <tr>
+                  <td><strong>Дистракција врата</strong></td>
+                  <td class="num-mono">44%</td>
+                  <td class="num-mono">90–97%</td>
+                  <td>Висока специфичност када тракција ублажава радикуларни бол у руци</td>
+                </tr>
+                <tr>
+                  <td><strong>Bakody (абдукција рамена)</strong></td>
+                  <td class="num-mono">17–78%</td>
+                  <td class="num-mono">75–92%</td>
+                  <td>Олакшање бола подизањем руке на главу смањује тензију корена Ц5–Ц7</td>
+                </tr>
+                <tr>
+                  <td><strong>ULTT 1 (медијални живац)</strong></td>
+                  <td class="num-mono">72–97%</td>
+                  <td class="num-mono">11–33%</td>
+                  <td>Висока сензитивност — негативан тест помаже искључивању радикулопатије</td>
+                </tr>
+                <tr>
+                  <td><strong>Arm Squeeze тест</strong></td>
+                  <td class="num-mono">96% (једна студија)</td>
+                  <td class="num-mono">96% (једна студија)</td>
+                  <td>Разликује бол вратног порекла од локалне патологије зглоба рамена</td>
+                </tr>
+                <tr>
+                  <td><strong>Wainner кластер (4 теста)</strong></td>
+                  <td class="num-mono">Пост-тест: 65% (3/4)</td>
+                  <td class="num-mono">Пост-тест: 90% (4/4)</td>
+                  <td>Spurling + ULTT 1 + Дистракција + Ротација &lt;60°: снажна потврда пре МРИ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-inner">
+        <strong>Клиничка напомена и извори:</strong>
+        <span>Ова интерактивна апликација представља клиничко-едукативни алгоритам тријаже заснован на медицинским смерницама и не замењује непосредан преглед лекара, неуролога или неурохирурга.</span>
+        <span>Извори података: Kang KC et al. (Asian Spine Journal, PMC7788378, 2020); North American Spine Society (NASS Clinical Guidelines for Diagnosis and Treatment of Cervical Radiculopathy); Physiopedia (Cervical Radiculopathy &amp; Cervical Myelopathy); Neurohirurgija.in.rs (Водич за цервикалну дискус хернију и радикулопатију); синтеза модела Ц5–Ц6 / мускулокутани нерв ↔ Л2–Л4 / феморални нерв.</span>
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const state = {
+      activePreset: 'c5c6',
+      symptoms: {
+        sym_neck_suprascap: false,
+        sym_lat_arm: false,
+        sym_lat_forearm_thumb: false,
+        sym_interscap_middle: false,
+        sym_infrascap_ulnar: false,
+        sym_volar_digits: false,
+        sym_neck_provoke: false,
+        sym_nocturnal_hand: false,
+        sym_shoulder_passive: false
+      },
+      reflexes: {
+        ref_biceps: 'normal',
+        ref_brachiorad: 'normal',
+        ref_triceps: 'normal',
+        ref_long_tract: 'normal'
+      },
+      motor: {
+        mot_deltoid: false,
+        mot_biceps: false,
+        mot_wrist_ext: false,
+        mot_triceps_wristflex: false,
+        mot_finger_flex: false,
+        mot_thenar: false,
+        mot_adductor_pollicis: false,
+        mot_hand_intrinsic: false
+      },
+      tests: {
+        spurling: 'nt',
+        bakody: 'nt',
+        distraction: 'nt',
+        ultt1: 'nt',
+        rot60: 'nt',
+        armsqueeze: 'nt',
+        tinel_phalen: 'nt',
+        tinel_elbow: 'nt'
+      },
+      duration: 'acute',
+      redFlags: {
+        rf_prog_weakness: false,
+        rf_gait_clumsy: false,
+        rf_sphincter_lhermitte: false,
+        rf_systemic: false
+      }
+    };
+
+    const PRESETS = {
+      c5c6: {
+        symptoms: {
+          sym_neck_suprascap: true,
+          sym_lat_arm: false,
+          sym_lat_forearm_thumb: true,
+          sym_interscap_middle: false,
+          sym_infrascap_ulnar: false,
+          sym_volar_digits: false,
+          sym_neck_provoke: true,
+          sym_nocturnal_hand: false,
+          sym_shoulder_passive: false
+        },
+        reflexes: {
+          ref_biceps: 'diminished',
+          ref_brachiorad: 'diminished',
+          ref_triceps: 'normal',
+          ref_long_tract: 'normal'
+        },
+        motor: {
+          mot_deltoid: false,
+          mot_biceps: true,
+          mot_wrist_ext: true,
+          mot_triceps_wristflex: false,
+          mot_finger_flex: false,
+          mot_thenar: false,
+          mot_adductor_pollicis: false,
+          mot_hand_intrinsic: false
+        },
+        tests: {
+          spurling: 'pos',
+          bakody: 'pos',
+          distraction: 'pos',
+          ultt1: 'pos',
+          rot60: 'pos',
+          armsqueeze: 'pos',
+          tinel_phalen: 'neg',
+          tinel_elbow: 'neg'
+        },
+        duration: 'acute',
+        redFlags: {
+          rf_prog_weakness: false,
+          rf_gait_clumsy: false,
+          rf_sphincter_lhermitte: false,
+          rf_systemic: false
+        }
+      },
+      c7: {
+        symptoms: {
+          sym_neck_suprascap: false,
+          sym_lat_arm: false,
+          sym_lat_forearm_thumb: false,
+          sym_interscap_middle: true,
+          sym_infrascap_ulnar: false,
+          sym_volar_digits: false,
+          sym_neck_provoke: true,
+          sym_nocturnal_hand: false,
+          sym_shoulder_passive: false
+        },
+        reflexes: {
+          ref_biceps: 'normal',
+          ref_brachiorad: 'normal',
+          ref_triceps: 'diminished',
+          ref_long_tract: 'normal'
+        },
+        motor: {
+          mot_deltoid: false,
+          mot_biceps: false,
+          mot_wrist_ext: false,
+          mot_triceps_wristflex: true,
+          mot_finger_flex: false,
+          mot_thenar: false,
+          mot_adductor_pollicis: false,
+          mot_hand_intrinsic: false
+        },
+        tests: {
+          spurling: 'pos',
+          bakody: 'pos',
+          distraction: 'pos',
+          ultt1: 'pos',
+          rot60: 'neg',
+          armsqueeze: 'nt',
+          tinel_phalen: 'neg',
+          tinel_elbow: 'neg'
+        },
+        duration: 'subacute',
+        redFlags: {
+          rf_prog_weakness: false,
+          rf_gait_clumsy: false,
+          rf_sphincter_lhermitte: false,
+          rf_systemic: false
+        }
+      },
+      c8: {
+        symptoms: {
+          sym_neck_suprascap: false,
+          sym_lat_arm: false,
+          sym_lat_forearm_thumb: false,
+          sym_interscap_middle: false,
+          sym_infrascap_ulnar: true,
+          sym_volar_digits: false,
+          sym_neck_provoke: true,
+          sym_nocturnal_hand: false,
+          sym_shoulder_passive: false
+        },
+        reflexes: {
+          ref_biceps: 'normal',
+          ref_brachiorad: 'normal',
+          ref_triceps: 'normal',
+          ref_long_tract: 'normal'
+        },
+        motor: {
+          mot_deltoid: false,
+          mot_biceps: false,
+          mot_wrist_ext: false,
+          mot_triceps_wristflex: false,
+          mot_finger_flex: true,
+          mot_thenar: false,
+          mot_adductor_pollicis: false,
+          mot_hand_intrinsic: true
+        },
+        tests: {
+          spurling: 'pos',
+          bakody: 'nt',
+          distraction: 'pos',
+          ultt1: 'nt',
+          rot60: 'pos',
+          armsqueeze: 'nt',
+          tinel_phalen: 'neg',
+          tinel_elbow: 'neg'
+        },
+        duration: 'subacute',
+        redFlags: {
+          rf_prog_weakness: false,
+          rf_gait_clumsy: false,
+          rf_sphincter_lhermitte: false,
+          rf_systemic: false
+        }
+      },
+      cts: {
+        symptoms: {
+          sym_neck_suprascap: false,
+          sym_lat_arm: false,
+          sym_lat_forearm_thumb: false,
+          sym_interscap_middle: false,
+          sym_infrascap_ulnar: false,
+          sym_volar_digits: true,
+          sym_neck_provoke: false,
+          sym_nocturnal_hand: true,
+          sym_shoulder_passive: false
+        },
+        reflexes: {
+          ref_biceps: 'normal',
+          ref_brachiorad: 'normal',
+          ref_triceps: 'normal',
+          ref_long_tract: 'normal'
+        },
+        motor: {
+          mot_deltoid: false,
+          mot_biceps: false,
+          mot_wrist_ext: false,
+          mot_triceps_wristflex: false,
+          mot_finger_flex: false,
+          mot_thenar: true,
+          mot_adductor_pollicis: false,
+          mot_hand_intrinsic: false
+        },
+        tests: {
+          spurling: 'neg',
+          bakody: 'neg',
+          distraction: 'neg',
+          ultt1: 'neg',
+          rot60: 'neg',
+          armsqueeze: 'nt',
+          tinel_phalen: 'pos',
+          tinel_elbow: 'neg'
+        },
+        duration: 'chronic',
+        redFlags: {
+          rf_prog_weakness: false,
+          rf_gait_clumsy: false,
+          rf_sphincter_lhermitte: false,
+          rf_systemic: false
+        }
+      },
+      myelopathy: {
+        symptoms: {
+          sym_neck_suprascap: true,
+          sym_lat_arm: false,
+          sym_lat_forearm_thumb: true,
+          sym_interscap_middle: false,
+          sym_infrascap_ulnar: true,
+          sym_volar_digits: false,
+          sym_neck_provoke: true,
+          sym_nocturnal_hand: false,
+          sym_shoulder_passive: false
+        },
+        reflexes: {
+          ref_biceps: 'normal',
+          ref_brachiorad: 'normal',
+          ref_triceps: 'hyper',
+          ref_long_tract: 'hyper'
+        },
+        motor: {
+          mot_deltoid: false,
+          mot_biceps: false,
+          mot_wrist_ext: false,
+          mot_triceps_wristflex: false,
+          mot_finger_flex: false,
+          mot_thenar: false,
+          mot_adductor_pollicis: false,
+          mot_hand_intrinsic: true
+        },
+        tests: {
+          spurling: 'neg',
+          bakody: 'nt',
+          distraction: 'nt',
+          ultt1: 'nt',
+          rot60: 'pos',
+          armsqueeze: 'nt',
+          tinel_phalen: 'neg',
+          tinel_elbow: 'neg'
+        },
+        duration: 'chronic',
+        redFlags: {
+          rf_prog_weakness: true,
+          rf_gait_clumsy: true,
+          rf_sphincter_lhermitte: true,
+          rf_systemic: false
+        }
+      }
+    };
+
+    function applyPresetObject(presetObj, presetName) {
+      state.activePreset = presetName || '';
+      Object.keys(state.symptoms).forEach(function(k) {
+        state.symptoms[k] = Boolean(presetObj.symptoms && presetObj.symptoms[k]);
+      });
+      Object.keys(state.reflexes).forEach(function(k) {
+        state.reflexes[k] = (presetObj.reflexes && presetObj.reflexes[k]) ? presetObj.reflexes[k] : 'normal';
+      });
+      Object.keys(state.motor).forEach(function(k) {
+        state.motor[k] = Boolean(presetObj.motor && presetObj.motor[k]);
+      });
+      Object.keys(state.tests).forEach(function(k) {
+        state.tests[k] = (presetObj.tests && presetObj.tests[k]) ? presetObj.tests[k] : 'nt';
+      });
+      state.duration = presetObj.duration || 'acute';
+      Object.keys(state.redFlags).forEach(function(k) {
+        state.redFlags[k] = Boolean(presetObj.redFlags && presetObj.redFlags[k]);
+      });
+    }
+
+    function syncDomFromState() {
+      Object.keys(state.symptoms).forEach(function(k) {
+        const el = document.getElementById(k);
+        if (el) {
+          el.checked = state.symptoms[k];
+          const label = el.closest('.check-item');
+          if (label) label.classList.toggle('is-checked', el.checked);
+        }
+      });
+
+      Object.keys(state.motor).forEach(function(k) {
+        const el = document.getElementById(k);
+        if (el) {
+          el.checked = state.motor[k];
+          const label = el.closest('.check-item');
+          if (label) label.classList.toggle('is-checked', el.checked);
+        }
+      });
+
+      Object.keys(state.redFlags).forEach(function(k) {
+        const el = document.getElementById(k);
+        if (el) {
+          el.checked = state.redFlags[k];
+          const label = el.closest('.check-item');
+          if (label) label.classList.toggle('is-checked', el.checked);
+        }
+      });
+
+      const durEl = document.getElementById('symptom-duration');
+      if (durEl) durEl.value = state.duration;
+
+      const allGroups = Object.assign({}, state.reflexes, state.tests);
+      Object.keys(allGroups).forEach(function(group) {
+        const val = allGroups[group];
+        const btns = document.querySelectorAll('.seg-btn[data-group="' + group + '"]');
+        btns.forEach(function(btn) {
+          btn.setAttribute('aria-pressed', btn.dataset.val === val ? 'true' : 'false');
+        });
+      });
+
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      presetBtns.forEach(function(btn) {
+        btn.classList.toggle('is-active', btn.id === 'preset-' + state.activePreset);
+      });
+
+      const resetBtn = document.getElementById('reset-btn');
+      if (resetBtn && resetBtn.dataset.armed === 'true') {
+        resetBtn.dataset.armed = 'false';
+        resetBtn.textContent = `Очисти све налазе`;
+      }
+    }
+
+    function readDomToState() {
+      Object.keys(state.symptoms).forEach(function(k) {
+        const el = document.getElementById(k);
+        if (el) state.symptoms[k] = el.checked;
+      });
+      Object.keys(state.motor).forEach(function(k) {
+        const el = document.getElementById(k);
+        if (el) state.motor[k] = el.checked;
+      });
+      Object.keys(state.redFlags).forEach(function(k) {
+        const el = document.getElementById(k);
+        if (el) state.redFlags[k] = el.checked;
+      });
+      const durEl = document.getElementById('symptom-duration');
+      if (durEl) state.duration = durEl.value;
+    }
+
+    function onFindingChange() {
+      state.activePreset = '';
+      readDomToState();
+      syncDomFromState();
+      renderAll();
+      persistState();
+    }
+
+    function setSeg(group, val) {
+      state.activePreset = '';
+      if (Object.prototype.hasOwnProperty.call(state.reflexes, group)) {
+        state.reflexes[group] = val;
+      } else if (Object.prototype.hasOwnProperty.call(state.tests, group)) {
+        state.tests[group] = val;
+      }
+      syncDomFromState();
+      renderAll();
+      persistState();
+    }
+
+    function loadPreset(name) {
+      if (name === 'c8') {
+        applyPresetObject(PRESETS.c8, 'c8_vs_cubital');
+      } else if (PRESETS[name]) {
+        applyPresetObject(PRESETS[name], name);
+      }
+      syncDomFromState();
+      renderAll();
+      persistState();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Потврди ресетовање`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Очисти све налазе`;
+      applyPresetObject({
+        symptoms: {},
+        reflexes: {},
+        motor: {},
+        tests: {},
+        duration: 'acute',
+        redFlags: {}
+      }, '');
+      syncDomFromState();
+      renderAll();
+      persistState();
+    }
+
+    function computeTriage() {
+      const s = state.symptoms;
+      const r = state.reflexes;
+      const m = state.motor;
+      const t = state.tests;
+      const rf = state.redFlags;
+
+      const wainnerCount =
+        (t.spurling === 'pos' ? 1 : 0) +
+        (t.ultt1 === 'pos' ? 1 : 0) +
+        (t.distraction === 'pos' ? 1 : 0) +
+        (t.rot60 === 'pos' ? 1 : 0);
+
+      let radGeneral = 0;
+      if (s.sym_neck_provoke) radGeneral += 15;
+      if (t.spurling === 'pos') radGeneral += 22;
+      if (t.bakody === 'pos') radGeneral += 18;
+      if (t.distraction === 'pos') radGeneral += 20;
+      if (t.ultt1 === 'pos') radGeneral += 10;
+      if (t.rot60 === 'pos') radGeneral += 10;
+      if (t.armsqueeze === 'pos') radGeneral += 14;
+      if (t.spurling === 'neg' && t.distraction === 'neg') radGeneral -= 12;
+      if (s.sym_nocturnal_hand && !s.sym_neck_provoke) radGeneral -= 10;
+
+      let c5 = Math.max(0, radGeneral * 0.45);
+      if (s.sym_neck_suprascap) c5 += 22;
+      if (s.sym_lat_arm) c5 += 30;
+      if (r.ref_biceps === 'diminished') c5 += 24;
+      if (m.mot_deltoid) c5 += 34;
+      if (m.mot_biceps) c5 += 18;
+      if (s.sym_shoulder_passive && t.armsqueeze !== 'pos') c5 -= 18;
+
+      let c6 = Math.max(0, radGeneral * 0.5);
+      if (s.sym_neck_suprascap) c6 += 18;
+      if (s.sym_lat_forearm_thumb) c6 += 32;
+      if (r.ref_biceps === 'diminished') c6 += 22;
+      if (r.ref_brachiorad === 'diminished') c6 += 28;
+      if (m.mot_biceps) c6 += 24;
+      if (m.mot_wrist_ext) c6 += 26;
+      if (t.tinel_phalen === 'pos') c6 -= 10;
+
+      let c7 = Math.max(0, radGeneral * 0.5);
+      if (s.sym_interscap_middle) c7 += 36;
+      if (r.ref_triceps === 'diminished') c7 += 34;
+      if (m.mot_triceps_wristflex) c7 += 32;
+
+      let c8 = Math.max(0, radGeneral * 0.45);
+      if (s.sym_infrascap_ulnar) c8 += 28;
+      if (m.mot_finger_flex) c8 += 34;
+      if (m.mot_hand_intrinsic) c8 += 16;
+      if (m.mot_adductor_pollicis) c8 -= 12;
+      if (t.tinel_elbow === 'pos') c8 -= 14;
+
+      let cts = 0;
+      if (s.sym_volar_digits) cts += 34;
+      if (s.sym_nocturnal_hand) cts += 24;
+      if (m.mot_thenar) cts += 30;
+      if (t.tinel_phalen === 'pos') cts += 32;
+      if (!s.sym_neck_provoke && (s.sym_volar_digits || t.tinel_phalen === 'pos')) cts += 14;
+      if (!m.mot_wrist_ext && !m.mot_triceps_wristflex && (s.sym_volar_digits || t.tinel_phalen === 'pos')) cts += 10;
+      if (t.spurling === 'pos' || r.ref_brachiorad === 'diminished' || r.ref_triceps === 'diminished') cts -= 18;
+
+      let cubital = 0;
+      if (s.sym_infrascap_ulnar) cubital += 22;
+      if (s.sym_nocturnal_hand) cubital += 16;
+      if (m.mot_adductor_pollicis) cubital += 34;
+      if (m.mot_hand_intrinsic) cubital += 18;
+      if (t.tinel_elbow === 'pos') cubital += 36;
+      if (!s.sym_neck_provoke && !m.mot_finger_flex && (t.tinel_elbow === 'pos' || m.mot_adductor_pollicis)) cubital += 16;
+      if (t.spurling === 'pos' || m.mot_finger_flex) cubital -= 18;
+
+      let myelopathy = 0;
+      if (rf.rf_gait_clumsy) myelopathy += 42;
+      if (rf.rf_sphincter_lhermitte) myelopathy += 40;
+      if (r.ref_long_tract === 'hyper') myelopathy += 44;
+      if (r.ref_biceps === 'hyper' || r.ref_brachiorad === 'hyper' || r.ref_triceps === 'hyper') myelopathy += 28;
+      if (m.mot_hand_intrinsic && rf.rf_gait_clumsy) myelopathy += 14;
+
+      const rawScores = [
+        { id: 'myelopathy', label: `Цервикална мијелопатија (компресија мождине)`, short: `Мијелопатија`, score: Math.max(0, Math.min(100, Math.round(myelopathy))), type: 'alert', row: '' },
+        { id: 'c6', label: `Ц5–Ц6 / Мускулокутани модел (предња/висока радикулопатија)`, short: `Ц5–Ц6 (Мускулокутани)`, score: Math.max(0, Math.min(100, Math.round(c6))), type: 'root', row: 'c6' },
+        { id: 'c5', label: `Ц5 радикулопатија (делтоидно-супраскапуларни образац)`, short: `Ц5 корен`, score: Math.max(0, Math.min(100, Math.round(c5))), type: 'root', row: 'c5' },
+        { id: 'c7', label: `Ц7 радикулопатија (класична нижа, диск Ц6–Ц7)`, short: `Ц7 корен`, score: Math.max(0, Math.min(100, Math.round(c7))), type: 'root', row: 'c7' },
+        { id: 'c8', label: `Ц8 радикулопатија (нижа цервикална, Ц7–Т1)`, short: `Ц8 корен`, score: Math.max(0, Math.min(100, Math.round(c8))), type: 'root', row: 'c8' },
+        { id: 'cts', label: `Синдром карпалног тунела (N. medianus)`, short: `Карпални тунел`, score: Math.max(0, Math.min(100, Math.round(cts))), type: 'peripheral', row: 'cts' },
+        { id: 'cubital', label: `Синдром кубиталног тунела (N. ulnaris)`, short: `Кубитални тунел`, score: Math.max(0, Math.min(100, Math.round(cubital))), type: 'peripheral', row: 'cubital' }
+      ];
+
+      rawScores.sort(function(a, b) { return b.score - a.score; });
+
+      const hasRedFlags = rf.rf_prog_weakness || rf.rf_gait_clumsy || rf.rf_sphincter_lhermitte || rf.rf_systemic || r.ref_long_tract === 'hyper';
+      const totalSelected = Object.values(s).filter(Boolean).length +
+                            Object.values(m).filter(Boolean).length +
+                            Object.values(r).filter(function(v) { return v !== 'normal'; }).length +
+                            Object.values(t).filter(function(v) { return v !== 'nt'; }).length +
+                            Object.values(rf).filter(Boolean).length;
+
+      return {
+        scores: rawScores,
+        top: rawScores[0],
+        wainnerCount: wainnerCount,
+        hasRedFlags: hasRedFlags,
+        totalSelected: totalSelected
+      };
+    }
+
+    function renderAll() {
+      const result = computeTriage();
+      const s = state.symptoms;
+      const r = state.reflexes;
+      const m = state.motor;
+      const t = state.tests;
+      const rf = state.redFlags;
+
+      const symCount = Object.values(s).filter(Boolean).length;
+      const symChip = document.getElementById('sym-count-chip');
+      if (symChip) symChip.textContent = `${symCount} одабрано`;
+
+      const wChip = document.getElementById('wainner-chip');
+      const wReadout = document.getElementById('wainner-readout');
+      let wainnerProb = `Wainner: ${result.wainnerCount}/4`;
+      if (result.wainnerCount === 3) wainnerProb = `Wainner: 3/4 (65% веров.)`;
+      if (result.wainnerCount === 4) wainnerProb = `Wainner: 4/4 (90% веров.)`;
+      if (wChip) {
+        wChip.textContent = wainnerProb;
+        wChip.setAttribute('data-status', result.wainnerCount >= 3 ? 'ok' : 'info');
+      }
+      if (wReadout) wReadout.textContent = wainnerProb;
+
+      const vCard = document.getElementById('verdict-card');
+      const uChip = document.getElementById('urgency-chip');
+      const vTitle = document.getElementById('verdict-title');
+      const vSum = document.getElementById('verdict-summary');
+      const kLevel = document.getElementById('kpi-level');
+      const kPath = document.getElementById('kpi-pathway');
+      const kMri = document.getElementById('kpi-mri');
+
+      let status = 'info';
+      let urgencyText = `Стандардна тријажа`;
+      let titleText = `Одаберите налазе за процену`;
+      let summaryText = `Штиклирајте симптоме, неуролошки статус и провокативне тестове на левој страни, или изаберите један од референтних примера изнад.`;
+      let levelText = `—`;
+      let pathText = `—`;
+      let mriText = `Није процењено`;
+
+      if (result.totalSelected > 0) {
+        if (result.hasRedFlags || (result.top.id === 'myelopathy' && result.top.score >= 30)) {
+          status = 'alert';
+          urgencyText = `ХИТНА НЕУРОХИРУРШКА ТРИЈАЖА`;
+          titleText = result.top.id === 'myelopathy'
+            ? `Сумња на цервикалну мијелопатију / компресију кичмене мождине`
+            : `Алармни знаци: прогресивни дефицит или системски ризик`;
+          summaryText = `Присутни знаци дугих трактова, поремећај хода, неспретност шака, сметње сфинктера или прогресивна слабост захтевају хитан МРИ вратне кичме и неурохируршки преглед без одлагања од 6 недеља.`;
+          levelText = result.top.id === 'myelopathy' ? `Централни канал (ЦСМ)` : result.top.short;
+          pathText = `Хитна неурохирургија`;
+          mriText = `ХИТНО (одмах)`;
+        } else if (result.top.id === 'cts' || result.top.id === 'cubital') {
+          status = 'ok';
+          urgencyText = `Периферна тунелска неуропатија`;
+          titleText = result.top.label;
+          summaryText = `Клинички профил претежно одговара дисталној периферној компресији пре него цервикалном корену. Препоручује се ЕМГ/НЦС горњих екстремитета и ултразвук тунела пре разматрања МРИ врата.`;
+          levelText = result.top.short;
+          pathText = `ЕМГ/НЦС + конзервативно`;
+          mriText = `Само код неслагања`;
+        } else if (s.sym_shoulder_passive && t.armsqueeze === 'neg' && result.top.score < 45) {
+          status = 'warn';
+          urgencyText = `Сумња на локалну мимикрију рамена`;
+          titleText = `Вероватна патологија зглоба рамена (ротаторна манжетна)`;
+          summaryText = `Бол при пасивном покрету рамена уз негативан Arm Squeeze и без јасних радикуларних знакова упућује на ортопедску/физикалистичку процену рамена пре спиналне интервенције.`;
+          levelText = `Зглоб рамена`;
+          pathText = `Ортопедски / УЗ рамена`;
+          mriText = `Одложено`;
+        } else if (state.duration === 'chronic' || state.duration === 'subacute') {
+          status = 'warn';
+          urgencyText = `МРИ и специјалистичка реевалуација`;
+          titleText = result.top.label;
+          summaryText = `Перзистентни радикуларни симптоми дуже од 6 недеља упркос терапији захтевају МРИ вратне кичме (по потреби ЦТ за остеофите) и процену корелације клиничке слике са нивоом компресије.`;
+          levelText = result.top.short;
+          pathText = `МРИ + циљана терапија`;
+          mriText = `Индиковано`;
+        } else {
+          status = 'ok';
+          urgencyText = `Акутна фаза — конзервативни пут`;
+          titleText = result.top.label;
+          summaryText = `Без црвених заставица и у акутној фази (&lt;6 недеља), 75–90% пацијената са меком дискус хернијом постиже значајно побољшање структурисаним конзервативним лечењем у року од 6–12 недеља.`;
+          levelText = result.top.short;
+          pathText = `Конзервативни протокол`;
+          mriText = `Одложено (ако нема опоравка за 6 нед.)`;
+        }
+      }
+
+      if (vCard) vCard.setAttribute('data-status', status);
+      if (uChip) {
+        uChip.textContent = urgencyText;
+        uChip.setAttribute('data-status', status);
+      }
+      if (vTitle) vTitle.textContent = titleText;
+      if (vSum) vSum.innerHTML = summaryText;
+      if (kLevel) kLevel.textContent = levelText;
+      if (kPath) kPath.textContent = pathText;
+      if (kMri) kMri.textContent = mriText;
+
+      // Render Differential Bars
+      const barsEl = document.getElementById('diff-bars-container');
+      if (barsEl) {
+        barsEl.innerHTML = result.scores.map(function(item, idx) {
+          let fillClass = 'is-secondary';
+          if (item.id === 'myelopathy' && item.score >= 25) {
+            fillClass = 'is-alert';
+          } else if (idx === 0 && item.score > 0) {
+            fillClass = item.type === 'peripheral' ? 'is-peripheral' : 'is-top';
+          }
+          return `<div class="diff-row">
+            <div class="diff-meta">
+              <span class="diff-name">${item.label}</span>
+              <span class="diff-pct">${item.score}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${fillClass}" style="width: ${item.score}%"></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Highlight matching row in reference matrix
+      const tableRows = document.querySelectorAll('#matrix-table tbody tr[data-row]');
+      tableRows.forEach(function(tr) {
+        tr.classList.toggle('is-highlighted', result.totalSelected > 0 && tr.dataset.row === result.top.row);
+      });
+
+      // Clinical Reasoning Bullets
+      const reasonEl = document.getElementById('reasoning-list');
+      if (reasonEl) {
+        const bullets = [];
+        if (result.totalSelected === 0) {
+          bullets.push(`Није одабран ниједан клинички параметар.`);
+        } else {
+          if (result.top.id === 'c6') {
+            bullets.push(`Образац Ц5–Ц6 (аналог Л2–Л4 феморалном нерву): захваћеност предњих флексора лакта (бицепс), рефлекса бицепса/брахиорадијалиса и латералне подлактице/палца.`);
+            if (m.mot_wrist_ext) bullets.push(`Слабост екстензора ручног зглоба и/или промена брахиорадијалис рефлекса искључује изоловани синдром карпалног тунела.`);
+          }
+          if (result.top.id === 'c5') {
+            bullets.push(`Ц5 образац: доминира бол у супраскапуларној и делтоидној регији са слабошћу абдукције рамена и смањеним бицепс рефлексом.`);
+          }
+          if (result.top.id === 'c7') {
+            bullets.push(`Класична Ц7 радикулопатија (најчешћа у пракси): интерскапуларни бол ка средњем прсту, слабост трицепса/флексора зглоба и угашен трицепс рефлекс.`);
+          }
+          if (result.top.id === 'c8') {
+            bullets.push(`Ц8 радикулопатија: улнарна дистрибуција са слабошћу дубоких флексора прстију и очуваним m. adductor pollicis (за разлику од кубиталног тунела).`);
+          }
+          if (result.top.id === 'cts') {
+            bullets.push(`Карпални тунел: воларно трњење прва 3,5 прста, ноћно буђење и позитиван Tinel/Phalen без цервикалне провокације и без промене ДТР-а.`);
+          }
+          if (result.top.id === 'cubital') {
+            bullets.push(`Кубитални тунел: позитиван Tinel у лакту и слабост m. adductor pollicis / хипотенара без слабости флексора палца и без бола при покрету врата.`);
+          }
+          if (result.wainnerCount >= 3) {
+            bullets.push(`Wainner клинички кластер је позитиван (${result.wainnerCount}/4 критеријума — пост-тест вероватноћа ${result.wainnerCount === 4 ? '90%' : '65%'}).`);
+          }
+          if (t.armsqueeze === 'pos') {
+            bullets.push(`Позитиван Arm Squeeze тест снажно разликује радикулопатију вратног порекла од локалне болести рамена.`);
+          }
+          if (s.sym_shoulder_passive) {
+            bullets.push(`Бол при пасивном покрету зглоба рамена сугерише могућу коморбидну или примарну патологију ротаторне манжетне.`);
+          }
+          if (result.hasRedFlags) {
+            bullets.push(`Детектовани знаци дугих трактова или прогресивног моторног испада имају апсолутни тријажни приоритет због ризика од трајног оштећења кичмене мождине.`);
+          }
+        }
+        reasonEl.innerHTML = bullets.map(function(b) { return `<li>${b}</li>`; }).join('');
+      }
+
+      // Update SVG Anatomy Highlighting
+      updateSvgHighlight(result);
+
+      // Update Guidance Lists
+      renderGuidance(result);
+    }
+
+    function updateSvgHighlight(result) {
+      const activeId = result.totalSelected > 0 ? result.top.id : '';
+      const mapIds = {
+        c5: ['svg-root-c5', 'svg-target-musculo'],
+        c6: ['svg-root-c5', 'svg-root-c6', 'svg-target-musculo'],
+        c7: ['svg-root-c7', 'svg-target-c7'],
+        c8: ['svg-root-c8', 'svg-target-cubital'],
+        cts: ['svg-target-cts'],
+        cubital: ['svg-target-cubital'],
+        myelopathy: ['svg-cord', 'svg-root-c5', 'svg-root-c6', 'svg-root-c7', 'svg-root-c8']
+      };
+
+      const allNodeIds = [
+        'svg-root-c5', 'svg-root-c6', 'svg-root-c7', 'svg-root-c8',
+        'svg-target-musculo', 'svg-target-cts', 'svg-target-c7', 'svg-target-cubital', 'svg-cord'
+      ];
+
+      allNodeIds.forEach(function(id) {
+        const g = document.getElementById(id);
+        if (!g) return;
+        const isHit = activeId && mapIds[activeId] && mapIds[activeId].indexOf(id) !== -1;
+        g.style.opacity = (!activeId || isHit) ? '1' : '0.35';
+        const rect = g.querySelector('rect');
+        const path = g.querySelector('path');
+        const line = g.querySelector('line');
+        if (rect) {
+          rect.setAttribute('stroke', isHit ? (activeId === 'myelopathy' ? 'var(--error)' : 'var(--primary)') : 'var(--outline)');
+          rect.setAttribute('stroke-width', isHit ? '2.2' : '1.2');
+        }
+        if (path) {
+          path.setAttribute('stroke', isHit ? (activeId === 'myelopathy' ? 'var(--error)' : 'var(--primary)') : 'var(--outline)');
+          path.setAttribute('stroke-width', isHit ? '3.5' : '2.5');
+        }
+        if (line && id === 'svg-cord') {
+          line.setAttribute('stroke', isHit ? 'var(--error)' : 'var(--data-context)');
+          line.setAttribute('stroke-width', isHit ? '6' : '4');
+        }
+      });
+
+      const noteEl = document.getElementById('anatomy-note');
+      if (noteEl) {
+        noteEl.className = 'callout';
+        if (!activeId) {
+          noteEl.textContent = `Изаберите симптоме или референтни пример за динамички приказ активног неуролошког нивоа.`;
+        } else if (activeId === 'myelopathy') {
+          noteEl.className = 'callout is-alert';
+          noteEl.textContent = `Активна централна компресија кичмене мождине (мијелопатија): захтева хитну неурохируршку процену и МРИ.`;
+        } else if (activeId === 'c6' || activeId === 'c5') {
+          noteEl.textContent = `Активан Ц5–Ц6 / мускулокутани образац: директан аналог Л2–Л4 феморалној инервацији (предњи флексори, бицепс рефлекс).`;
+        } else if (activeId === 'cts' || activeId === 'cubital') {
+          noteEl.className = 'callout is-ok';
+          noteEl.textContent = `Активан периферни тунелски синдром: компресија дистално од цервикалних коренова.`;
+        } else {
+          noteEl.textContent = `Активан нижи цервикални корен (${result.top.short}): проверити подударање дерматома, рефлекса и МРИ нивоа.`;
+        }
+      }
+    }
+
+    function renderGuidance(result) {
+      const diagEl = document.getElementById('guide-diagnostics');
+      const consEl = document.getElementById('guide-conservative');
+      const surgEl = document.getElementById('guide-surgery');
+      if (!diagEl || !consEl || !surgEl) return;
+
+      const diag = [];
+      const cons = [];
+      const surg = [];
+
+      if (result.hasRedFlags || (result.top.id === 'myelopathy' && result.top.score >= 30)) {
+        diag.push(`ХИТАН МРИ вратне кичме (златни стандард за процену компресије мождине, стенозе и мијеломалације).`);
+        diag.push(`Хитна неурохируршка консултација — код прогресивног моторног дефицита или мијелопатије НЕ чекати 6 недеља конзервативне терапије.`);
+        diag.push(`Допунски ЦТ или флексионо-екстензиони РТГ ако се сумња на коштану стенозу, осификацију ПЛЛ или вертебралну нестабилност.`);
+        cons.push(`Конзервативни третман није примаран код умерене/тешке мијелопатије или прогресивне парализе; служи само као привремена симптомска подршка до прегледа.`);
+        cons.push(`Избегавати нагле мануелне манипулације врата и екстремну екстензију вратне кичме.`);
+        surg.push(`Предњи приступ (ACDF или корпектомија) или задња декомпресија (ламинектомија / ламинопластика) код вишеструке стенозе и мијелопатије.`);
+        surg.push(`Ранија декомпресија даје бољи функционални опоравак пре настанка трајних промена у мождини.`);
+      } else if (result.top.id === 'cts' || result.top.id === 'cubital') {
+        diag.push(`ЕМГ и студија нервне проводљивости (НЦС) за потврду дисталног успорења проводљивости и искључење двоструке компресије („double crush”).`);
+        diag.push(`Ултразвук карпалног или кубиталног тунела; МРИ вратне кичме само ако постоји неусклађеност налаза или сумња на пратећу радикулопатију.`);
+        cons.push(`Ноћна ортоза ручног зглоба у неутралном положају (код карпалног тунела) или заштита лакта од флексије/ослањања (код кубиталног).`);
+        cons.push(`Неуродинамичке вежбе клизања живца (nerve gliding), ергономска корекција радног места, по потреби локална инфилтрација.`);
+        surg.push(`Хируршка декомпресија (ослобађање карпалног лигамента или декомпресија/транспозиција n. ulnaris) уколико перзистирају парестезије или се јави атрофија тенара/интринзичних мишића.`);
+      } else {
+        if (state.duration === 'acute') {
+          diag.push(`У акутној фази (&lt;6 недеља) без прогресивног дефицита и без трауме, МРИ се може одложити до процене одговора на терапију.`);
+          diag.push(`Ако бол перзистира или се појави слабост: МРИ вратне кичме; спирални ЦТ код старијих (&gt;50 год.) за процену коштаних остеофита („тврди диск”).`);
+        } else {
+          diag.push(`МРИ вратне кичме је индикован након неуспеха 6+ недеља конзервативне терапије ради потврде корелативног нивоа компресије.`);
+          diag.push(`ЕМГ/НЦС (поуздан након ≥3 недеље од почетка) и/или селективна блокада нервног корена (SNRB) ако је МРИ вишестепен или неусклађен са симптомима; ЦТ мијелографија при контраиндикацији за МРИ.`);
+        }
+
+        cons.push(`Мултимодална фармакотерапија: НСАИЛ, кратка терапија оралним кортикостероидима у акутној упали, миорелаксанси и неуропатски аналгетици (прегабалин / габапентин) код израженог радикуларног бола.`);
+        cons.push(`Структурисана физикална терапија (након смиривања акутног бола у првих 5–7 дана): јачање дубоких флексора врата, скапуларна стабилизација, нежни нервни флосинг (ULTT) и селективна цервикална тракција.`);
+        cons.push(`Метаболичка и нутритивна оптимизација: хидратација, корекција дефицита витамина Д, Б12, магнезијума и гвожђа (уз опрез код суплементације Б6), ергономија сна и екрана.`);
+        cons.push(`Мека крагна највише 5–7 дана у јаком акутном болу; СТРОГО ИЗБЕГАВАТИ нагле и силовито изведене манипулације врата.`);
+
+        surg.push(`Индикације за операцију: прогресивни моторни дефицит, знаци мијелопатије или онеспособљавајући бол &gt;6–12 недеља уз јасну корелацију симптома и МРИ налаза.`);
+        surg.push(`ACDF (предња цервикална дискектомија и фузија) или цервикална артропластика (вештачки диск код млађих без тешке спондилозе) за предње/парамедијалне компресије.`);
+        surg.push(`Задња фораминотомија (микроскопска/ендоскопска без фузије) погодна је за изоловане латералне/фораминалне херније; моторни опоравак код радикулопатије достиже 85–95%.`);
+      }
+
+      diagEl.innerHTML = diag.map(function(i) { return `<li>${i}</li>`; }).join('');
+      consEl.innerHTML = cons.map(function(i) { return `<li>${i}</li>`; }).join('');
+      surgEl.innerHTML = surg.map(function(i) { return `<li>${i}</li>`; }).join('');
+    }
+
+    function exportClinicalReport() {
+      const result = computeTriage();
+      const s = state.symptoms;
+      const r = state.reflexes;
+      const m = state.motor;
+      const t = state.tests;
+      const rf = state.redFlags;
+
+      const selectedSyms = Object.keys(s).filter(function(k) { return s[k]; });
+      const selectedMotors = Object.keys(m).filter(function(k) { return m[k]; });
+      const selectedRfs = Object.keys(rf).filter(function(k) { return rf[k]; });
+
+      const lines = [
+        `КЛИНИЧКИ ТРИЈАЖНИ ИЗВЕШТАЈ — ЦЕРВИКАЛНА РАДИКУЛОПАТИЈА`,
+        `Датум извоза: ${new Date().toLocaleDateString('sr-RS')}`,
+        `============================================================`,
+        `ВОДЕЋА ДИЈАГНОСТИЧКА ХИПОТЕЗА: ${result.top.label} (${result.top.score}%)`,
+        `Wainner кластер: ${result.wainnerCount}/4`,
+        `Алармни знаци (Црвене заставице): ${result.hasRedFlags ? 'ПРИСУТНИ (ХИТНА ПРОЦЕНА)' : 'Одсутни'}`,
+        `Трајање тегоба: ${state.duration}`,
+        ``,
+        `ДИФЕРЕНЦИЈАЛНИ ПРОФИЛ:`,
+        ...result.scores.map(function(x) { return `- ${x.label}: ${x.score}%`; }),
+        ``,
+        `РЕФЛЕКСИ:`,
+        `- Бицепс (Ц5–Ц6): ${r.ref_biceps}`,
+        `- Брахиорадијалис (Ц6): ${r.ref_brachiorad}`,
+        `- Трицепс (Ц7): ${r.ref_triceps}`,
+        `- Дуги трактови: ${r.ref_long_tract}`,
+        ``,
+        `ПРОВОКАТИВНИ ТЕСТОВИ:`,
+        `- Spurling: ${t.spurling} | Bakody: ${t.bakody} | Дистракција: ${t.distraction}`,
+        `- ULTT 1: ${t.ultt1} | Ротација <60°: ${t.rot60} | Arm Squeeze: ${t.armsqueeze}`,
+        `- Tinel/Phalen (ручни зглоб): ${t.tinel_phalen} | Tinel (лакат): ${t.tinel_elbow}`,
+        ``,
+        `ОДАБРАНИ СИМПТОМИ (${selectedSyms.length}): ${selectedSyms.join(', ') || 'нема'}`,
+        `МОТОРНИ ДЕФИЦИТИ (${selectedMotors.length}): ${selectedMotors.join(', ') || 'нема'}`,
+        `ЦРВЕНЕ ЗАСТАВИЦЕ (${selectedRfs.length}): ${selectedRfs.join(', ') || 'нема'}`,
+        `============================================================`,
+        `Напомена: Алат служи као подршка клиничком одлучивању и не замењује непосредан преглед.`
+      ];
+
+      const text = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'cervikalna_triaza_izvestaj.txt'
+        });
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(JSON.parse(JSON.stringify(state)));
+        } catch (e) {
+          // ignore persistence error
+        }
+      }
+    }
+
+    async function initApp() {
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object' && saved.symptoms) {
+            applyPresetObject(saved, saved.activePreset || '');
+            restored = true;
+          }
+        } catch (e) {
+          // fallback to default preset
+        }
+      }
+
+      if (!restored) {
+        applyPresetObject(PRESETS.c5c6, 'c5c6');
+      }
+
+      syncDomFromState();
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
