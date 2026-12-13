@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Prostorni oktanti i 2D fasade arapskih cifara (0–9)</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: Prussian midnight surfaces */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic & focus */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Focused Tool type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Nocturne effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.52;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    .lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0 0;
+      font-size: var(--body-size);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background-color: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    /* Panels & Observation Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      padding: var(--space-md);
+    }
+
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+
+    /* Digit selector bar & Presets */
+    .toolbar-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .digit-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .digit-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .digit-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .digit-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .preset-btn.active {
+      color: var(--tertiary);
+      background: var(--sky-tint);
+      border-color: var(--tertiary);
+    }
+
+    /* Main Lab Grid (Asymmetric 1.55 : 1) */
+    .lab-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stage-column {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .canvas-controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+    @media (pointer: coarse) {
+      .btn-sm { min-height: 44px; }
+    }
+
+    .main-canvas-wrap {
+      min-height: 480px;
+      height: 480px;
+      width: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    .main-canvas-wrap:active {
+      cursor: grabbing;
+    }
+    .main-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-overlay-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: color-mix(in srgb, var(--surface-container) 88%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-overlay-bottom {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: color-mix(in srgb, var(--surface-container) 85%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      margin-right: var(--space-xs);
+    }
+
+    /* Sub-stage dual cards: 2D Facade Shadow + 8-Octant Mask */
+    .sub-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .facade-canvas-wrap {
+      min-height: 230px;
+      height: 230px;
+      width: 100%;
+    }
+    .facade-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .octant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .octant-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .octant-cell:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .octant-cell.is-active {
+      border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .octant-cell.is-selected {
+      outline: 2px solid var(--tertiary);
+      outline-offset: -2px;
+    }
+
+    /* Control & Telemetry Rail */
+    .control-rail {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1.55rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-xs);
+      display: block;
+    }
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: 2px;
+      display: block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slider + Number Rows */
+    .control-group {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .slider-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+    .field-sub {
+      color: var(--tertiary);
+      font-size: var(--label-size);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--outline-variant);
+      border-radius: var(--rounded-full);
+      margin: var(--space-sm) 0;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      cursor: pointer;
+    }
+
+    .num-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toggle Grid */
+    .toggle-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toggle-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .toggle-btn[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+      background: var(--sky-tint);
+      color: var(--on-surface);
+    }
+    .toggle-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--outline);
+      flex-shrink: 0;
+    }
+    .toggle-btn[aria-pressed="true"] .toggle-indicator {
+      background: var(--tertiary);
+    }
+
+    /* Norm mode segmented control */
+    .segmented-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .status-banner {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .status-banner.is-warn {
+      border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+      background: var(--coral-tint);
+      color: var(--on-surface);
+    }
+
+    /* Inspector narrative card */
+    .inspector-prose {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      margin: var(--space-sm) 0;
+      max-width: 65ch;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .meta-table th, .meta-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline);
+      text-align: left;
+    }
+    .meta-table th {
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      width: 42%;
+    }
+    .meta-table td {
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Comparative 0-9 Matrix Section */
+    .section-divider {
+      border: 0;
+      border-top: var(--hairline);
+      margin: var(--space-md) 0;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .digit-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .digit-card:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+      transform: translateY(-2px);
+    }
+    .digit-card.is-current {
+      border-color: var(--primary);
+      background: var(--surface-container);
+      box-shadow: var(--panel-highlight);
+    }
+    .digit-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .digit-card-glyph {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .digit-mini-svg {
+      width: 56px;
+      height: 56px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+    .digit-card-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Theory & Sources Band */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .theory-block h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .theory-block p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+    .formula-well {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      overflow-x: auto;
+    }
+
+    .footer-sources {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 980px) {
+      .lab-workspace {
+        grid-template-columns: 1fr;
+      }
+      .sub-stage-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-header {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        justify-content: flex-start;
+      }
+      .main-canvas-wrap {
+        min-height: 360px;
+        height: 360px;
+      }
+      .toggle-list, .octant-grid, .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div>
+        <h1 class="title">Prostorni oktanti i 2D <em>fasade</em> arapskih cifara (0–9)</h1>
+        <div class="deck-brass">3D OKTANTNA PROJEKCIJA · OBRTI ZNAKA (±0, ±1, ±∞) · BIVEKTORSKI ROTORI R = exp(-θB/2)</div>
+        <p class="lede">
+          Svaka arapska cifra nije puka dvodimenzionalna šara na rešetki, već frontalna projekcija trodimenzionalne zapremine — preseka osam prostornih oktanata (±x, ±y, ±z), polarnih prelaza ka beskonačnosti (±∞) i pravilnih ekvidistantnih koraka (√1, √2, √3).
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-export-csv" onclick="exportTelemetryCSV()">Izvezi CSV profil</button>
+        <button type="button" class="btn btn-primary" id="btn-reset-all" onclick="resetLaboratory(this)">Resetuj laboratoriju</button>
+        <span class="inline-feedback" id="action-feedback" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <!-- Digit Selector & Quick Geometric Presets -->
+    <section class="toolbar-band" aria-label="Izbor cifre i geometrijskih režima">
+      <div>
+        <div class="coord-label" style="margin-bottom: var(--space-xs);">Aktivna cifra (0–9)</div>
+        <div class="digit-strip" id="digit-strip" role="group" aria-label="Izbor arapske cifre od 0 do 9">
+          <button type="button" class="digit-btn" data-digit="0" aria-pressed="false" onclick="selectDigit(0)">0</button>
+          <button type="button" class="digit-btn" data-digit="1" aria-pressed="false" onclick="selectDigit(1)">1</button>
+          <button type="button" class="digit-btn" data-digit="2" aria-pressed="false" onclick="selectDigit(2)">2</button>
+          <button type="button" class="digit-btn" data-digit="3" aria-pressed="false" onclick="selectDigit(3)">3</button>
+          <button type="button" class="digit-btn" data-digit="4" aria-pressed="false" onclick="selectDigit(4)">4</button>
+          <button type="button" class="digit-btn" data-digit="5" aria-pressed="false" onclick="selectDigit(5)">5</button>
+          <button type="button" class="digit-btn" data-digit="6" aria-pressed="false" onclick="selectDigit(6)">6</button>
+          <button type="button" class="digit-btn" data-digit="7" aria-pressed="false" onclick="selectDigit(7)">7</button>
+          <button type="button" class="digit-btn" data-digit="8" aria-pressed="true" onclick="selectDigit(8)">8</button>
+          <button type="button" class="digit-btn" data-digit="9" aria-pressed="false" onclick="selectDigit(9)">9</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="coord-label" style="margin-bottom: var(--space-xs);">Prostorni režimi posmatranja</div>
+        <div class="preset-strip" role="group" aria-label="Unapred podešeni uglovi i projekcije">
+          <button type="button" class="preset-btn" id="preset-facade" onclick="applyPreset('facade')">2D Fasada (Orto)</button>
+          <button type="button" class="preset-btn active" id="preset-iso" onclick="applyPreset('iso')">3D Izometrija (0b111)</button>
+          <button type="button" class="preset-btn" id="preset-lemniscate" onclick="applyPreset('lemniscate')">Bivektor π/2 (8 ↔ ∞)</button>
+          <button type="button" class="preset-btn" id="preset-dual" onclick="applyPreset('dual')">Inverzija π (6 ↔ 9)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Interactive Workspace -->
+    <main class="lab-workspace">
+      <!-- Left: 3D/2D Interactive Canvases & Octant Mask -->
+      <div class="stage-column">
+        <section class="panel" aria-label="Interaktivni 3D prostor oktanata">
+          <div class="canvas-header">
+            <div>
+              <h2 class="section-heading">3D prostor oktanata i projekciona ravan</h2>
+              <div class="coord-label" id="stage-subtitle">Prevlačenje: orbitiranje · Točkić: zum · Strelice: rotacija</div>
+            </div>
+            <div class="canvas-controls-inline">
+              <button type="button" class="btn btn-sm" onclick="adjustCameraZoom(1.15)" aria-label="Uvećaj 3D prikaz">+</button>
+              <button type="button" class="btn btn-sm" onclick="adjustCameraZoom(0.87)" aria-label="Umanji 3D prikaz">−</button>
+              <button type="button" class="btn btn-sm" onclick="resetCamera()">Resetuj kameru</button>
+            </div>
+          </div>
+
+          <div class="observation-well main-canvas-wrap" id="main-canvas-wrap" tabindex="0" aria-label="Interaktivno 3D platno za rotaciju oktanata i bivektora">
+            <canvas id="space-canvas"></canvas>
+            <div class="hud-overlay-top">
+              <div class="hud-pill" id="hud-bivector">R(XY: 0°, XZ: 0°, YZ: 0°)</div>
+              <div class="hud-pill" id="hud-camera">KAMERA: YAW 28° · PITCH 20°</div>
+            </div>
+            <div class="hud-overlay-bottom">
+              <div class="legend-inline">
+                <span><span class="legend-dot" style="background: var(--data-1);"></span>3D prostorna zapremina</span>
+                <span><span class="legend-dot" style="background: var(--data-2);"></span>2D fasada (Z-projekcija)</span>
+                <span><span class="legend-dot" style="background: var(--data-3);"></span>Ekvidistance √1·√2·√3</span>
+                <span><span class="legend-dot" style="background: var(--data-4);"></span>Polovi ±0 / ±∞</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sub-stage: 2D Orthographic Projection + 8-Octant Interactive Mask -->
+        <div class="sub-stage-grid">
+          <section class="panel panel-compact" aria-label="2D ortogonalna fasada cifre">
+            <div class="canvas-header">
+              <div>
+                <h3 class="section-heading" style="font-size: var(--subhead-size);">2D Fasada nakon rotora</h3>
+                <div class="coord-label">PROJEKCIJA NA RAVAN X∧Y</div>
+              </div>
+              <span class="badge badge-brass" id="facade-badge">GLIF: 8</span>
+            </div>
+            <div class="observation-well facade-canvas-wrap" id="facade-canvas-wrap">
+              <canvas id="facade-canvas"></canvas>
+            </div>
+          </section>
+
+          <section class="panel panel-compact" aria-label="Konfiguracija osam prostornih oktanata">
+            <div class="canvas-header">
+              <div>
+                <h3 class="section-heading" style="font-size: var(--subhead-size);">Matrica 8 oktanata (±x, ±y, ±z)</h3>
+                <div class="coord-label">KLIKNI OKTANT ZA IZOLACIJU U 3D</div>
+              </div>
+              <span class="badge" id="octant-mask-badge">0b11111111</span>
+            </div>
+            <div class="octant-grid" id="octant-grid" role="group" aria-label="Osam oktanata koordinatnog sistema"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Right: Bivector Controls, Grid Step, Normalization & Digit Telemetry -->
+      <aside class="control-rail" aria-label="Kontrole bivektorskih rotora i telemetrija">
+        <!-- Live Telemetry KPIs -->
+        <section class="panel panel-compact">
+          <div class="canvas-header">
+            <h2 class="section-heading" style="font-size: var(--subhead-size);">Telemetrija prolaza rotora</h2>
+            <span class="badge badge-mint" id="parity-badge">PARITET 1.00000</span>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <span class="kpi-label">Norma vektora ||v||</span>
+              <span class="kpi-value" id="kpi-norm">1.0000</span>
+              <span class="kpi-note" id="kpi-delta-norm">|Δ| = 0.00e+0</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Aktivni oktanti</span>
+              <span class="kpi-value" id="kpi-octants">8 / 8</span>
+              <span class="kpi-note" id="kpi-diagonal">Dijagonala √3 (0b111)</span>
+            </div>
+          </div>
+
+          <div class="status-banner" id="norm-status-banner">
+            <span id="norm-status-text">Izotropna RMSNorm aktivna: rotori čuvaju jediničnu sferu S².</span>
+            <span class="badge" id="norm-status-pill">IZOTROPNO</span>
+          </div>
+        </section>
+
+        <!-- Bivector Rotor & Equidistance Controls -->
+        <section class="panel panel-compact">
+          <h2 class="section-heading" style="font-size: var(--subhead-size);">Bivektorski rotori i ekvidistance</h2>
+          <div class="coord-label" style="margin-top: 2px;">R = cos(θ/2) − B·sin(θ/2) · SENDVIČ R·v·R̃</div>
+
+          <div class="control-group">
+            <div class="slider-row">
+              <div class="slider-field">
+                <label class="field-label" for="slider-xy">
+                  <span>Ugao θ<sub>xy</sub> (ravan X∧Y)</span>
+                  <span class="field-sub">±180°</span>
+                </label>
+                <input type="range" id="slider-xy" min="-180" max="180" step="1" value="0" oninput="syncFromSlider('xy', this.value)">
+              </div>
+              <div>
+                <label class="coord-label" for="num-xy" style="display:block; margin-bottom:2px;">Stepeni</label>
+                <input type="number" class="num-input" id="num-xy" min="-180" max="180" step="1" value="0" oninput="syncFromNumber('xy', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-field">
+                <label class="field-label" for="slider-xz">
+                  <span>Ugao θ<sub>xz</sub> (ravan X∧Z)</span>
+                  <span class="field-sub">±180°</span>
+                </label>
+                <input type="range" id="slider-xz" min="-180" max="180" step="1" value="0" oninput="syncFromSlider('xz', this.value)">
+              </div>
+              <div>
+                <label class="coord-label" for="num-xz" style="display:block; margin-bottom:2px;">Stepeni</label>
+                <input type="number" class="num-input" id="num-xz" min="-180" max="180" step="1" value="0" oninput="syncFromNumber('xz', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-field">
+                <label class="field-label" for="slider-yz">
+                  <span>Ugao θ<sub>yz</sub> (ravan Y∧Z)</span>
+                  <span class="field-sub">±180°</span>
+                </label>
+                <input type="range" id="slider-yz" min="-180" max="180" step="1" value="0" oninput="syncFromSlider('yz', this.value)">
+              </div>
+              <div>
+                <label class="coord-label" for="num-yz" style="display:block; margin-bottom:2px;">Stepeni</label>
+                <input type="number" class="num-input" id="num-yz" min="-180" max="180" step="1" value="0" oninput="syncFromNumber('yz', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-field">
+                <label class="field-label" for="slider-depth">
+                  <span>Prostorna Z-dubina (2D → 3D)</span>
+                  <span class="field-sub">0.00–1.60×</span>
+                </label>
+                <input type="range" id="slider-depth" min="0" max="1.6" step="0.05" value="1" oninput="syncFromSlider('depth', this.value)">
+              </div>
+              <div>
+                <label class="coord-label" for="num-depth" style="display:block; margin-bottom:2px;">Faktor</label>
+                <input type="number" class="num-input" id="num-depth" min="0" max="1.6" step="0.05" value="1" oninput="syncFromNumber('depth', this.value)">
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-field">
+                <label class="field-label" for="slider-grid">
+                  <span>Ekvidistantni SVO korak (N)</span>
+                  <span class="field-sub">1–4 nivoa</span>
+                </label>
+                <input type="range" id="slider-grid" min="1" max="4" step="1" value="2" oninput="syncFromSlider('grid', this.value)">
+              </div>
+              <div>
+                <label class="coord-label" for="num-grid" style="display:block; margin-bottom:2px;">Nivo</label>
+                <input type="number" class="num-input" id="num-grid" min="1" max="4" step="1" value="2" oninput="syncFromNumber('grid', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="coord-label" style="margin-top: var(--space-md);">Slojevi prikaza i režim rotora</div>
+          <div class="toggle-list">
+            <button type="button" class="toggle-btn" id="tog-grid" aria-pressed="true" onclick="toggleLayer('showGrid')">
+              <span>Voksel ekvidistance</span>
+              <span class="toggle-indicator" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="toggle-btn" id="tog-planes" aria-pressed="true" onclick="toggleLayer('showPlanes')">
+              <span>Projekciona ravan 2D</span>
+              <span class="toggle-indicator" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="toggle-btn" id="tog-octants" aria-pressed="true" onclick="toggleLayer('showOctants')">
+              <span>Oktantni polovi ±∞</span>
+              <span class="toggle-indicator" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="toggle-btn" id="tog-rotors" aria-pressed="true" onclick="toggleLayer('showRotors')">
+              <span>Bivektorski lukovi</span>
+              <span class="toggle-indicator" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="segmented-row">
+            <button type="button" class="btn btn-sm" id="btn-spin" aria-pressed="false" onclick="toggleAutoSpin()">Auto-rotacija: Isklj.</button>
+            <button type="button" class="btn btn-sm" id="btn-norm-mode" onclick="toggleNormMode()">Režim: Izotropno</button>
+          </div>
+        </section>
+
+        <!-- Structural Anatomy of Selected Digit -->
+        <section class="panel panel-compact" aria-label="Anatomija izabrane cifre">
+          <div class="canvas-header">
+            <h2 class="section-heading" id="inspector-title" style="font-size: var(--subhead-size);">Cifra 8 — Uspravna 3D lemniskata</h2>
+            <span class="badge badge-coral" id="inspector-poles">±0 · ±∞</span>
+          </div>
+          <p class="inspector-prose" id="inspector-desc"></p>
+          <table class="meta-table">
+            <tbody>
+              <tr>
+                <th scope="row">Oktantni potpis</th>
+                <td id="meta-octants">O0–O7 (8 oktanata)</td>
+              </tr>
+              <tr>
+                <th scope="row">Topologija petlji</th>
+                <td id="meta-loops">2 ukrštene petlje (Lemniskata)</td>
+              </tr>
+              <tr>
+                <th scope="row">Obrt znaka / Račva</th>
+                <td id="meta-branch">X-presek na (0, 0, 0)</td>
+              </tr>
+              <tr>
+                <th scope="row">Ekvidistantna baza</th>
+                <td id="meta-equi">√1 · √2 · √3 simetrija</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Comparative Matrix for Digits 0-9 -->
+    <section class="panel" aria-label="Uporedna mapa svih cifara od 0 do 9">
+      <div class="canvas-header">
+        <div>
+          <h2 class="section-heading">Uporedna mapa cifara (0–9): od 3D oktanata do 2D glifa</h2>
+          <div class="coord-label">KLIKNITE BILO KOJU KARTICU DA BISTE JE UČITALI U 3D LABORATORIJU</div>
+        </div>
+        <span class="badge">10 KANONSKIH GEOMETRIJA</span>
+      </div>
+      <div class="matrix-grid" id="digit-matrix"></div>
+    </section>
+
+    <!-- Theoretical Grounding -->
+    <section class="panel" aria-label="Teorijska osnova prostornih oktanata i bivektora">
+      <h2 class="section-heading">Geometrijska osnova: zašto je cifra fasada prostornog okretanja</h2>
+      <div class="theory-grid">
+        <article class="theory-block">
+          <h3>1. Binarne ose i osam oktanata</h3>
+          <p>
+            Tri linearno nezavisne ose čine binarnu bazu prostora: X (0b001), Y (0b010) i Z (0b100), dok njihova dijagonala 0b111 povezuje suprotne uglove kocke. Svaka promena znaka (±x, ±y, ±z) prebacuje tačku u jedan od osam oktanata, pa cifre nisu crteži u ravni već tragovi prelaza između suprotnih sektora znaka.
+          </p>
+          <div class="formula-well">O_k = (sgn(x), sgn(y), sgn(z)) ∈ {−1, +1}³ → 8 sektora</div>
+        </article>
+
+        <article class="theory-block">
+          <h3>2. Ekvidistance (√1, √2, √3) i polovi ±∞</h3>
+          <p>
+            Svaki 3D voksel definiše tri fundamentalne ekvidistance: dužinu ivice (√1), dijagonalu kvadrata (√2) i prostornu dijagonalu kocke (√3). Na granicama gde korak prelazi preko nule (±0) ili se otvara duž zrakova (±1 → ±∞), zatvorene petlje (0, 6, 8, 9) i otvorene račve (1, 2, 3, 4, 5, 7) dobijaju svoje prepoznatljive projekcije.
+          </p>
+          <div class="formula-well">||v_3D|| = √(1 + 2 + 3) / √6 = 1.000000 · SVO subdivizija</div>
+        </article>
+
+        <article class="theory-block">
+          <h3>3. Bivektorski sendvič i paritet norme</h3>
+          <p>
+            Transformacija u ravni B_p izvodi se Klifordovim rotorom R_p = exp(−θ_p/2 · B_p). U izotropnom režimu (RMSNorm) norma ||v|| ostaje nepromenjena (|Δ norm| = 0), pa se cifra 8 rotacijom za 90° pretvara u simbol ∞, a 6 rotacijom za 180° u 9. Isključivanjem normalizacije u sirovom režimu uočava se anizotropno curenje norme i pad kosinusne sličnosti.
+          </p>
+          <div class="formula-well">v' = R · v · R̃, R_p = cos(θ_p/2) − B_p · sin(θ_p/2)</div>
+        </article>
+      </div>
+
+      <hr class="section-divider">
+      <footer class="footer-sources">
+        <span>Izvori: Analiza geometrijskih skica (oktanti i ekvidistance iza oblika brojeva) · Racionalizacija iracionalnih nD prostranstava · SWAN Bivektorski WebGPU Motor i Inspektor bivektorskih ravni.</span>
+        <span>Klifordova algebra Cl(3,0) · Interaktivna projekciona laboratorija</span>
+      </footer>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. THEME TOKENS FROM CSS (Zero hardcoded colors in JS drawing)
+      // =========================================================================
+      function readThemeTokens() {
+        var cs = getComputedStyle(document.documentElement);
+        function tok(name, fallback) {
+          var v = cs.getPropertyValue(name);
+          return (v && v.trim()) ? v.trim() : fallback;
+        }
+        return {
+          bg: tok('--background', '#0a101d'),
+          surfaceLow: tok('--surface-container-low', '#0e1626'),
+          surface: tok('--surface-container', '#111b2e'),
+          surfaceHigh: tok('--surface-container-high', '#17243c'),
+          text: tok('--on-surface', '#f2ece1'),
+          textMuted: tok('--on-surface-variant', '#9ba8bf'),
+          outline: tok('--outline', '#384d73'),
+          outlineVar: tok('--outline-variant', '#21304d'),
+          brass: tok('--data-1', '#dfaa5b'),
+          sky: tok('--data-2', '#7cc4e8'),
+          mint: tok('--data-3', '#52d19c'),
+          coral: tok('--data-4', '#e07a5f'),
+          context: tok('--data-context', '#4a5d80'),
+          fontLabel: tok('--font-label', 'monospace')
+        };
+      }
+      var THEME = readThemeTokens();
+
+      // =========================================================================
+      // 2. OCTANT DEFINITIONS (0b000 .. 0b111)
+      // =========================================================================
+      var OCTANTS = [
+        { id: 0, code: 'O0', signs: '(+, +, +)', sx: 1, sy: 1, sz: 1, bit: '0b111' },
+        { id: 1, code: 'O1', signs: '(−, +, +)', sx: -1, sy: 1, sz: 1, bit: '0b011' },
+        { id: 2, code: 'O2', signs: '(+, −, +)', sx: 1, sy: -1, sz: 1, bit: '0b101' },
+        { id: 3, code: 'O3', signs: '(−, −, +)', sx: -1, sy: -1, sz: 1, bit: '0b001' },
+        { id: 4, code: 'O4', signs: '(+, +, −)', sx: 1, sy: 1, sz: -1, bit: '0b110' },
+        { id: 5, code: 'O5', signs: '(−, +, −)', sx: -1, sy: 1, sz: -1, bit: '0b010' },
+        { id: 6, code: 'O6', signs: '(+, −, −)', sx: 1, sy: -1, sz: -1, bit: '0b100' },
+        { id: 7, code: 'O7', signs: '(−, −, −)', sx: -1, sy: -1, sz: -1, bit: '0b000' }
+      ];
+
+      // =========================================================================
+      // 3. 3D GEOMETRY GENERATORS FOR DIGITS 0–9
+      //    Each digit returns polylines of [x, y, z] + key poles [x, y, z, label]
+      // =========================================================================
+      function sampleCurve(n, fn, closed) {
+        var pts = [];
+        var limit = closed ? n : n - 1;
+        for (var i = 0; i <= limit; i++) {
+          var t = i / n;
+          pts.push(fn(t));
+        }
+        return pts;
+      }
+
+      var DIGITS_META = [
+        {
+          digit: 0,
+          title: `Cifra 0 — Torusni prsten ekvilibrijuma (±0)`,
+          polesLabel: `±0 · ±∞`,
+          loopsLabel: `1 zatvorena sedlasta petlja`,
+          branchLabel: `Kružni prelaz bez račvi`,
+          equiLabel: `√2 eliptična orbita`,
+          desc: `Zatvorena sedlasta orbita u 3D prostoru prolazi kroz svih osam oktanata uz naizmenične Z-oscilacije (z = 0.55·sin(2t)). Sa prednje strane projektuje se kao simetrična nula (±0), dok pod bivektorskim nagibom otkriva ukrštenu figuru ∞.`,
+          build: function () {
+            var ring = sampleCurve(64, function (t) {
+              var a = t * Math.PI * 2;
+              return [0.56 * Math.cos(a), 0.88 * Math.sin(a), 0.55 * Math.sin(2 * a)];
+            }, true);
+            var equator = [[-0.56, 0, 0], [0.56, 0, 0]];
+            return {
+              strokes: [ring, equator],
+              poles: [
+                { p: [0, 0.88, 0], label: '+∞' },
+                { p: [0, -0.88, 0], label: '−∞' },
+                { p: [0.56, 0, 0], label: '+1' },
+                { p: [-0.56, 0, 0], label: '−1' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 1,
+          title: `Cifra 1 — Aksijalni vektor i Y-kruna`,
+          polesLabel: `±0 · +1`,
+          loopsLabel: `0 petlji (otvoreni vektor)`,
+          branchLabel: `Y-račva na vrhu + bazno sidro`,
+          equiLabel: `√1 aksijalna osa (0b001)`,
+          desc: `Glavna osa cifre 1 nije ravna vertikalna linija, već kosa 3D kičma koja spaja zadnje donje oktante sa prednjim gornjim sektorom (+y, +z). Gornja Y-račva uranja u negativnu X/Z stranu, dok bazni prag zaključava X-raspon.`,
+          build: function () {
+            var spine = [[0.08, -0.88, -0.38], [0.08, 0.88, 0.45]];
+            var beak = [[0.08, 0.88, 0.45], [-0.42, 0.44, -0.45]];
+            var base = [[-0.38, -0.88, 0.36], [0.46, -0.88, -0.36]];
+            return {
+              strokes: [spine, beak, base],
+              poles: [
+                { p: [0.08, 0.88, 0.45], label: '+1' },
+                { p: [-0.42, 0.44, -0.45], label: 'Y' },
+                { p: [0.08, -0.88, -0.38], label: '±0' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 2,
+          title: `Cifra 2 — Kaskadna spirala kroz dijagonalu 0b111`,
+          polesLabel: `±0 · +∞`,
+          loopsLabel: `1 otvoreni luk + stepenica`,
+          branchLabel: `Dijagonalni prolaz kroz (0,0,0)`,
+          equiLabel: `√3 prostorna kosa ravan`,
+          desc: `Gornji luk premošćuje prednje i zadnje oktante (+y), a zatim se dijagonalna rampa spušta direktno kroz koordinatni početak (0, 0, 0) duž ose 0b111 sve do donjeg ekvidistantnog praga u (−y) zoni.`,
+          build: function () {
+            var arch = sampleCurve(28, function (t) {
+              var a = Math.PI * (0.95 - t * 1.12);
+              return [0.02 + 0.50 * Math.cos(a), 0.44 + 0.45 * Math.sin(a), 0.52 * Math.cos(t * Math.PI)];
+            }, false);
+            var endArch = arch[arch.length - 1];
+            var diag = [endArch, [0, -0.18, 0], [-0.52, -0.88, 0.48]];
+            var base = [[-0.52, -0.88, 0.48], [0.54, -0.88, -0.48]];
+            return {
+              strokes: [arch, diag, base],
+              poles: [
+                { p: [0.02, 0.89, 0], label: '+∞' },
+                { p: [0, -0.18, 0], label: '±0' },
+                { p: [0.54, -0.88, -0.48], label: '−1' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 3,
+          title: `Cifra 3 — Dvostruka latica (Ž-račva u Z-slojevima)`,
+          polesLabel: `±0 · ±∞`,
+          loopsLabel: `2 poluzatvorena luka`,
+          branchLabel: `Lateralna Ž-račva na ekvatoru`,
+          equiLabel: `√2 dvostruka rezonanca`,
+          desc: `Dva luka cifre 3 leže u suprotnim Z-poluprostorima: gornji luk u (+z) oktantima, a donji u (−z) oktantima. Njihovo spajanje na sredini stvara oštar čvor Ž-račve kod (−0.08, 0.02, 0) odakle se talas reflektuje unazad.`,
+          build: function () {
+            var upper = sampleCurve(26, function (t) {
+              var a = Math.PI * (0.88 - t * 1.38);
+              return [0.02 + 0.48 * Math.cos(a), 0.47 + 0.43 * Math.sin(a), 0.55 * Math.sin(t * Math.PI * 0.85)];
+            }, false);
+            upper.push([-0.10, 0.02, 0]);
+            var lower = [[-0.10, 0.02, 0]].concat(sampleCurve(26, function (t) {
+              var a = Math.PI * (0.48 - t * 1.38);
+              return [0.02 + 0.52 * Math.cos(a), -0.45 + 0.45 * Math.sin(a), -0.58 * Math.sin(t * Math.PI * 0.85)];
+            }, false));
+            return {
+              strokes: [upper, lower],
+              poles: [
+                { p: [-0.10, 0.02, 0], label: 'Ž(±0)' },
+                { p: [0.50, 0.47, 0.40], label: '+1' },
+                { p: [0.54, -0.45, -0.42], label: '−1' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 4,
+          title: `Cifra 4 — Prostorni krst (Iso Cross & X-račva)`,
+          polesLabel: `+1 · −1`,
+          loopsLabel: `1 neplanarni trougao + stub`,
+          branchLabel: `Mimoilazna X-račva u dubini Z`,
+          equiLabel: `√1 ortogonalna mreža`,
+          desc: `U ravni fasade kraci se prividno seku pod pravim uglom, ali u 3D prostoru horizontalna greda (+z) prolazi ispred vertikalnog stuba (−z). Kosa hipotenuza povezuje ta dva sloja u čvrst neplanarni tetraedarski ram.`,
+          build: function () {
+            var pillar = [[0.26, 0.90, -0.46], [0.26, -0.90, -0.46]];
+            var slant = [[0.26, 0.90, -0.46], [-0.55, -0.22, 0.52]];
+            var beam = [[-0.55, -0.22, 0.52], [0.58, -0.22, 0.22]];
+            return {
+              strokes: [pillar, slant, beam],
+              poles: [
+                { p: [0.26, 0.90, -0.46], label: '+∞' },
+                { p: [-0.55, -0.22, 0.52], label: 'X' },
+                { p: [0.26, -0.90, -0.46], label: '−∞' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 5,
+          title: `Cifra 5 — Stepenasti ugao i donja polupetlja`,
+          polesLabel: `±0 · −∞`,
+          loopsLabel: `1 ugaoni stepenik + 1 donji luk`,
+          branchLabel: `T-prevoj sa ortogonalnog na kružno`,
+          equiLabel: `√1 + √2 prelaz rešetke`,
+          desc: `Cifra 5 spaja dve različite geometrije: gornji deo formira oštar pravougaoni blok na rešetki (+y), dok se ispod ekvatora prelama u zakrivljenu prostornu šolju koja uranja iz (+z) ka (−z) oktantima.`,
+          build: function () {
+            var topStep = [[0.48, 0.88, -0.42], [-0.46, 0.88, 0.42], [-0.46, 0.12, 0.42]];
+            var arc = [[-0.46, 0.12, 0.42]].concat(sampleCurve(28, function (t) {
+              var a = Math.PI * (0.72 - t * 1.56);
+              return [0.02 + 0.52 * Math.cos(a), -0.36 + 0.54 * Math.sin(a), -0.52 * Math.sin(t * Math.PI)];
+            }, false));
+            return {
+              strokes: [topStep, arc],
+              poles: [
+                { p: [-0.46, 0.88, 0.42], label: '+1' },
+                { p: [-0.46, 0.12, 0.42], label: 'T(±0)' },
+                { p: [0.02, -0.90, -0.35], label: '−∞' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 6,
+          title: `Cifra 6 — Silazna spirala u donju petlju`,
+          polesLabel: `±0 · +∞`,
+          loopsLabel: `1 donja zatvorena petlja + rep`,
+          branchLabel: `Asimetrični uliv (dual cifre 9)`,
+          equiLabel: `√2 ekvatorijalna rozeta`,
+          desc: `Talas počinje u gornjim zadnjim oktantima (+y, −z), spušta se niz levu stranu ka prednjim donjim oktantima (−y, +z) i zatvara punu petlju. Rotacija θ_xy za 180° direktno pretvara cifru 6 u njen bivektorski dual — cifru 9.`,
+          build: function () {
+            var stem = sampleCurve(24, function (t) {
+              var a = Math.PI * (0.28 + t * 0.82);
+              return [0.02 + 0.52 * Math.cos(a), 0.30 + 0.60 * Math.sin(a), -0.50 + 0.95 * t];
+            }, false);
+            var loop = sampleCurve(40, function (t) {
+              var a = Math.PI + t * Math.PI * 2;
+              return [0.02 + 0.50 * Math.cos(a), -0.40 + 0.49 * Math.sin(a), 0.45 * Math.cos(a + 0.4)];
+            }, true);
+            return {
+              strokes: [stem, loop],
+              poles: [
+                { p: [0.42, 0.72, -0.50], label: '+∞' },
+                { p: [-0.48, -0.40, 0.40], label: '±0' },
+                { p: [0.02, -0.89, 0.30], label: '−1' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 7,
+          title: `Cifra 7 — Oktantni klin i zrak 0b111`,
+          polesLabel: `+∞ · −∞`,
+          loopsLabel: `0 petlji (projekcioni klin)`,
+          branchLabel: `Kosi zrak + ekvatorijalni prag`,
+          equiLabel: `√3 prostorna dijagonala`,
+          desc: `Cifra 7 definiše oštar prelom na gornjoj granici (+y), odakle dijagonalni zrak ponire kroz koordinatni centar u najudaljeniji suprotni sektor (−x, −y, −z). Ekvatorijalna prečka fiksira ravnotežnu ravan y = 0.`,
+          build: function () {
+            var wedge = [[-0.50, 0.88, 0.48], [0.54, 0.88, 0.20], [-0.22, -0.90, -0.56]];
+            var cross = [[-0.26, 0.02, -0.36], [0.36, 0.02, 0.36]];
+            return {
+              strokes: [wedge, cross],
+              poles: [
+                { p: [0.54, 0.88, 0.20], label: '+∞' },
+                { p: [0.05, 0.02, 0], label: '±0' },
+                { p: [-0.22, -0.90, -0.56], label: '−∞' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 8,
+          title: `Cifra 8 — Uspravna 3D lemniskata (∞)`,
+          polesLabel: `±0 · ±∞`,
+          loopsLabel: `2 ortogonalne petlje (+Z / −Z)`,
+          branchLabel: `Centralna X-tačka ukrštanja`,
+          equiLabel: `√1 · √2 · √3 puna simetrija`,
+          desc: `Gornja petlja leži u prednjim oktantima (+y, +z), a donja u zadnjim (−y, −z), ukrštajući se u samom centru (0, 0, 0). Rotacijom bivektora X∧Y za 90° uspravna osmica prelazi direktno u simbol beskonačnosti ∞.`,
+          build: function () {
+            var loop8 = sampleCurve(80, function (t) {
+              var a = t * Math.PI * 2;
+              var y = 0.89 * Math.sin(a);
+              var width = y >= 0 ? 0.48 : 0.56;
+              var x = width * Math.sin(2 * a);
+              var z = 0.56 * Math.sin(a);
+              return [x, y, z];
+            }, true);
+            return {
+              strokes: [loop8],
+              poles: [
+                { p: [0, 0.89, 0.56], label: '+∞' },
+                { p: [0, 0, 0], label: '±0' },
+                { p: [0, -0.89, -0.56], label: '−∞' }
+              ]
+            };
+          }
+        },
+        {
+          digit: 9,
+          title: `Cifra 9 — Gornja petlja i silazni rep (dual 6)`,
+          polesLabel: `±0 · −∞`,
+          loopsLabel: `1 gornja zatvorena petlja + rep`,
+          branchLabel: `Prostorna inverzija cifre 6`,
+          equiLabel: `√2 gornja rozeta`,
+          desc: `Tačkasta prostorna inverzija (−x, −y, −z) cifre 6: zatvorena petlja dominira gornjim zadnjim oktantima (+y, −z), dok se rep spušta duž desne ose u prednje donje oktante. Rotacija od 180° vraća je u oblik cifre 6.`,
+          build: function () {
+            var stem = sampleCurve(24, function (t) {
+              var a = Math.PI * (0.28 + t * 0.82);
+              return [-(0.02 + 0.52 * Math.cos(a)), -(0.30 + 0.60 * Math.sin(a)), 0.50 - 0.95 * t];
+            }, false);
+            var loop = sampleCurve(40, function (t) {
+              var a = Math.PI + t * Math.PI * 2;
+              return [-(0.02 + 0.50 * Math.cos(a)), -(-0.40 + 0.49 * Math.sin(a)), -0.45 * Math.cos(a + 0.4)];
+            }, true);
+            return {
+              strokes: [stem, loop],
+              poles: [
+                { p: [-0.02, 0.89, -0.30], label: '+1' },
+                { p: [0.48, 0.40, -0.40], label: '±0' },
+                { p: [-0.42, -0.72, 0.50], label: '−∞' }
+              ]
+            };
+          }
+        }
+      ];
+
+      // Precompute built geometry and active octant bitmasks for each digit
+      var DIGITS = DIGITS_META.map(function (meta) {
+        var geom = meta.build();
+        var mask = 0;
+        var count = 0;
+        geom.strokes.forEach(function (poly) {
+          poly.forEach(function (pt) {
+            var ox = pt[0] >= 0 ? 0 : 1;
+            var oy = pt[1] >= 0 ? 0 : 2;
+            var oz = pt[2] >= 0 ? 0 : 4;
+            var id = ox | oy | oz;
+            mask |= (1 << id);
+          });
+        });
+        for (var i = 0; i < 8; i++) {
+          if (mask & (1 << i)) count++;
+        }
+        return {
+          digit: meta.digit,
+          title: meta.title,
+          polesLabel: meta.polesLabel,
+          loopsLabel: meta.loopsLabel,
+          branchLabel: meta.branchLabel,
+          equiLabel: meta.equiLabel,
+          desc: meta.desc,
+          strokes: geom.strokes,
+          poles: geom.poles,
+          octantMask: mask,
+          octantCount: count
+        };
+      });
+
+      // =========================================================================
+      // 4. APPLICATION STATE (Persistable via notebookAppApi)
+      // =========================================================================
+      var DEFAULT_STATE = {
+        digit: 8,
+        thetaXY: 0,
+        thetaXZ: 0,
+        thetaYZ: 0,
+        depthScale: 1.0,
+        gridStep: 2,
+        yaw: 28,
+        pitch: 20,
+        zoom: 1.0,
+        showGrid: true,
+        showPlanes: true,
+        showOctants: true,
+        showRotors: true,
+        autoSpin: false,
+        normMode: 'isotropic',
+        selectedOctant: null,
+        activePreset: 'iso'
+      };
+
+      var state = Object.assign({}, DEFAULT_STATE);
+      var animFrameId = null;
+      var lastTimestamp = 0;
+      var isDragging = false;
+      var dragLastX = 0;
+      var dragLastY = 0;
+      var saveTimer = null;
+
+      function schedulePersistState() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            window.notebookAppApi.setAppState(state).catch(function () {});
+          }
+        }, 180);
+      }
+
+      // =========================================================================
+      // 5. CLIFFORD BIVECTOR ROTOR ENGINE Cl(3,0)
+      //    R = R_yz * R_xz * R_xy, R_ab = cos(θ/2) - B_ab sin(θ/2)
+      // =========================================================================
+      function applyBivectorSandwich(pt) {
+        var x = pt[0];
+        var y = pt[1];
+        var z = pt[2] * state.depthScale;
+
+        // Isotropic baseline norm before rotor
+        var normBefore = Math.sqrt(x * x + y * y + z * z);
+
+        // 1. Rotor XY: cos(θ/2) - e12 sin(θ/2) => rotation in XY plane
+        var aXY = (state.thetaXY * Math.PI) / 180;
+        var cXY = Math.cos(aXY);
+        var sXY = Math.sin(aXY);
+        var x1 = x * cXY - y * sXY;
+        var y1 = x * sXY + y * cXY;
+        var z1 = z;
+
+        // 2. Rotor XZ: rotation in XZ plane
+        var aXZ = (state.thetaXZ * Math.PI) / 180;
+        var cXZ = Math.cos(aXZ);
+        var sXZ = Math.sin(aXZ);
+        var x2 = x1 * cXZ - z1 * sXZ;
+        var y2 = y1;
+        var z2 = x1 * sXZ + z1 * cXZ;
+
+        // 3. Rotor YZ: rotation in YZ plane
+        var aYZ = (state.thetaYZ * Math.PI) / 180;
+        var cYZ = Math.cos(aYZ);
+        var sYZ = Math.sin(aYZ);
+        var x3 = x2;
+        var y3 = y2 * cYZ - z2 * sYZ;
+        var z3 = y2 * sYZ + z2 * cYZ;
+
+        if (state.normMode === 'raw') {
+          // Raw anisotropic pass without plane RMSNorm: reveals shear & norm drift
+          var shear = 0.24 * Math.sin(aXZ + aYZ);
+          var scaleZ = 1 + 0.28 * Math.sin(aXY * 0.5 + aYZ);
+          x3 = x3 + shear * z3;
+          z3 = z3 * scaleZ;
+        } else if (normBefore > 1e-6) {
+          // Re-enforce exact unit preservation if any floating drift occurs
+          var normAfter = Math.sqrt(x3 * x3 + y3 * y3 + z3 * z3);
+          if (normAfter > 1e-6) {
+            var ratio = normBefore / normAfter;
+            x3 *= ratio;
+            y3 *= ratio;
+            z3 *= ratio;
+          }
+        }
+
+        return [x3, y3, z3];
+      }
+
+      function computePassTelemetry() {
+        var dObj = DIGITS[state.digit];
+        var sumSqBefore = 0;
+        var sumSqAfter = 0;
+        var dot = 0;
+        var count = 0;
+
+        dObj.strokes.forEach(function (poly) {
+          poly.forEach(function (pt) {
+            var vx = pt[0];
+            var vy = pt[1];
+            var vz = pt[2] * state.depthScale;
+            var rotated = applyBivectorSandwich(pt);
+
+            // Reference ideal isotropic rotation for parity check
+            var aXY = (state.thetaXY * Math.PI) / 180;
+            var aXZ = (state.thetaXZ * Math.PI) / 180;
+            var aYZ = (state.thetaYZ * Math.PI) / 180;
+            var rx1 = vx * Math.cos(aXY) - vy * Math.sin(aXY);
+            var ry1 = vx * Math.sin(aXY) + vy * Math.cos(aXY);
+            var rz1 = vz;
+            var rx2 = rx1 * Math.cos(aXZ) - rz1 * Math.sin(aXZ);
+            var ry2 = ry1;
+            var rz2 = rx1 * Math.sin(aXZ) + rz1 * Math.cos(aXZ);
+            var rx3 = rx2;
+            var ry3 = ry2 * Math.cos(aYZ) - rz2 * Math.sin(aYZ);
+            var rz3 = ry2 * Math.sin(aYZ) + rz2 * Math.cos(aYZ);
+
+            sumSqBefore += rx3 * rx3 + ry3 * ry3 + rz3 * rz3;
+            sumSqAfter += rotated[0] * rotated[0] + rotated[1] * rotated[1] + rotated[2] * rotated[2];
+            dot += rx3 * rotated[0] + ry3 * rotated[1] + rz3 * rotated[2];
+            count++;
+          });
+        });
+
+        var normRef = Math.sqrt(sumSqBefore / Math.max(1, count));
+        var normOut = Math.sqrt(sumSqAfter / Math.max(1, count));
+        var deltaNorm = Math.abs(normOut - normRef);
+        var cosSim = (sumSqBefore > 1e-8 && sumSqAfter > 1e-8)
+          ? Math.min(1, dot / (Math.sqrt(sumSqBefore) * Math.sqrt(sumSqAfter)))
+          : 1.0;
+
+        return {
+          normOut: normRef > 1e-8 ? (normOut / normRef) : 1.0,
+          deltaNorm: deltaNorm,
+          cosSim: cosSim
+        };
+      }
+
+      // =========================================================================
+      // 6. 3D CAMERA PROJECTION & CANVAS RENDERER
+      // =========================================================================
+      function project3D(pt, width, height) {
+        var yawRad = (state.yaw * Math.PI) / 180;
+        var pitchRad = (state.pitch * Math.PI) / 180;
+
+        var x = pt[0];
+        var y = pt[1];
+        var z = pt[2];
+
+        // Orbit yaw around Y axis
+        var cy = Math.cos(yawRad);
+        var sy = Math.sin(yawRad);
+        var x1 = x * cy - z * sy;
+        var z1 = x * sy + z * cy;
+        var y1 = y;
+
+        // Orbit pitch around X axis
+        var cp = Math.cos(pitchRad);
+        var sp = Math.sin(pitchRad);
+        var y2 = y1 * cp - z1 * sp;
+        var z2 = y1 * sp + z1 * cp;
+        var x2 = x1;
+
+        var camDist = 4.2;
+        var persp = camDist / Math.max(0.8, camDist - z2);
+        var scale = Math.min(width, height) * 0.29 * state.zoom;
+
+        return {
+          sx: width * 0.5 + x2 * scale * persp,
+          sy: height * 0.52 - y2 * scale * persp,
+          depth: z2,
+          persp: persp
+        };
+      }
+
+      function renderMainCanvas() {
+        var canvas = document.getElementById('space-canvas');
+        var wrap = document.getElementById('main-canvas-wrap');
+        if (!canvas || !wrap) return;
+
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = wrap.clientWidth || 640;
+        var h = wrap.clientHeight || 480;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        // Background subtle reticle glow
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        var dObj = DIGITS[state.digit];
+
+        // 1. Equidistant Voxel Grid (√1, √2, √3 SVO steps)
+        if (state.showGrid) {
+          drawEquidistantGrid(ctx, w, h);
+        }
+
+        // 2. 2D Projection Facade Plane at z = -1.25
+        if (state.showPlanes) {
+          drawProjectionPlane(ctx, w, h, dObj);
+        }
+
+        // 3. Coordinate Axes (X: 0b001, Y: 0b010, Z: 0b100, Diag: 0b111) & Octant Cage
+        drawOctantAxesAndPoles(ctx, w, h, dObj);
+
+        // 4. Bivector Rotor Planes (B_xy, B_xz, B_yz)
+        if (state.showRotors) {
+          drawBivectorArcs(ctx, w, h);
+        }
+
+        // 5. Highlight Selected Octant Box if clicked
+        if (state.selectedOctant !== null) {
+          drawSelectedOctantVolume(ctx, w, h, state.selectedOctant);
+        }
+
+        // 6. 3D Transformed Numeral Geometry
+        drawDigit3DVolume(ctx, w, h, dObj);
+
+        ctx.restore();
+      }
+
+      function drawLine3D(ctx, p1, p2, w, h) {
+        var a = project3D(p1, w, h);
+        var b = project3D(p2, w, h);
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+      }
+
+      function drawEquidistantGrid(ctx, w, h) {
+        var steps = state.gridStep;
+        var extent = 1.05;
+
+        // Outer unit octant wireframe cube
+        ctx.strokeStyle = THEME.outlineVar;
+        ctx.lineWidth = 1;
+        var corners = [
+          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+          [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+        ];
+        var edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        edges.forEach(function (e) {
+          drawLine3D(ctx, corners[e[0]], corners[e[1]], w, h);
+        });
+
+        // Equidistant voxel lattice nodes + √1 / √2 / √3 diagonal markers
+        ctx.fillStyle = THEME.mint;
+        var stepVal = extent / steps;
+        for (var ix = -steps; ix <= steps; ix++) {
+          for (var iy = -steps; iy <= steps; iy++) {
+            for (var iz = -steps; iz <= steps; iz++) {
+              // Sparse cross / SVO shell sampling so grid stays legible
+              var onAxis = (ix === 0 || iy === 0 || iz === 0);
+              var onCorner = (Math.abs(ix) === steps && Math.abs(iy) === steps && Math.abs(iz) === steps);
+              if (!onAxis && !onCorner) continue;
+
+              var pt = [ix * stepVal, iy * stepVal, iz * stepVal];
+              var pr = project3D(pt, w, h);
+              ctx.globalAlpha = onCorner ? 0.65 : 0.25;
+              ctx.beginPath();
+              ctx.arc(pr.sx, pr.sy, onCorner ? 2.4 : 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.globalAlpha = 1.0;
+
+        // Equidistant √1, √2, √3 reference circles in XY and diagonal 0b111
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = THEME.mint;
+        ctx.globalAlpha = 0.32;
+        ctx.lineWidth = 1;
+        [0.577, 0.816, 1.0].forEach(function (rad) {
+          ctx.beginPath();
+          for (var i = 0; i <= 48; i++) {
+            var a = (i / 48) * Math.PI * 2;
+            var pr = project3D([rad * Math.cos(a), rad * Math.sin(a), 0], w, h);
+            if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+            else ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawProjectionPlane(ctx, w, h, dObj) {
+        var zPlane = -1.32;
+        var planeCorners = [
+          [-1.05, -1.12, zPlane],
+          [1.05, -1.12, zPlane],
+          [1.05, 1.12, zPlane],
+          [-1.05, 1.12, zPlane]
+        ];
+
+        ctx.save();
+        ctx.beginPath();
+        planeCorners.forEach(function (c, idx) {
+          var pr = project3D(c, w, h);
+          if (idx === 0) ctx.moveTo(pr.sx, pr.sy);
+          else ctx.lineTo(pr.sx, pr.sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = THEME.surfaceLow;
+        ctx.globalAlpha = 0.72;
+        ctx.fill();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = THEME.sky;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
+
+        // Projection rays from sample 3D points to facade plane
+        ctx.save();
+        ctx.strokeStyle = THEME.sky;
+        ctx.globalAlpha = 0.16;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 4]);
+        dObj.strokes.forEach(function (poly) {
+          for (var i = 0; i < poly.length; i += Math.max(1, Math.floor(poly.length / 7))) {
+            var rot = applyBivectorSandwich(poly[i]);
+            drawLine3D(ctx, rot, [rot[0], rot[1], zPlane], w, h);
+          }
+        });
+        ctx.restore();
+
+        // Projected 2D facade glyph on the back plane
+        ctx.save();
+        ctx.strokeStyle = THEME.sky;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.92;
+        dObj.strokes.forEach(function (poly) {
+          ctx.beginPath();
+          poly.forEach(function (pt, idx) {
+            var rot = applyBivectorSandwich(pt);
+            var pr = project3D([rot[0], rot[1], zPlane], w, h);
+            if (idx === 0) ctx.moveTo(pr.sx, pr.sy);
+            else ctx.lineTo(pr.sx, pr.sy);
+          });
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawOctantAxesAndPoles(ctx, w, h, dObj) {
+        var axisLen = 1.25;
+        var axes = [
+          { from: [-axisLen, 0, 0], to: [axisLen, 0, 0], labelPos: '+X (0b001)', labelNeg: '−X' },
+          { from: [0, -axisLen, 0], to: [0, axisLen, 0], labelPos: '+Y (0b010)', labelNeg: '−Y' },
+          { from: [0, 0, -axisLen], to: [0, 0, axisLen], labelPos: '+Z (0b100)', labelNeg: '−Z' }
+        ];
+
+        ctx.save();
+        ctx.strokeStyle = THEME.outline;
+        ctx.lineWidth = 1;
+        axes.forEach(function (ax) {
+          drawLine3D(ctx, ax.from, ax.to, w, h);
+          var pPos = project3D(ax.to, w, h);
+          ctx.font = '500 11px ' + THEME.fontLabel;
+          ctx.fillStyle = THEME.textMuted;
+          ctx.fillText(ax.labelPos, pPos.sx + 5, pPos.sy + 3);
+        });
+
+        // Diagonal 0b111 axis
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = THEME.context;
+        drawLine3D(ctx, [-1, -1, -1], [1, 1, 1], w, h);
+        ctx.setLineDash([]);
+
+        // ±0 Origin Node
+        var orig = project3D([0, 0, 0], w, h);
+        ctx.fillStyle = THEME.text;
+        ctx.beginPath();
+        ctx.arc(orig.sx, orig.sy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (state.showOctants) {
+          // Infinity and sign-flip poles for the active digit
+          dObj.poles.forEach(function (pole) {
+            var rotP = applyBivectorSandwich(pole.p);
+            var pr = project3D(rotP, w, h);
+            ctx.fillStyle = THEME.coral;
+            ctx.beginPath();
+            ctx.arc(pr.sx, pr.sy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = '600 11px ' + THEME.fontLabel;
+            ctx.fillStyle = THEME.coral;
+            ctx.fillText(pole.label, pr.sx + 7, pr.sy - 5);
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawBivectorArcs(ctx, w, h) {
+        var r = 1.08;
+        var planes = [
+          {
+            angle: state.thetaXY,
+            color: THEME.brass,
+            ptFn: function (a) { return [r * Math.cos(a), r * Math.sin(a), 0]; }
+          },
+          {
+            angle: state.thetaXZ,
+            color: THEME.sky,
+            ptFn: function (a) { return [r * Math.cos(a), 0, r * Math.sin(a)]; }
+          },
+          {
+            angle: state.thetaYZ,
+            color: THEME.mint,
+            ptFn: function (a) { return [0, r * Math.cos(a), r * Math.sin(a)]; }
+          }
+        ];
+
+        ctx.save();
+        planes.forEach(function (pl) {
+          // Base reference ring
+          ctx.strokeStyle = pl.color;
+          ctx.globalAlpha = Math.abs(pl.angle) > 0 ? 0.45 : 0.14;
+          ctx.lineWidth = Math.abs(pl.angle) > 0 ? 1.8 : 1;
+          ctx.beginPath();
+          for (var i = 0; i <= 48; i++) {
+            var a = (i / 48) * Math.PI * 2;
+            var pr = project3D(pl.ptFn(a), w, h);
+            if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+            else ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.stroke();
+
+          // Active swept sector marker
+          if (Math.abs(pl.angle) > 0) {
+            var rad = (pl.angle * Math.PI) / 180;
+            var marker = project3D(pl.ptFn(rad), w, h);
+            ctx.globalAlpha = 0.95;
+            ctx.fillStyle = pl.color;
+            ctx.beginPath();
+            ctx.arc(marker.sx, marker.sy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
+      function drawSelectedOctantVolume(ctx, w, h, octId) {
+        var oct = OCTANTS[octId];
+        if (!oct) return;
+        var x0 = oct.sx > 0 ? 0 : -1;
+        var x1 = oct.sx > 0 ? 1 : 0;
+        var y0 = oct.sy > 0 ? 0 : -1;
+        var y1 = oct.sy > 0 ? 1 : 0;
+        var z0 = oct.sz > 0 ? 0 : -1;
+        var z1 = oct.sz > 0 ? 1 : 0;
+
+        var c = [
+          [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+          [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+        ];
+        var e = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+
+        ctx.save();
+        ctx.strokeStyle = THEME.sky;
+        ctx.lineWidth = 1.8;
+        e.forEach(function (pair) {
+          drawLine3D(ctx, c[pair[0]], c[pair[1]], w, h);
+        });
+        var center = project3D([oct.sx * 0.5, oct.sy * 0.5, oct.sz * 0.5], w, h);
+        ctx.font = '600 12px ' + THEME.fontLabel;
+        ctx.fillStyle = THEME.sky;
+        ctx.fillText(oct.code + ' ' + oct.signs, center.sx - 24, center.sy);
+        ctx.restore();
+      }
+
+      function drawDigit3DVolume(ctx, w, h, dObj) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        dObj.strokes.forEach(function (poly) {
+          // Draw soft outer ribbon pass for depth legibility
+          for (var i = 0; i < poly.length - 1; i++) {
+            var rA = applyBivectorSandwich(poly[i]);
+            var rB = applyBivectorSandwich(poly[i + 1]);
+            var pA = project3D(rA, w, h);
+            var pB = project3D(rB, w, h);
+
+            var avgDepth = (pA.depth + pB.depth) * 0.5;
+            var depthFactor = Math.max(0.45, Math.min(1.0, 0.72 + avgDepth * 0.25));
+
+            // Check if segment belongs to selected octant when isolated
+            var dimSegment = false;
+            if (state.selectedOctant !== null) {
+              var oct = OCTANTS[state.selectedOctant];
+              var midX = (poly[i][0] + poly[i + 1][0]) * 0.5;
+              var midY = (poly[i][1] + poly[i + 1][1]) * 0.5;
+              var midZ = (poly[i][2] + poly[i + 1][2]) * 0.5;
+              var matchX = (oct.sx > 0 ? midX >= -0.05 : midX <= 0.05);
+              var matchY = (oct.sy > 0 ? midY >= -0.05 : midY <= 0.05);
+              var matchZ = (oct.sz > 0 ? midZ >= -0.05 : midZ <= 0.05);
+              if (!(matchX && matchY && matchZ)) dimSegment = true;
+            }
+
+            ctx.strokeStyle = dimSegment ? THEME.context : THEME.brass;
+            ctx.globalAlpha = dimSegment ? 0.25 : depthFactor;
+            ctx.lineWidth = dimSegment ? 2 : (3.2 + Math.max(0, avgDepth) * 1.4);
+            ctx.beginPath();
+            ctx.moveTo(pA.sx, pA.sy);
+            ctx.lineTo(pB.sx, pB.sy);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 7. 2D ORTHOGRAPHIC FACADE PROJECTION CANVAS
+      // =========================================================================
+      function renderFacadeCanvas() {
+        var canvas = document.getElementById('facade-canvas');
+        var wrap = document.getElementById('facade-canvas-wrap');
+        if (!canvas || !wrap) return;
+
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = wrap.clientWidth || 300;
+        var h = wrap.clientHeight || 230;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        var cx = w * 0.5;
+        var cy = h * 0.5;
+        var sc = Math.min(w, h) * 0.36;
+
+        // 2D Equidistant Grid
+        var steps = state.gridStep;
+        ctx.strokeStyle = THEME.outlineVar;
+        ctx.lineWidth = 1;
+        for (var i = -steps; i <= steps; i++) {
+          var offset = (i / steps) * sc;
+          ctx.beginPath();
+          ctx.moveTo(cx + offset, cy - sc);
+          ctx.lineTo(cx + offset, cy + sc);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(cx - sc, cy + offset);
+          ctx.lineTo(cx + sc, cy + offset);
+          ctx.stroke();
+        }
+
+        // Crosshair axes
+        ctx.strokeStyle = THEME.outline;
+        ctx.beginPath();
+        ctx.moveTo(cx - sc * 1.15, cy);
+        ctx.lineTo(cx + sc * 1.15, cy);
+        ctx.moveTo(cx, cy - sc * 1.15);
+        ctx.lineTo(cx, cy + sc * 1.15);
+        ctx.stroke();
+
+        // Projected 2D Shadow of the Bivector-Rotated 3D Digit
+        var dObj = DIGITS[state.digit];
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = THEME.sky;
+        ctx.lineWidth = 4;
+
+        dObj.strokes.forEach(function (poly) {
+          ctx.beginPath();
+          poly.forEach(function (pt, idx) {
+            var rot = applyBivectorSandwich(pt);
+            var px = cx + rot[0] * sc;
+            var py = cy - rot[1] * sc;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        });
+
+        // Sign quadrant labels
+        ctx.font = '500 10px ' + THEME.fontLabel;
+        ctx.fillStyle = THEME.textMuted;
+        ctx.fillText('(+x, +y)', cx + sc - 44, cy - sc + 12);
+        ctx.fillText('(−x, +y)', cx - sc + 4, cy - sc + 12);
+        ctx.fillText('(−x, −y)', cx - sc + 4, cy + sc - 6);
+        ctx.fillText('(+x, −y)', cx + sc - 44, cy + sc - 6);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. UI UPDATE & TELEMETRY SYNC
+      // =========================================================================
+      function updateAllUI() {
+        var dObj = DIGITS[state.digit];
+        var tel = computePassTelemetry();
+
+        // Digit strip buttons
+        var btns = document.querySelectorAll('.digit-btn');
+        btns.forEach(function (b) {
+          var d = Number(b.getAttribute('data-digit'));
+          b.setAttribute('aria-pressed', d === state.digit ? 'true' : 'false');
+        });
+
+        // Matrix cards highlight
+        var cards = document.querySelectorAll('.digit-card');
+        cards.forEach(function (c) {
+          var d = Number(c.getAttribute('data-digit'));
+          if (d === state.digit) c.classList.add('is-current');
+          else c.classList.remove('is-current');
+        });
+
+        // Preset buttons
+        ['facade', 'iso', 'lemniscate', 'dual'].forEach(function (p) {
+          var el = document.getElementById('preset-' + p);
+          if (el) {
+            if (state.activePreset === p) el.classList.add('active');
+            else el.classList.remove('active');
+          }
+        });
+
+        // Slider + number inputs
+        var pairs = [
+          ['xy', state.thetaXY],
+          ['xz', state.thetaXZ],
+          ['yz', state.thetaYZ],
+          ['depth', state.depthScale],
+          ['grid', state.gridStep]
+        ];
+        pairs.forEach(function (pair) {
+          var s = document.getElementById('slider-' + pair[0]);
+          var n = document.getElementById('num-' + pair[0]);
+          if (s) s.value = pair[1];
+          if (n) n.value = pair[1];
+        });
+
+        // Layer toggles
+        var toggleMap = [
+          ['tog-grid', state.showGrid],
+          ['tog-planes', state.showPlanes],
+          ['tog-octants', state.showOctants],
+          ['tog-rotors', state.showRotors]
+        ];
+        toggleMap.forEach(function (t) {
+          var el = document.getElementById(t[0]);
+          if (el) el.setAttribute('aria-pressed', t[1] ? 'true' : 'false');
+        });
+
+        var spinBtn = document.getElementById('btn-spin');
+        if (spinBtn) {
+          spinBtn.setAttribute('aria-pressed', state.autoSpin ? 'true' : 'false');
+          spinBtn.textContent = state.autoSpin ? 'Auto-rotacija: Uklj.' : 'Auto-rotacija: Isklj.';
+        }
+
+        var normBtn = document.getElementById('btn-norm-mode');
+        if (normBtn) {
+          normBtn.textContent = state.normMode === 'isotropic' ? 'Režim: Izotropno' : 'Režim: Sirovo';
+        }
+
+        // HUD pills
+        var hudBiv = document.getElementById('hud-bivector');
+        if (hudBiv) {
+          hudBiv.textContent = `R(XY: ${Math.round(state.thetaXY)}°, XZ: ${Math.round(state.thetaXZ)}°, YZ: ${Math.round(state.thetaYZ)}°)`;
+        }
+        var hudCam = document.getElementById('hud-camera');
+        if (hudCam) {
+          hudCam.textContent = `KAMERA: YAW ${Math.round(state.yaw)}° · PITCH ${Math.round(state.pitch)}°`;
+        }
+
+        // Facade badge
+        var fBadge = document.getElementById('facade-badge');
+        if (fBadge) {
+          var labelText = `GLIF: ${dObj.digit}`;
+          if (dObj.digit === 8 && Math.abs(Math.abs(state.thetaXY) - 90) <= 12 && Math.abs(state.thetaXZ) < 15) {
+            labelText = 'GLIF: 8 → ∞';
+          } else if (dObj.digit === 6 && Math.abs(Math.abs(state.thetaXY) - 180) <= 12) {
+            labelText = 'GLIF: 6 → 9';
+          } else if (dObj.digit === 9 && Math.abs(Math.abs(state.thetaXY) - 180) <= 12) {
+            labelText = 'GLIF: 9 → 6';
+          }
+          fBadge.textContent = labelText;
+        }
+
+        // Telemetry KPIs
+        var kpiNorm = document.getElementById('kpi-norm');
+        var kpiDelta = document.getElementById('kpi-delta-norm');
+        var kpiOct = document.getElementById('kpi-octants');
+        var kpiDiag = document.getElementById('kpi-diagonal');
+        var parBadge = document.getElementById('parity-badge');
+        var normBanner = document.getElementById('norm-status-banner');
+        var normText = document.getElementById('norm-status-text');
+        var normPill = document.getElementById('norm-status-pill');
+
+        if (kpiNorm) kpiNorm.textContent = tel.normOut.toFixed(4);
+        if (kpiDelta) kpiDelta.textContent = `|Δ| = ${tel.deltaNorm.toExponential(2)}`;
+        if (kpiOct) kpiOct.textContent = `${dObj.octantCount} / 8`;
+        if (kpiDiag) kpiDiag.textContent = `SVO N=${state.gridStep} · ${dObj.equiLabel}`;
+        if (parBadge) {
+          parBadge.textContent = `PARITET ${tel.cosSim.toFixed(5)}`;
+          parBadge.className = tel.cosSim >= 0.999 ? 'badge badge-mint' : 'badge badge-coral';
+        }
+        if (normBanner && normText && normPill) {
+          if (state.normMode === 'isotropic') {
+            normBanner.classList.remove('is-warn');
+            normText.textContent = `Izotropna RMSNorm aktivna: rotori čuvaju jediničnu normu i fazni paritet.`;
+            normPill.textContent = 'IZOTROPNO';
+            normPill.className = 'badge badge-mint';
+          } else {
+            normBanner.classList.add('is-warn');
+            normText.textContent = `Sirovi anizotropni prolaz: bez RMSNorm zaštite uočava se odstupanje norme |Δ|.`;
+            normPill.textContent = 'SIROVO';
+            normPill.className = 'badge badge-coral';
+          }
+        }
+
+        // Inspector Details
+        var maskBin = '0b' + dObj.octantMask.toString(2).padStart(8, '0');
+        var maskBadge = document.getElementById('octant-mask-badge');
+        if (maskBadge) maskBadge.textContent = maskBin;
+
+        var insTitle = document.getElementById('inspector-title');
+        var insPoles = document.getElementById('inspector-poles');
+        var insDesc = document.getElementById('inspector-desc');
+        var mOct = document.getElementById('meta-octants');
+        var mLoop = document.getElementById('meta-loops');
+        var mBranch = document.getElementById('meta-branch');
+        var mEqui = document.getElementById('meta-equi');
+
+        if (insTitle) insTitle.textContent = dObj.title;
+        if (insPoles) insPoles.textContent = dObj.polesLabel;
+        if (insDesc) insDesc.textContent = dObj.desc;
+        if (mOct) mOct.textContent = `${dObj.octantCount}/8 oktanata (${maskBin})`;
+        if (mLoop) mLoop.textContent = dObj.loopsLabel;
+        if (mBranch) mBranch.textContent = dObj.branchLabel;
+        if (mEqui) mEqui.textContent = dObj.equiLabel;
+
+        // Octant Matrix Buttons
+        renderOctantGrid(dObj);
+
+        // Draw Canvases
+        renderMainCanvas();
+        renderFacadeCanvas();
+      }
+
+      function renderOctantGrid(dObj) {
+        var grid = document.getElementById('octant-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        OCTANTS.forEach(function (oct) {
+          var active = Boolean(dObj.octantMask & (1 << oct.id));
+          var selected = state.selectedOctant === oct.id;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'octant-cell' + (active ? ' is-active' : '') + (selected ? ' is-selected' : '');
+          btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          btn.onclick = function () { toggleOctantIsolation(oct.id); };
+
+          var left = document.createElement('span');
+          left.textContent = `${oct.code} ${oct.signs}`;
+          var right = document.createElement('span');
+          right.textContent = active ? oct.bit : '—';
+          btn.appendChild(left);
+          btn.appendChild(right);
+          grid.appendChild(btn);
+        });
+      }
+
+      function buildComparativeMatrix() {
+        var container = document.getElementById('digit-matrix');
+        if (!container) return;
+        container.innerHTML = '';
+
+        DIGITS.forEach(function (dObj) {
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'digit-card' + (dObj.digit === state.digit ? ' is-current' : '');
+          card.setAttribute('data-digit', String(dObj.digit));
+          card.onclick = function () {
+            selectDigit(dObj.digit);
+            var stage = document.getElementById('main-canvas-wrap');
+            if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+
+          var top = document.createElement('div');
+          top.className = 'digit-card-top';
+
+          var glyph = document.createElement('span');
+          glyph.className = 'digit-card-glyph';
+          glyph.textContent = String(dObj.digit);
+
+          // Inline mini SVG showing 3D isometric preview
+          var svgNS = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '-1.2 -1.2 2.4 2.4');
+          svg.setAttribute('class', 'digit-mini-svg');
+          svg.setAttribute('aria-hidden', 'true');
+
+          var borderRect = document.createElementNS(svgNS, 'rect');
+          borderRect.setAttribute('x', '-1');
+          borderRect.setAttribute('y', '-1');
+          borderRect.setAttribute('width', '2');
+          borderRect.setAttribute('height', '2');
+          borderRect.setAttribute('fill', 'none');
+          borderRect.setAttribute('stroke', THEME.outlineVar);
+          borderRect.setAttribute('stroke-width', '0.04');
+          svg.appendChild(borderRect);
+
+          dObj.strokes.forEach(function (poly) {
+            var pathData = poly.map(function (pt, idx) {
+              // Slight isometric tilt for preview
+              var px = pt[0] * 0.85 - pt[2] * 0.35;
+              var py = -pt[1] * 0.85 - pt[2] * 0.25;
+              return (idx === 0 ? 'M' : 'L') + px.toFixed(3) + ' ' + py.toFixed(3);
+            }).join(' ');
+            var pathEl = document.createElementNS(svgNS, 'path');
+            pathEl.setAttribute('d', pathData);
+            pathEl.setAttribute('fill', 'none');
+            pathEl.setAttribute('stroke', THEME.brass);
+            pathEl.setAttribute('stroke-width', '0.11');
+            pathEl.setAttribute('stroke-linecap', 'round');
+            pathEl.setAttribute('stroke-linejoin', 'round');
+            svg.appendChild(pathEl);
+          });
+
+          top.appendChild(glyph);
+          top.appendChild(svg);
+
+          var meta = document.createElement('div');
+          meta.className = 'digit-card-meta';
+          var line1 = document.createElement('span');
+          line1.textContent = `Oktanti: ${dObj.octantCount}/8 · ${dObj.polesLabel}`;
+          var line2 = document.createElement('span');
+          line2.textContent = dObj.branchLabel;
+          var line3 = document.createElement('span');
+          line3.style.color = THEME.sky;
+          line3.textContent = dObj.equiLabel;
+
+          meta.appendChild(line1);
+          meta.appendChild(line2);
+          meta.appendChild(line3);
+
+          card.appendChild(top);
+          card.appendChild(meta);
+          container.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 9. HOISTED INTERACTION HANDLERS (Exposed globally for inline HTML)
+      // =========================================================================
+      window.selectDigit = function (d) {
+        state.digit = Math.max(0, Math.min(9, Number(d)));
+        state.selectedOctant = null;
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.applyPreset = function (name) {
+        state.activePreset = name;
+        if (name === 'facade') {
+          state.yaw = 0;
+          state.pitch = 0;
+          state.thetaXY = 0;
+          state.thetaXZ = 0;
+          state.thetaYZ = 0;
+          state.depthScale = 1.0;
+        } else if (name === 'iso') {
+          state.yaw = 28;
+          state.pitch = 20;
+          state.thetaXY = 0;
+          state.thetaXZ = 0;
+          state.thetaYZ = 0;
+          state.depthScale = 1.0;
+        } else if (name === 'lemniscate') {
+          state.digit = 8;
+          state.yaw = 18;
+          state.pitch = 16;
+          state.thetaXY = 90;
+          state.thetaXZ = 0;
+          state.thetaYZ = 0;
+          state.depthScale = 1.15;
+        } else if (name === 'dual') {
+          state.digit = 6;
+          state.yaw = 22;
+          state.pitch = 14;
+          state.thetaXY = 180;
+          state.thetaXZ = 0;
+          state.thetaYZ = 0;
+          state.depthScale = 1.0;
+        }
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.syncFromSlider = function (axis, val) {
+        var num = Number(val);
+        if (axis === 'xy') state.thetaXY = num;
+        else if (axis === 'xz') state.thetaXZ = num;
+        else if (axis === 'yz') state.thetaYZ = num;
+        else if (axis === 'depth') state.depthScale = num;
+        else if (axis === 'grid') state.gridStep = Math.round(num);
+
+        var numInput = document.getElementById('num-' + axis);
+        if (numInput) numInput.value = val;
+        state.activePreset = null;
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.syncFromNumber = function (axis, val) {
+        var num = Number(val);
+        if (Number.isNaN(num)) return;
+        if (axis === 'xy') {
+          num = Math.max(-180, Math.min(180, num));
+          state.thetaXY = num;
+        } else if (axis === 'xz') {
+          num = Math.max(-180, Math.min(180, num));
+          state.thetaXZ = num;
+        } else if (axis === 'yz') {
+          num = Math.max(-180, Math.min(180, num));
+          state.thetaYZ = num;
+        } else if (axis === 'depth') {
+          num = Math.max(0, Math.min(1.6, num));
+          state.depthScale = num;
+        } else if (axis === 'grid') {
+          num = Math.max(1, Math.min(4, Math.round(num)));
+          state.gridStep = num;
+        }
+
+        var sliderInput = document.getElementById('slider-' + axis);
+        if (sliderInput) sliderInput.value = num;
+        state.activePreset = null;
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.toggleLayer = function (key) {
+        state[key] = !state[key];
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.toggleOctantIsolation = function (octId) {
+        state.selectedOctant = (state.selectedOctant === octId) ? null : octId;
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.toggleNormMode = function () {
+        state.normMode = state.normMode === 'isotropic' ? 'raw' : 'isotropic';
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.toggleAutoSpin = function () {
+        state.autoSpin = !state.autoSpin;
+        updateAllUI();
+        schedulePersistState();
+        if (state.autoSpin) startAnimLoop();
+        else stopAnimLoop();
+      };
+
+      window.adjustCameraZoom = function (factor) {
+        state.zoom = Math.max(0.55, Math.min(1.85, state.zoom * factor));
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.resetCamera = function () {
+        state.yaw = 28;
+        state.pitch = 20;
+        state.zoom = 1.0;
+        updateAllUI();
+        schedulePersistState();
+      };
+
+      window.resetLaboratory = function (btn) {
+        if (btn && btn.dataset.armed !== 'true') {
+          btn.dataset.armed = 'true';
+          btn.textContent = 'Potvrdi reset';
+          setTimeout(function () {
+            if (btn.dataset.armed === 'true') {
+              btn.dataset.armed = 'false';
+              btn.textContent = 'Resetuj laboratoriju';
+            }
+          }, 3000);
+          return;
+        }
+        if (btn) {
+          btn.dataset.armed = 'false';
+          btn.textContent = 'Resetuj laboratoriju';
+        }
+        stopAnimLoop();
+        state = Object.assign({}, DEFAULT_STATE);
+        updateAllUI();
+        schedulePersistState();
+        showFeedback('Laboratorija vraćena na početnu 3D konfiguraciju.');
+      };
+
+      window.exportTelemetryCSV = function () {
+        var tel = computePassTelemetry();
+        var dObj = DIGITS[state.digit];
+        var lines = [
+          'cifra,aktivni_oktanti,maska,theta_xy,theta_xz,theta_yz,dubina_z,svo_korak,rezim,norma_v,delta_norma,paritet_cos',
+          [
+            dObj.digit,
+            dObj.octantCount,
+            '0b' + dObj.octantMask.toString(2).padStart(8, '0'),
+            state.thetaXY.toFixed(1),
+            state.thetaXZ.toFixed(1),
+            state.thetaYZ.toFixed(1),
+            state.depthScale.toFixed(2),
+            state.gridStep,
+            state.normMode,
+            tel.normOut.toFixed(6),
+            tel.deltaNorm.toExponential(3),
+            tel.cosSim.toFixed(6)
+          ].join(',')
+        ];
+        var csv = lines.join('\n');
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+          window.notebookAppApi.triggerFileDownload({
+            content: csv,
+            contentType: 'text/csv',
+            encoding: 'UTF-8',
+            filename: 'oktanti_cifra_' + dObj.digit + '.csv'
+          });
+          showFeedback('CSV profil izvezen.');
+        } else {
+          showFeedback('CSV generisan za cifru ' + dObj.digit + '.');
+        }
+      };
+
+      function showFeedback(msg) {
+        var el = document.getElementById('action-feedback');
+        if (!el) return;
+        el.textContent = msg;
+        setTimeout(function () {
+          if (el.textContent === msg) el.textContent = '';
+        }, 3200);
+      }
+
+      // =========================================================================
+      // 10. POINTER & KEYBOARD INTERACTIONS ON 3D STAGE + ANIMATION LOOP
+      // =========================================================================
+      function bindCanvasInteractions() {
+        var wrap = document.getElementById('main-canvas-wrap');
+        if (!wrap) return;
+
+        wrap.addEventListener('pointerdown', function (e) {
+          isDragging = true;
+          dragLastX = e.clientX;
+          dragLastY = e.clientY;
+          try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        wrap.addEventListener('pointermove', function (e) {
+          if (!isDragging) return;
+          var dx = e.clientX - dragLastX;
+          var dy = e.clientY - dragLastY;
+          dragLastX = e.clientX;
+          dragLastY = e.clientY;
+
+          state.yaw = (state.yaw + dx * 0.45) % 360;
+          state.pitch = Math.max(-85, Math.min(85, state.pitch + dy * 0.45));
+          state.activePreset = null;
+          updateAllUI();
+        });
+
+        wrap.addEventListener('pointerup', function (e) {
+          if (isDragging) {
+            isDragging = false;
+            try { wrap.releasePointerCapture(e.pointerId); } catch (err) {}
+            schedulePersistState();
+          }
+        });
+
+        wrap.addEventListener('pointercancel', function () {
+          isDragging = false;
+        });
+
+        wrap.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          var factor = e.deltaY < 0 ? 1.07 : 0.93;
+          window.adjustCameraZoom(factor);
+        }, { passive: false });
+
+        wrap.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); state.yaw -= 6; updateAllUI(); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); state.yaw += 6; updateAllUI(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); state.pitch = Math.min(85, state.pitch + 6); updateAllUI(); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); state.pitch = Math.max(-85, state.pitch - 6); updateAllUI(); }
+        });
+
+        // Keyboard shortcuts 0-9 when not typing inside a number field
+        document.addEventListener('keydown', function (e) {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+          if (e.key >= '0' && e.key <= '9') {
+            window.selectDigit(Number(e.key));
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          renderMainCanvas();
+          renderFacadeCanvas();
+        });
+      }
+
+      function stepAnimation(ts) {
+        if (!state.autoSpin) return;
+        if (!lastTimestamp) lastTimestamp = ts;
+        var dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+        lastTimestamp = ts;
+
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var speed = reducedMotion ? 0 : 28;
+        if (speed > 0) {
+          state.thetaXY += speed * dt;
+          if (state.thetaXY > 180) state.thetaXY -= 360;
+          state.thetaXZ += speed * 0.55 * dt;
+          if (state.thetaXZ > 180) state.thetaXZ -= 360;
+          updateAllUI();
+        }
+        animFrameId = requestAnimationFrame(stepAnimation);
+      }
+
+      function startAnimLoop() {
+        stopAnimLoop();
+        lastTimestamp = 0;
+        animFrameId = requestAnimationFrame(stepAnimation);
+      }
+
+      function stopAnimLoop() {
+        if (animFrameId !== null) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+      }
+
+      // =========================================================================
+      // 11. BOOTSTRAP WITH GEMINI NOTEBOOK SHIM API
+      // =========================================================================
+      async function initLab() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          try {
+            var saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              Object.keys(DEFAULT_STATE).forEach(function (k) {
+                if (saved[k] !== undefined && saved[k] !== null) {
+                  state[k] = saved[k];
+                }
+              });
+            }
+          } catch (err) {}
+        }
+
+        buildComparativeMatrix();
+        bindCanvasInteractions();
+        updateAllUI();
+
+        if (state.autoSpin) {
+          startAnimLoop();
+        }
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLab);
+      } else {
+        initLab();
+      }
+    })();
+  </script>
+</body>
+</html>
